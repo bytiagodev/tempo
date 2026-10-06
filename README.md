@@ -1,16 +1,50 @@
-# React + Vite
+# Tempo Fisioterapia
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Website, online booking and clinic backoffice for a small physiotherapy practice in Vila Nova de Gaia, Portugal.
 
-Currently, two official plugins are available:
+The practice is fictional. This is a portfolio project, built the way an agency would build it for a real client.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Status:** in development. The live demo will be at [tempo.bytiago.com](https://tempo.bytiago.com).
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React 19 and Vite, in plain JavaScript. Coming in the next tasks: React Router, Tailwind CSS, Supabase (Postgres, Auth, Row Level Security), Vitest, and Cloudflare Pages for hosting.
 
-## Expanding the ESLint configuration
+## Running it locally
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Requires Node 24 (pinned in `.nvmrc`).
+
+```bash
+npm install
+npm run dev
+```
+
+| Script                 | What it does                                    |
+| ---------------------- | ----------------------------------------------- |
+| `npm run dev`          | Development server with hot reload              |
+| `npm run build`        | Production build into `dist/`                   |
+| `npm run preview`      | Serves the production build locally             |
+| `npm run lint`         | ESLint                                          |
+| `npm run format`       | Formats every file with Prettier                |
+| `npm run format:check` | Fails if any file is not formatted (used in CI) |
+
+## Project structure
+
+```
+src/
+  pages/        one folder per area: public/, booking/, backoffice/
+  components/   shared UI
+  lib/          pure logic, no React, with tests
+  hooks/        shared React hooks
+supabase/
+  migrations/   every schema change, applied with the Supabase CLI
+  seed.sql      demo data
+```
+
+Folders are created when their first file is.
+
+## Conventions
+
+- Imports use `@/` for `src/` (`import App from '@/App.jsx'`). The alias is defined twice, in `vite.config.js` for the build and in `jsconfig.json` for the editor. Change both together.
+- Line endings are LF everywhere, enforced by `.gitattributes`.
+- Code and comments in English, everything a user reads in Portuguese (PT-PT).
