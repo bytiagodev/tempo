@@ -9,6 +9,21 @@ export function BackofficeLayout() {
             <li>
               <Link to="/gestao">Painel</Link>
             </li>
+            <li>
+              <Link to="/gestao/agenda">Agenda</Link>
+            </li>
+            <li>
+              <Link to="/gestao/pacientes">Pacientes</Link>
+            </li>
+            <li>
+              <Link to="/gestao/horario">Horário</Link>
+            </li>
+            <li>
+              <Link to="/gestao/ausencias">Ausências</Link>
+            </li>
+            <li>
+              <Link to="/gestao/servicos">Serviços</Link>
+            </li>
           </ul>
         </nav>
       </header>

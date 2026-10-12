@@ -8,6 +8,11 @@ import { SportsInjuriesPage } from '@/pages/public/SportsInjuriesPage'
 import { BookingPage } from '@/pages/booking/BookingPage'
 import { BackofficeLayout } from '@/pages/backoffice/BackofficeLayout'
 import { DashboardPage } from '@/pages/backoffice/DashboardPage'
+import { AgendaPage } from '@/pages/backoffice/AgendaPage'
+import { PatientPage } from '@/pages/backoffice/PatientPage'
+import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
+import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
+import { ServicesPage } from '@/pages/backoffice/ServicesPage'
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +29,13 @@ export const router = createBrowserRouter([
   {
     path: '/gestao',
     Component: BackofficeLayout,
-    children: [{ index: true, Component: DashboardPage }],
+    children: [
+      { index: true, Component: DashboardPage },
+      { path: 'agenda', Component: AgendaPage },
+      { path: 'pacientes', Component: PatientPage },
+      { path: 'horario', Component: WorkingHoursPage },
+      { path: 'ausencias', Component: TimeOffPage },
+      { path: 'servicos', Component: ServicesPage },
+    ],
   },
 ])
