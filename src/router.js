@@ -13,6 +13,7 @@ import { PatientPage } from '@/pages/backoffice/PatientPage'
 import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
 import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
 import { ServicesPage } from '@/pages/backoffice/ServicesPage'
+import { SignInPage } from '@/pages/backoffice/SignInPage'
 
 export const router = createBrowserRouter([
   {
@@ -39,4 +40,5 @@ export const router = createBrowserRouter([
       { path: 'servicos', Component: ServicesPage },
     ],
   },
+  { path: '/gestao/entrar', Component: SignInPage },
 ])
