@@ -1,3 +1,6 @@
+import { useParams } from 'react-router'
+
 export function PatientPage() {
-  return <h1>Pacientes</h1>
+  const { id } = useParams()
+  return <h1>Paciente {id}</h1>
 }

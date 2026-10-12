@@ -33,6 +33,7 @@ export const router = createBrowserRouter([
       { index: true, Component: DashboardPage },
       { path: 'agenda', Component: AgendaPage },
       { path: 'pacientes', Component: PatientPage },
+      { path: 'pacientes/:id', Component: PatientPage },
       { path: 'horario', Component: WorkingHoursPage },
       { path: 'ausencias', Component: TimeOffPage },
       { path: 'servicos', Component: ServicesPage },
