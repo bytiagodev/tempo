@@ -15,6 +15,7 @@ import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
 import { ServicesPage } from '@/pages/backoffice/ServicesPage'
 import { SignInPage } from '@/pages/backoffice/SignInPage'
 import { NotFoundPage } from '@/pages/public/NotFoundPage'
+import { ErrorPage } from '@/pages/ErrorPage'
 
 export const router = createBrowserRouter([
   {
@@ -43,4 +44,16 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '/gestao/entrar', Component: SignInPage },
+  {
+    ErrorBoundary: ErrorPage,
+    children: [
+      { Component: PublicLayout, children: [/* unchanged */] },
+      {
+        path: '/gestao',
+        Component: BackofficeLayout,
+        children: [/* unchanged */],
+      },
+      { path: '/gestao/entrar', Component: SignInPage },
+    ],
+  },
 ])
