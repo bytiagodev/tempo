@@ -1,0 +1,59 @@
+import { createBrowserRouter } from 'react-router'
+import { HomePage } from '@/pages/public/HomePage'
+import { PublicLayout } from '@/pages/public/PublicLayout'
+import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
+import { JoanaPage } from '@/pages/public/JoanaPage'
+import { PricesContactPage } from '@/pages/public/PricesContactPage'
+import { SportsInjuriesPage } from '@/pages/public/SportsInjuriesPage'
+import { BookingPage } from '@/pages/booking/BookingPage'
+import { BackofficeLayout } from '@/pages/backoffice/BackofficeLayout'
+import { DashboardPage } from '@/pages/backoffice/DashboardPage'
+import { AgendaPage } from '@/pages/backoffice/AgendaPage'
+import { PatientPage } from '@/pages/backoffice/PatientPage'
+import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
+import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
+import { ServicesPage } from '@/pages/backoffice/ServicesPage'
+import { SignInPage } from '@/pages/backoffice/SignInPage'
+import { NotFoundPage } from '@/pages/public/NotFoundPage'
+import { ErrorPage } from '@/pages/ErrorPage'
+
+export const router = createBrowserRouter([
+  {
+    Component: PublicLayout,
+    children: [
+      { index: true, Component: HomePage },
+      { path: 'lesoes-desportivas', Component: SportsInjuriesPage },
+      { path: 'dor-cronica', Component: ChronicPainPage },
+      { path: 'a-joana', Component: JoanaPage },
+      { path: 'precos-e-contactos', Component: PricesContactPage },
+      { path: 'marcar', Component: BookingPage },
+      { path: '*', Component: NotFoundPage },
+    ],
+  },
+  {
+    path: '/gestao',
+    Component: BackofficeLayout,
+    children: [
+      { index: true, Component: DashboardPage },
+      { path: 'agenda', Component: AgendaPage },
+      { path: 'pacientes', Component: PatientPage },
+      { path: 'pacientes/:id', Component: PatientPage },
+      { path: 'horario', Component: WorkingHoursPage },
+      { path: 'ausencias', Component: TimeOffPage },
+      { path: 'servicos', Component: ServicesPage },
+    ],
+  },
+  { path: '/gestao/entrar', Component: SignInPage },
+  {
+    ErrorBoundary: ErrorPage,
+    children: [
+      { Component: PublicLayout, children: [/* unchanged */] },
+      {
+        path: '/gestao',
+        Component: BackofficeLayout,
+        children: [/* unchanged */],
+      },
+      { path: '/gestao/entrar', Component: SignInPage },
+    ],
+  },
+])
