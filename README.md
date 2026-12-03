@@ -8,7 +8,7 @@ The practice is fictional. This is a portfolio project, built the way an agency 
 
 ## Stack
 
-React 19 and Vite, in plain JavaScript, with React Router (data mode) and Tailwind CSS. Coming in the next tasks: Supabase (Postgres, Auth, Row Level Security), Vitest, and Cloudflare Pages for hosting.
+React 19 and Vite, in plain JavaScript, with React Router (data mode) and Tailwind CSS. Coming in the next tasks: Supabase (Postgres, Auth, Row Level Security) and Vitest. Hosting is Cloudflare Workers with static assets, configured in `wrangler.jsonc`.
 
 ## Running it locally
 
