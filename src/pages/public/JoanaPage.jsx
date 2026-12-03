@@ -1,3 +1,3 @@
 export function JoanaPage() {
-  return <h1>AJoana</h1>
+  return <h1>A Joana</h1>
 }

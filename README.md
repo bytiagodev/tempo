@@ -8,7 +8,7 @@ The practice is fictional. This is a portfolio project, built the way an agency 
 
 ## Stack
 
-React 19 and Vite, in plain JavaScript. Coming in the next tasks: React Router, Tailwind CSS, Supabase (Postgres, Auth, Row Level Security), Vitest, and Cloudflare Pages for hosting.
+React 19 and Vite, in plain JavaScript, with React Router (data mode) and Tailwind CSS. Supabase provides Postgres, Auth and Row Level Security. Hosting is Cloudflare Workers with static assets, configured in `wrangler.jsonc`.
 
 ## Running it locally
 
@@ -27,6 +27,12 @@ npm run dev
 | `npm run lint`         | ESLint                                          |
 | `npm run format`       | Formats every file with Prettier                |
 | `npm run format:check` | Fails if any file is not formatted (used in CI) |
+| `npm test`             | Runs the test suite once (used in CI)           |
+| `npm run test:watch`   | Runs the tests in watch mode                    |
+
+## Environment
+
+Copy `.env.example` to `.env.local` before running the app. It holds the Supabase project URL and publishable key, both of which are public.
 
 ## Project structure
 
@@ -45,6 +51,6 @@ Folders are created when their first file is.
 
 ## Conventions
 
-- Imports use `@/` for `src/` (`import App from '@/App.jsx'`). The alias is defined twice, in `vite.config.js` for the build and in `jsconfig.json` for the editor. Change both together.
+- Imports use `@/` for `src/` (`import { router } from '@/router'`). The alias is defined twice, in `vite.config.js` for the build and in `jsconfig.json` for the editor. Change both together.
 - Line endings are LF everywhere, enforced by `.gitattributes`.
 - Code and comments in English, everything a user reads in Portuguese (PT-PT).
