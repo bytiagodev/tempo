@@ -16,9 +16,11 @@ import { ServicesPage } from '@/pages/backoffice/ServicesPage'
 import { SignInPage } from '@/pages/backoffice/SignInPage'
 import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { ErrorPage } from '@/pages/ErrorPage'
+import { RootLayout } from '@/pages/RootLayout'
 
 export const router = createBrowserRouter([
   {
+    Component: RootLayout,
     ErrorBoundary: ErrorPage,
     children: [
       {
