@@ -8,7 +8,7 @@ The practice is fictional. This is a portfolio project, built the way an agency 
 
 ## Stack
 
-React 19 and Vite, in plain JavaScript, with React Router (data mode) and Tailwind CSS. Coming in the next tasks: Supabase (Postgres, Auth, Row Level Security). Hosting is Cloudflare Workers with static assets, configured in `wrangler.jsonc`.
+React 19 and Vite, in plain JavaScript, with React Router (data mode) and Tailwind CSS. Supabase provides Postgres, Auth and Row Level Security. Hosting is Cloudflare Workers with static assets, configured in `wrangler.jsonc`.
 
 ## Running it locally
 
@@ -29,6 +29,10 @@ npm run dev
 | `npm run format:check` | Fails if any file is not formatted (used in CI) |
 | `npm test`             | Runs the test suite once (used in CI)           |
 | `npm run test:watch`   | Runs the tests in watch mode                    |
+
+## Environment
+
+Copy `.env.example` to `.env.local` before running the app. It holds the Supabase project URL and publishable key, both of which are public.
 
 ## Project structure
 
