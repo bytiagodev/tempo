@@ -59,4 +59,50 @@
   --color-danger-tint: #f8e4e2; /* danger on it 5.70 AA */
   --color-info: #2d5b8a; /* on surface 7.05 AAA; on info-tint 5.91 AA */
   --color-info-tint: #e3ecf6; /* info on it 5.91 AA */
+
+  --text-*: initial;
+
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.1;
+  --text-heading-1: 2rem;
+  --text-heading-1--line-height: 1.15;
+  --text-heading-2: 1.875rem;
+  --text-heading-2--line-height: 1.2;
+  --text-heading-3: 1.5rem;
+  --text-heading-3--line-height: 1.25;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+  --text-body-ui: 1rem;
+  --text-body-ui--line-height: 1.45;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+
+  --radius-*: initial;
+
+  --radius-control: 6px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+
+  --shadow-overlay:
+    0 1px 2px rgb(27 37 40 / 0.06), 0 8px 24px rgb(27 37 40 / 0.08);
+
+  --spacing-gutter: max(1rem, 4vw);
+
+  --container-content: 70rem;
+  --container-reading: 68ch;
+}
+
+/* Larger headings from tablet width up */
+
+@layer base {
+  @media (width >= 40rem) {
+    :root {
+      --text-display: 3rem;
+      --text-heading-1: 2.375rem;
+    }
+  }
 }
