@@ -55,7 +55,7 @@
   --color-success-tint: #e3f0e5; /* success on it 5.44 AA */
   --color-warning: #875500; /* on surface 6.30 AA; on warning-tint 5.42 AA */
   --color-warning-tint: #f8edd6; /* warning on it 5.42 AA */
-  --color-danger: #a3302b; /* on surface 6.96 AA; on danger-tint 5.70 AA; white on it 6.96 AA */
+  --color-danger: #a3302b; /* on surface 6.96 AA; on background 6.38 AA; on background-alt 6.06 AA; on danger-tint 5.70 AA; white on it 6.96 AA */
   --color-danger-tint: #f8e4e2; /* danger on it 5.70 AA */
   --color-info: #2d5b8a; /* on surface 7.05 AAA; on info-tint 5.91 AA */
   --color-info-tint: #e3ecf6; /* info on it 5.91 AA */
