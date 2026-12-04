@@ -18,6 +18,11 @@ import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { RootLayout } from '@/pages/RootLayout'
 
+async function loadDesignSystemPage() {
+  const { DesignSystemPage } = await import('@/pages/DesignSystemPage')
+  return { Component: DesignSystemPage }
+}
+
 export const router = createBrowserRouter([
   {
     Component: RootLayout,
@@ -49,6 +54,7 @@ export const router = createBrowserRouter([
         ],
       },
       { path: '/gestao/entrar', Component: SignInPage },
+      { path: '/design-system', lazy: loadDesignSystemPage },
     ],
   },
 ])
