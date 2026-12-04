@@ -36,4 +36,27 @@
   --font-sans:
     'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI',
     Roboto, sans-serif;
+
+  --color-*: initial;
+
+  --color-ink: #1b2528; /* on surface 15.64 AAA; on background 14.34 AAA; on background-alt 13.62 AAA */
+  --color-ink-muted: #4a5759; /* on surface 7.50 AAA; on background 6.87 AA; on background-alt 6.53 AA */
+  --color-primary: #1d5464; /* white on it 8.38 AAA; on surface 8.38 AAA; on background 7.68 AAA */
+  --color-primary-hover: #143f4b; /* white on it 11.39 AAA */
+  --color-primary-tint: #e2edef; /* ink on it 13.11 AAA; primary on it 7.02 AAA */
+  --color-accent: #f1dec6; /* field only, never text: ink on it 11.92 AAA; accent-ink on it 6.88 AA */
+  --color-accent-ink: #6b3e14; /* on accent 6.88 AA; on surface 9.03 AAA */
+  --color-background: #f6f5f1; /* ink on it 14.34 AAA */
+  --color-background-alt: #ecf0ef; /* ink on it 13.62 AAA */
+  --color-surface: #ffffff; /* ink on it 15.64 AAA */
+  --color-border-strong: #7a8a8b; /* control edges: on surface 3.59; on background 3.29 (non-text, 3:1) */
+  --color-border: #d4dbda; /* decorative only: on surface 1.40 */
+  --color-success: #2e6b3b; /* on surface 6.39 AA; on success-tint 5.44 AA; white on it 6.39 AA */
+  --color-success-tint: #e3f0e5; /* success on it 5.44 AA */
+  --color-warning: #875500; /* on surface 6.30 AA; on warning-tint 5.42 AA */
+  --color-warning-tint: #f8edd6; /* warning on it 5.42 AA */
+  --color-danger: #a3302b; /* on surface 6.96 AA; on danger-tint 5.70 AA; white on it 6.96 AA */
+  --color-danger-tint: #f8e4e2; /* danger on it 5.70 AA */
+  --color-info: #2d5b8a; /* on surface 7.05 AAA; on info-tint 5.91 AA */
+  --color-info-tint: #e3ecf6; /* info on it 5.91 AA */
 }
