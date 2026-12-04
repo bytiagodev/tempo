@@ -96,6 +96,30 @@
   --container-reading: 68ch;
 }
 
+/* Base styles */
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: var(--text-body-ui);
+    line-height: var(--text-body-ui--line-height);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
 /* Larger headings from tablet width up */
 
 @layer base {
