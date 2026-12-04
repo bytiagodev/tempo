@@ -14,10 +14,14 @@ import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
 import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
 import { ServicesPage } from '@/pages/backoffice/ServicesPage'
 import { SignInPage } from '@/pages/backoffice/SignInPage'
-import { DesignSystemPage } from '@/pages/DesignSystemPage'
 import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { RootLayout } from '@/pages/RootLayout'
+
+async function loadDesignSystemPage() {
+  const { DesignSystemPage } = await import('@/pages/DesignSystemPage')
+  return { Component: DesignSystemPage }
+}
 
 export const router = createBrowserRouter([
   {
@@ -50,7 +54,7 @@ export const router = createBrowserRouter([
         ],
       },
       { path: '/gestao/entrar', Component: SignInPage },
-      { path: '/design-system', Component: DesignSystemPage },
+      { path: '/design-system', lazy: loadDesignSystemPage },
     ],
   },
 ])
