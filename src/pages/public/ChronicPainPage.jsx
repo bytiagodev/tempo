@@ -2,12 +2,13 @@ import { BookingLink } from '@/components/BookingLink'
 import { ButtonLink } from '@/components/ButtonLink'
 import { ClosingQuestions } from '@/components/ClosingQuestions'
 import { Container } from '@/components/Container'
+import { Link } from '@/components/Link'
 import { OpeningHoursList } from '@/components/OpeningHoursList'
 import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 import { panelHeadingClasses } from '@/lib/headingClasses'
 import { practice } from '@/lib/practice'
-import { chronicPainPage } from '@/lib/publicPages'
+import { chronicPainPage, pricesContactPage } from '@/lib/publicPages'
 
 const everydaySituations = [
   'As escadas, a subir ou a descer, passaram a custar.',
@@ -165,6 +166,11 @@ function LaterSessions() {
           </div>
         ))}
       </div>
+      <p className="mt-8">
+        <Link to={pricesContactPage.path} className="inline-block py-2">
+          Veja os preços e como chegar.
+        </Link>
+      </p>
     </Section>
   )
 }

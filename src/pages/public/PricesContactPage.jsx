@@ -52,6 +52,9 @@ export function PricesContactPage() {
             {pricesContactPage.label}
           </h1>
           <PriceList services={services} />
+          <p className="mb-6 max-w-reading">
+            Pode pagar em numerário, por Multibanco ou MB Way.
+          </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
             <BookingLink />
             <p>
