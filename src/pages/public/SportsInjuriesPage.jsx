@@ -1,11 +1,10 @@
-import { ButtonLink } from '@/components/ButtonLink'
+import { BookingLink } from '@/components/BookingLink'
 import { ClosingQuestions } from '@/components/ClosingQuestions'
 import { Container } from '@/components/Container'
-import { Link } from '@/components/Link'
+import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 import { panelHeadingClasses } from '@/lib/headingClasses'
-import { practice } from '@/lib/practice'
-import { bookingPage, sportsInjuriesPage } from '@/lib/publicPages'
+import { sportsInjuriesPage } from '@/lib/publicPages'
 
 const injuries = [
   {
@@ -169,20 +168,5 @@ function BookOrCall() {
         </p>
       </div>
     </Section>
-  )
-}
-
-function BookingLink() {
-  return <ButtonLink to={bookingPage.path}>Marcar consulta</ButtonLink>
-}
-
-function PhoneLink({ className = '' }) {
-  return (
-    <Link
-      href={practice.phone.href}
-      className={`whitespace-nowrap tabular-nums ${className}`}
-    >
-      {practice.phone.label}
-    </Link>
   )
 }
