@@ -1,6 +1,6 @@
-import photoSmall from '@/assets/physiotherapist-lifting-leg-640.jpg'
-import photoMedium from '@/assets/physiotherapist-lifting-leg-960.jpg'
-import photoLarge from '@/assets/physiotherapist-lifting-leg-1280.jpg'
+import photoSmall from '@/assets/physiotherapist-supporting-leg-640.jpg'
+import photoMedium from '@/assets/physiotherapist-supporting-leg-960.jpg'
+import photoLarge from '@/assets/physiotherapist-supporting-leg-1280.jpg'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { Container } from '@/components/Container'
@@ -56,8 +56,8 @@ function TreatmentPhoto() {
       width={1280}
       height={853}
       fetchPriority="high"
-      alt="Fisioterapeuta de farda azul-clara apoia o joelho e o tornozelo de uma pessoa com a perna levantada"
-      className="aspect-2/1 w-full rounded-card object-cover object-[65%_15%] lg:aspect-5/4"
+      alt="Fisioterapeuta de farda branca apoia a perna levantada de uma pessoa, com o joelho dobrado"
+      className="aspect-2/1 w-full rounded-card object-cover object-[100%_15%] lg:aspect-5/4"
     />
   )
 }
