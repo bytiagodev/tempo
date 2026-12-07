@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest'
+import {
+  buildOpeningHoursSpecifications,
+  buildPhysiotherapyJsonLd,
+} from '@/lib/structuredData'
+
+const weekdaysFromMondayToFriday = [
+  'https://schema.org/Monday',
+  'https://schema.org/Tuesday',
+  'https://schema.org/Wednesday',
+  'https://schema.org/Thursday',
+  'https://schema.org/Friday',
+]
+
+describe('buildOpeningHoursSpecifications', () => {
+  it('writes one entry per open period, with padded times', () => {
+    const specifications = buildOpeningHoursSpecifications()
+
+    expect(specifications).toEqual([
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: weekdaysFromMondayToFriday,
+        opens: '09:00',
+        closes: '13:00',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: weekdaysFromMondayToFriday,
+        opens: '14:30',
+        closes: '19:30',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['https://schema.org/Saturday'],
+        opens: '09:00',
+        closes: '13:00',
+      },
+    ])
+  })
+
+  it('leaves out days without periods', () => {
+    const specifications = buildOpeningHoursSpecifications()
+
+    expect(JSON.stringify(specifications)).not.toContain('Sunday')
+  })
+})
+
+describe('buildPhysiotherapyJsonLd', () => {
+  it('describes the practice as a Physiotherapy with its name, url and telephone', () => {
+    const data = JSON.parse(JSON.stringify(buildPhysiotherapyJsonLd()))
+
+    expect(data['@context']).toBe('https://schema.org')
+    expect(data['@type']).toBe('Physiotherapy')
+    expect(data.name).toBe('Tempo Fisioterapia')
+    expect(data.url).toBe('https://tempo.bytiago.com/')
+    expect(data.telephone).toBe('000 000 000')
+  })
+
+  it('gives only the locality and the region as the address', () => {
+    const { address } = buildPhysiotherapyJsonLd()
+
+    expect(address).toEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Vila Nova de Gaia',
+      addressRegion: 'Porto',
+    })
+  })
+
+  it('lists the areas served by name', () => {
+    const { areaServed } = buildPhysiotherapyJsonLd()
+
+    expect(areaServed.map(({ name }) => name)).toEqual([
+      'Pedroso',
+      'Seixezelo',
+      'Perosinho',
+      'Grijó',
+      'Sermonde',
+      'Serzedo',
+    ])
+  })
+
+  it('has no person, image, rating, coordinates or insurer', () => {
+    const keys = Object.keys(buildPhysiotherapyJsonLd())
+
+    expect(keys).toEqual([
+      '@context',
+      '@type',
+      'name',
+      'url',
+      'telephone',
+      'address',
+      'openingHoursSpecification',
+      'areaServed',
+    ])
+  })
+})

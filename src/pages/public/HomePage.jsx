@@ -1,5 +1,123 @@
+import photoSmall from '@/assets/physiotherapist-portrait-640.jpg'
+import photoMedium from '@/assets/physiotherapist-portrait-960.jpg'
+import photoLarge from '@/assets/physiotherapist-portrait-1280.jpg'
+import { BookingLink } from '@/components/BookingLink'
+import { Card } from '@/components/Card'
+import { ContactSection } from '@/components/ContactSection'
+import { Container } from '@/components/Container'
+import { Link } from '@/components/Link'
+import { PageMetadata } from '@/components/PageMetadata'
+import { PhysiotherapyJsonLd } from '@/components/PhysiotherapyJsonLd'
+import { Section } from '@/components/Section'
+import {
+  chronicPainPage,
+  joanaPage,
+  sportsInjuriesPage,
+} from '@/lib/publicPages'
+
 export function HomePage() {
   return (
-    <h1 className="px-4 font-serif text-heading-1 font-semibold">Início</h1>
+    <>
+      <PageMetadata
+        title="Tempo Fisioterapia · Fisioterapia nos Carvalhos"
+        description="Fisioterapia para quem treina e para quem vive com dor, nos Carvalhos, Vila Nova de Gaia. A fisioterapeuta Joana Sarmento avalia e trata."
+      />
+      <PhysiotherapyJsonLd />
+      <Container className="flex flex-col gap-4 pt-4 pb-8 sm:gap-6 sm:pt-8 lg:gap-12 lg:py-16">
+        <div className="grid items-center gap-4 sm:gap-6 lg:grid-cols-2 lg:gap-12">
+          <Introduction />
+          <PhysiotherapistPhoto />
+        </div>
+        <TreatmentRoutes />
+      </Container>
+      <AboutJoana />
+      <ContactSection />
+    </>
+  )
+}
+
+function Introduction() {
+  return (
+    <div>
+      <h1 className="mb-3 font-serif text-display font-semibold">
+        Fisioterapia para quem treina e para quem vive com dor
+      </h1>
+      <p className="mb-4 max-w-reading text-lead sm:mb-6">
+        Nos Carvalhos, quem avalia e quem trata é sempre a mesma pessoa: a
+        fisioterapeuta Joana&nbsp;Sarmento.
+      </p>
+      <BookingLink />
+    </div>
+  )
+}
+
+function PhysiotherapistPhoto() {
+  return (
+    <img
+      src={photoLarge}
+      srcSet={`${photoSmall} 640w, ${photoMedium} 960w, ${photoLarge} 1280w`}
+      sizes="(min-width: 64rem) 42rem, 92vw"
+      width={1280}
+      height={1098}
+      fetchPriority="high"
+      alt="Fisioterapeuta de camisola preta, com uma pasta na mão, numa sala de reabilitação"
+      className="aspect-2/1 w-full rounded-card object-cover object-top lg:aspect-7/6"
+    />
+  )
+}
+
+function TreatmentRoutes() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:gap-6">
+      <RouteCard page={sportsInjuriesPage} heading="Voltar ao treino">
+        Uma entorse, uma rotura muscular, um joelho que dói a correr. O objetivo
+        é voltar no tempo certo: nem cedo demais, nem mais tarde do que é
+        preciso.
+      </RouteCard>
+      <RouteCard page={chronicPainPage} heading="Viver com menos dor">
+        Costas que doem há meses, escadas que já custam a subir. Se procura
+        ajuda para a sua mãe ou para o seu pai, veja como são as sessões e o que
+        acontece na primeira.
+      </RouteCard>
+    </div>
+  )
+}
+
+function RouteCard({ page, heading, children }) {
+  return (
+    <Card
+      headingLevel={2}
+      heading={
+        <Link to={page.path} className="after:absolute after:inset-0">
+          {heading}
+        </Link>
+      }
+      className="relative hover:border-primary"
+    >
+      <p>{children}</p>
+    </Card>
+  )
+}
+
+function AboutJoana() {
+  return (
+    <Section heading="Joana Sarmento, fisioterapeuta" background="alt">
+      <div className="flex max-w-reading flex-col gap-4">
+        <p>
+          A Joana é fisioterapeuta há cerca de dez anos. Trabalhou numa clínica
+          maior, no Porto, antes de abrir a Tempo.
+        </p>
+        <p>
+          Aqui, as sessões são todas com ela. Quem marca sabe quem vai encontrar
+          e não tem de contar a mesma história a uma pessoa diferente de cada
+          vez.
+        </p>
+        <p>
+          <Link to={joanaPage.path} className="inline-block py-2">
+            Conhecer a Joana
+          </Link>
+        </p>
+      </div>
+    </Section>
   )
 }

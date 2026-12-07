@@ -1,3 +1,11 @@
+import { PageMetadata } from '@/components/PageMetadata'
+import { buildPageTitle } from '@/lib/pageTitle'
+
 export function WorkingHoursPage() {
-  return <h1>Horário</h1>
+  return (
+    <>
+      <PageMetadata title={buildPageTitle('Horário')} />
+      <h1>Horário</h1>
+    </>
+  )
 }

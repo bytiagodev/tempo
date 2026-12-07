@@ -12,6 +12,10 @@ HTMLDialogElement.prototype.close ??= function close() {
   this.dispatchEvent(new Event('close'))
 }
 
+// jsdom does not evaluate media queries
+window.matchMedia ??= (query) =>
+  Object.assign(new EventTarget(), { media: query, matches: false })
+
 afterEach(() => {
   cleanup()
 })

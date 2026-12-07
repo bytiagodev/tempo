@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
 import { DemoBar } from '@/components/DemoBar'
 
 export function RootLayout() {
@@ -6,6 +6,7 @@ export function RootLayout() {
     <>
       <DemoBar />
       <Outlet />
+      <ScrollRestoration />
     </>
   )
 }
