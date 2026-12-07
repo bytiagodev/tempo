@@ -1,35 +1,23 @@
-import { Link, Outlet } from 'react-router'
+import { Outlet } from 'react-router'
+import { SiteFooter } from '@/components/SiteFooter'
+import { SiteHeader } from '@/components/SiteHeader'
+import { SkipLink } from '@/components/SkipLink'
+
+const mainContentId = 'conteudo'
 
 export function PublicLayout() {
   return (
     <>
-      <header>
-        <nav>
-          <ul className="flex gap-4 p-4">
-            <li>
-              <Link to="/">Início</Link>
-            </li>
-            <li>
-              <Link to="/lesoes-desportivas">Lesões Desportivas</Link>
-            </li>
-            <li>
-              <Link to="/dor-cronica">Dor Crónica</Link>
-            </li>
-            <li>
-              <Link to="/a-joana">A Joana</Link>
-            </li>
-            <li>
-              <Link to="/precos-e-contactos">Preços e Contactos</Link>
-            </li>
-            <li>
-              <Link to="/marcar">Marcar</Link>
-            </li>
-          </ul>
-        </nav>
-      </header>
-      <main>
+      <SkipLink targetId={mainContentId} />
+      <SiteHeader />
+      <main
+        id={mainContentId}
+        tabIndex={-1}
+        className="min-h-[60dvh] focus-visible:-outline-offset-3"
+      >
         <Outlet />
       </main>
+      <SiteFooter />
     </>
   )
 }

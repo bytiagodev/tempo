@@ -1,3 +1,11 @@
+import { PageMetadata } from '@/components/PageMetadata'
+import { buildPageTitle } from '@/lib/pageTitle'
+
 export function DashboardPage() {
-  return <h1>Painel</h1>
+  return (
+    <>
+      <PageMetadata title={buildPageTitle('Painel')} />
+      <h1>Painel</h1>
+    </>
+  )
 }
