@@ -1,6 +1,6 @@
-import photoSmall from '@/assets/physiotherapist-supporting-leg-640.jpg'
-import photoMedium from '@/assets/physiotherapist-supporting-leg-960.jpg'
-import photoLarge from '@/assets/physiotherapist-supporting-leg-1280.jpg'
+import photoSmall from '@/assets/physiotherapist-portrait-640.jpg'
+import photoMedium from '@/assets/physiotherapist-portrait-960.jpg'
+import photoLarge from '@/assets/physiotherapist-portrait-1280.jpg'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { Container } from '@/components/Container'
@@ -22,7 +22,7 @@ export function HomePage() {
       <Container className="flex flex-col gap-4 pt-4 pb-8 sm:gap-6 sm:pt-8 lg:gap-12 lg:py-16">
         <div className="grid items-center gap-4 sm:gap-6 lg:grid-cols-2 lg:gap-12">
           <Introduction />
-          <TreatmentPhoto />
+          <PhysiotherapistPhoto />
         </div>
         <TreatmentRoutes />
       </Container>
@@ -47,17 +47,17 @@ function Introduction() {
   )
 }
 
-function TreatmentPhoto() {
+function PhysiotherapistPhoto() {
   return (
     <img
       src={photoLarge}
       srcSet={`${photoSmall} 640w, ${photoMedium} 960w, ${photoLarge} 1280w`}
       sizes="(min-width: 64rem) 42rem, 92vw"
       width={1280}
-      height={853}
+      height={1098}
       fetchPriority="high"
-      alt="Fisioterapeuta de farda branca apoia a perna levantada de uma pessoa, com o joelho dobrado"
-      className="aspect-2/1 w-full rounded-card object-cover object-[100%_15%] lg:aspect-5/4"
+      alt="Fisioterapeuta de camisola preta, com uma pasta na mão, numa sala de reabilitação"
+      className="aspect-2/1 w-full rounded-card object-cover object-top lg:aspect-7/6"
     />
   )
 }
