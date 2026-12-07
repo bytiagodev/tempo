@@ -24,6 +24,9 @@ export function SiteFooter() {
             Livro de Reclamações Eletrónico
           </Link>
         </p>
+        <p className="mt-2 text-small text-ink-muted">
+          Fotografias ilustrativas, com modelos
+        </p>
       </Container>
     </footer>
   )
