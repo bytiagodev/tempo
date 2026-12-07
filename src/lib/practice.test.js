@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatOpeningPeriods } from '@/lib/practice'
+import { formatAreasServed, formatOpeningPeriods } from '@/lib/practice'
 
 describe('formatOpeningPeriods', () => {
   it('joins the morning and the afternoon', () => {
@@ -13,5 +13,13 @@ describe('formatOpeningPeriods', () => {
 
   it('says a day without periods is closed', () => {
     expect(formatOpeningPeriods([])).toBe('Encerrado')
+  })
+})
+
+describe('formatAreasServed', () => {
+  it('lists the areas served in Portuguese, with "e" before the last one', () => {
+    expect(formatAreasServed()).toBe(
+      'Pedroso, Seixezelo, Perosinho, Grijó, Sermonde e Serzedo',
+    )
   })
 })
