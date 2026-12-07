@@ -1,3 +1,11 @@
+import { PageMetadata } from '@/components/PageMetadata'
+import { buildPageTitle } from '@/lib/pageTitle'
+
 export function SignInPage() {
-  return <h1>Entrar</h1>
+  return (
+    <>
+      <PageMetadata title={buildPageTitle('Entrar')} />
+      <h1>Entrar</h1>
+    </>
+  )
 }

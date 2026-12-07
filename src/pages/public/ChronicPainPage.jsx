@@ -4,10 +4,12 @@ import { ClosingQuestions } from '@/components/ClosingQuestions'
 import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
 import { OpeningHoursList } from '@/components/OpeningHoursList'
+import { PageMetadata } from '@/components/PageMetadata'
 import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 import { panelHeadingClasses } from '@/lib/headingClasses'
 import { practice } from '@/lib/practice'
+import { buildPageTitle } from '@/lib/pageTitle'
 import { chronicPainPage, pricesContactPage } from '@/lib/publicPages'
 
 const everydaySituations = [
@@ -75,6 +77,10 @@ const questions = [
 export function ChronicPainPage() {
   return (
     <>
+      <PageMetadata
+        title={buildPageTitle(chronicPainPage.label)}
+        description="Uma dor que dura há meses muda os dias. A Joana avalia e trata, com menos dor e dias mais fáceis como objetivo."
+      />
       <Introduction />
       <WhenToCome />
       <FirstSession />

@@ -1,3 +1,11 @@
+import { PageMetadata } from '@/components/PageMetadata'
+import { buildPageTitle } from '@/lib/pageTitle'
+
 export function AgendaPage() {
-  return <h1>Agenda</h1>
+  return (
+    <>
+      <PageMetadata title={buildPageTitle('Agenda')} />
+      <h1>Agenda</h1>
+    </>
+  )
 }
