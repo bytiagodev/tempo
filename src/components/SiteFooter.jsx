@@ -2,12 +2,15 @@ import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
 import { OpeningHoursList } from '@/components/OpeningHoursList'
 import { practice } from '@/lib/practice'
-import { bookingPage, homePage, mainPages } from '@/lib/publicPages'
+import { bookingPage, homePage, joanaPage, mainPages } from '@/lib/publicPages'
 
 const complaintsBookUrl = 'https://www.livroreclamacoes.pt/Inicio/'
 
 const homePhotoUrl =
   'https://www.magnific.com/free-photo/medical-assistant-preparing-physiotherapy-exercises_17613558.htm'
+
+const joanaPhotoUrl =
+  'https://www.magnific.com/free-photo/medical-assistant-helping-patient-with-physiotherapy-exercises_17613536.htm'
 
 const footerHeadingClasses = 'mb-2 font-serif text-lead font-semibold'
 
@@ -28,9 +31,13 @@ export function SiteFooter() {
           </Link>
         </p>
         <p className="mt-2 text-small text-ink-muted">
-          Fotografias ilustrativas, com modelos. Fotografia da página inicial:{' '}
+          Fotografias ilustrativas, com modelos. Da Magnific:{' '}
           <Link href={homePhotoUrl} className={footerLinkClasses}>
-            Magnific
+            fotografia da página inicial
+          </Link>{' '}
+          e{' '}
+          <Link href={joanaPhotoUrl} className={footerLinkClasses}>
+            fotografia da página {joanaPage.label}
           </Link>
         </p>
       </Container>
