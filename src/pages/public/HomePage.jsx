@@ -1,16 +1,16 @@
 import photoSmall from '@/assets/physiotherapist-portrait-640.jpg'
 import photoMedium from '@/assets/physiotherapist-portrait-960.jpg'
 import photoLarge from '@/assets/physiotherapist-portrait-1280.jpg'
-import { ButtonLink } from '@/components/ButtonLink'
+import { BookingLink } from '@/components/BookingLink'
 import { Card } from '@/components/Card'
 import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
 import { OpeningHoursList } from '@/components/OpeningHoursList'
+import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 import { panelHeadingClasses } from '@/lib/headingClasses'
 import { practice } from '@/lib/practice'
 import {
-  bookingPage,
   chronicPainPage,
   joanaPage,
   sportsInjuriesPage,
@@ -129,12 +129,7 @@ function Essentials() {
           </p>
           <address className="not-italic">
             <p className="text-heading-3 font-bold">
-              <Link
-                href={practice.phone.href}
-                className="inline-block py-2 tabular-nums"
-              >
-                {practice.phone.label}
-              </Link>
+              <PhoneLink className="inline-block py-2" />
             </p>
             <p>{practice.address}</p>
           </address>
@@ -147,8 +142,4 @@ function Essentials() {
       </div>
     </Section>
   )
-}
-
-function BookingLink() {
-  return <ButtonLink to={bookingPage.path}>Marcar consulta</ButtonLink>
 }
