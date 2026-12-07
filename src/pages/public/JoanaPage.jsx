@@ -4,9 +4,11 @@ import photoLarge from '@/assets/physiotherapist-band-exercise-1280.jpg'
 import { BookingLink } from '@/components/BookingLink'
 import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
+import { PageMetadata } from '@/components/PageMetadata'
 import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 import { panelHeadingClasses } from '@/lib/headingClasses'
+import { buildPageTitle } from '@/lib/pageTitle'
 import { joanaPage } from '@/lib/publicPages'
 
 const licenceNumber = '00000'
@@ -40,6 +42,10 @@ const workingPrinciples = [
 export function JoanaPage() {
   return (
     <>
+      <PageMetadata
+        title={buildPageTitle(joanaPage.label)}
+        description="Joana Sarmento, fisioterapeuta há cerca de dez anos. Veja o percurso dela e como trabalha, antes de marcar."
+      />
       <Introduction />
       <Background />
       <HowSheWorks />

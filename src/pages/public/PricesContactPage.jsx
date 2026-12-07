@@ -3,10 +3,13 @@ import { Card } from '@/components/Card'
 import { ClosingQuestions } from '@/components/ClosingQuestions'
 import { ContactSection } from '@/components/ContactSection'
 import { Container } from '@/components/Container'
+import { PageMetadata } from '@/components/PageMetadata'
 import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 import { panelHeadingClasses } from '@/lib/headingClasses'
 import { formatPrice } from '@/lib/money'
+import { formatAreasServed } from '@/lib/practice'
+import { buildPageTitle } from '@/lib/pageTitle'
 import { pricesContactPage } from '@/lib/publicPages'
 import { comparePackWithSingleSessions, services } from '@/lib/services'
 
@@ -46,6 +49,10 @@ const questions = [
 export function PricesContactPage() {
   return (
     <>
+      <PageMetadata
+        title={buildPageTitle(pricesContactPage.label)}
+        description="Preços da avaliação inicial, das sessões e do pack de 10 sessões, com as formas de pagamento, seguros, como chegar e horário."
+      />
       <Container className="grid items-start gap-12 pt-4 pb-12 sm:py-16 lg:grid-cols-[3fr_2fr]">
         <div>
           <h1 className="mb-3 font-serif text-heading-1 font-semibold sm:mb-6">
@@ -142,8 +149,7 @@ function GettingThere() {
   return (
     <Section heading="Como chegar" background="alt">
       <p className="mb-8 max-w-reading text-lead">
-        A Tempo fica nos Carvalhos e serve Pedroso, Seixezelo, Perosinho, Grijó,
-        Sermonde e Serzedo.
+        {`A Tempo fica nos Carvalhos e serve ${formatAreasServed()}.`}
       </p>
       <div className="grid gap-6 md:grid-cols-3">
         {waysToArrive.map(({ title, description }) => (

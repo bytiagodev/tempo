@@ -6,6 +6,8 @@ import { Card } from '@/components/Card'
 import { ContactSection } from '@/components/ContactSection'
 import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
+import { PageMetadata } from '@/components/PageMetadata'
+import { PhysiotherapyJsonLd } from '@/components/PhysiotherapyJsonLd'
 import { Section } from '@/components/Section'
 import {
   chronicPainPage,
@@ -16,6 +18,11 @@ import {
 export function HomePage() {
   return (
     <>
+      <PageMetadata
+        title="Tempo Fisioterapia · Fisioterapia em Carvalhos"
+        description="Fisioterapia para quem treina e para quem vive com dor, em Carvalhos, Vila Nova de Gaia. A fisioterapeuta Joana Sarmento avalia e trata."
+      />
+      <PhysiotherapyJsonLd />
       <Container className="flex flex-col gap-4 pt-4 pb-8 sm:gap-6 sm:pt-8 lg:gap-12 lg:py-16">
         <div className="grid items-center gap-4 sm:gap-6 lg:grid-cols-2 lg:gap-12">
           <Introduction />

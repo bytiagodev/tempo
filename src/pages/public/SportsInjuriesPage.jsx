@@ -1,9 +1,11 @@
 import { BookingLink } from '@/components/BookingLink'
 import { ClosingQuestions } from '@/components/ClosingQuestions'
 import { Container } from '@/components/Container'
+import { PageMetadata } from '@/components/PageMetadata'
 import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 import { panelHeadingClasses } from '@/lib/headingClasses'
+import { buildPageTitle } from '@/lib/pageTitle'
 import { sportsInjuriesPage } from '@/lib/publicPages'
 
 const injuries = [
@@ -77,6 +79,10 @@ const questions = [
 export function SportsInjuriesPage() {
   return (
     <>
+      <PageMetadata
+        title={buildPageTitle(sportsInjuriesPage.label)}
+        description="Entorse, rotura muscular ou joelho que dói a correr. A Joana avalia, trata e prepara o regresso ao treino, no tempo certo."
+      />
       <Introduction />
       <TreatedInjuries />
       <ReturnToSport />
