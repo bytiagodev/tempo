@@ -6,6 +6,9 @@ import { bookingPage, homePage, mainPages } from '@/lib/publicPages'
 
 const complaintsBookUrl = 'https://www.livroreclamacoes.pt/Inicio/'
 
+const homePhotoUrl =
+  'https://www.magnific.com/free-photo/female-physiotherapist-massaging-male-patient-office_21076874.htm'
+
 const footerHeadingClasses = 'mb-2 font-serif text-lead font-semibold'
 
 const footerLinkClasses = 'inline-block py-2'
@@ -25,7 +28,10 @@ export function SiteFooter() {
           </Link>
         </p>
         <p className="mt-2 text-small text-ink-muted">
-          Fotografias ilustrativas, com modelos
+          Fotografias ilustrativas, com modelos. Fotografia da página inicial:{' '}
+          <Link href={homePhotoUrl} className={footerLinkClasses}>
+            Magnific
+          </Link>
         </p>
       </Container>
     </footer>
