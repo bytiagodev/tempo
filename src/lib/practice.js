@@ -1,21 +1,44 @@
 export const practice = {
   name: 'Tempo Fisioterapia',
   address: 'Carvalhos, Pedroso, Vila Nova de Gaia',
+  locality: 'Vila Nova de Gaia',
+  region: 'Porto',
   phone: { label: '000 000 000', href: 'tel:000000000' },
+  siteUrl: 'https://tempo.bytiago.com/',
+  areasServed: [
+    'Pedroso',
+    'Seixezelo',
+    'Perosinho',
+    'Grijó',
+    'Sermonde',
+    'Serzedo',
+  ],
   openingHours: [
     {
       days: 'Segunda a sexta',
+      weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
       periods: [
         { opens: '9:00', closes: '13:00' },
         { opens: '14:30', closes: '19:30' },
       ],
     },
-    { days: 'Sábado', periods: [{ opens: '9:00', closes: '13:00' }] },
-    { days: 'Domingo', periods: [] },
+    {
+      days: 'Sábado',
+      weekdays: ['Saturday'],
+      periods: [{ opens: '9:00', closes: '13:00' }],
+    },
+    { days: 'Domingo', weekdays: ['Sunday'], periods: [] },
   ],
 }
 
 export function formatOpeningPeriods(periods) {
   if (periods.length === 0) return 'Encerrado'
   return periods.map(({ opens, closes }) => `${opens}–${closes}`).join(' e ')
+}
+
+export function formatAreasServed(areas = practice.areasServed) {
+  return new Intl.ListFormat('pt-PT', {
+    style: 'long',
+    type: 'conjunction',
+  }).format(areas)
 }
