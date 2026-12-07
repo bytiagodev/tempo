@@ -19,8 +19,8 @@ export function HomePage() {
   return (
     <>
       <PageMetadata
-        title="Tempo Fisioterapia · Fisioterapia em Carvalhos"
-        description="Fisioterapia para quem treina e para quem vive com dor, em Carvalhos, Vila Nova de Gaia. A fisioterapeuta Joana Sarmento avalia e trata."
+        title="Tempo Fisioterapia · Fisioterapia nos Carvalhos"
+        description="Fisioterapia para quem treina e para quem vive com dor, nos Carvalhos, Vila Nova de Gaia. A fisioterapeuta Joana Sarmento avalia e trata."
       />
       <PhysiotherapyJsonLd />
       <Container className="flex flex-col gap-4 pt-4 pb-8 sm:gap-6 sm:pt-8 lg:gap-12 lg:py-16">
