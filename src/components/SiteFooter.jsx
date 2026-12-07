@@ -1,6 +1,7 @@
 import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
-import { formatOpeningPeriods, practice } from '@/lib/practice'
+import { OpeningHoursList } from '@/components/OpeningHoursList'
+import { practice } from '@/lib/practice'
 import { bookingPage, homePage, mainPages } from '@/lib/publicPages'
 
 const complaintsBookUrl = 'https://www.livroreclamacoes.pt/Inicio/'
@@ -49,14 +50,7 @@ function OpeningHours() {
   return (
     <div>
       <h2 className={footerHeadingClasses}>Horário</h2>
-      <dl className="flex flex-col gap-2">
-        {practice.openingHours.map(({ days, periods }) => (
-          <div key={days}>
-            <dt className="font-bold">{days}</dt>
-            <dd className="tabular-nums">{formatOpeningPeriods(periods)}</dd>
-          </div>
-        ))}
-      </dl>
+      <OpeningHoursList />
     </div>
   )
 }
