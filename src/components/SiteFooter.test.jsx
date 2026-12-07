@@ -23,6 +23,17 @@ describe('SiteFooter', () => {
     )
   })
 
+  it('credits each photograph, as their licence requires', () => {
+    render(<SiteFooter />, { wrapper: MemoryRouter })
+
+    const credits = screen.getAllByRole('link', { name: /^fotografia da/ })
+
+    expect(credits.map((credit) => credit.getAttribute('href'))).toEqual([
+      expect.stringContaining('_17613558.htm'),
+      expect.stringContaining('_17613536.htm'),
+    ])
+  })
+
   it('links to the electronic complaints book', () => {
     render(<SiteFooter />, { wrapper: MemoryRouter })
 
