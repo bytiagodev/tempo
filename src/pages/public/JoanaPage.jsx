@@ -58,7 +58,7 @@ function Introduction() {
         <p className="mb-6 max-w-reading text-lead">
           Antes de marcar, para si ou para um familiar, faz sentido saber com
           quem vai ser. Na Tempo, nos Carvalhos, é com a fisioterapeuta
-          Joana&nbsp;Brandão.
+          Joana&nbsp;Sarmento.
         </p>
         <BookingLink />
       </div>

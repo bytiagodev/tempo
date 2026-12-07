@@ -40,7 +40,7 @@ function Introduction() {
       </h1>
       <p className="mb-4 max-w-reading text-lead sm:mb-6">
         Nos Carvalhos, quem avalia e quem trata é sempre a mesma pessoa: a
-        fisioterapeuta Joana&nbsp;Brandão.
+        fisioterapeuta Joana&nbsp;Sarmento.
       </p>
       <BookingLink />
     </div>
@@ -97,7 +97,7 @@ function RouteCard({ page, heading, children }) {
 
 function AboutJoana() {
   return (
-    <Section heading="Joana Brandão, fisioterapeuta" background="alt">
+    <Section heading="Joana Sarmento, fisioterapeuta" background="alt">
       <div className="flex max-w-reading flex-col gap-4">
         <p>
           A Joana é fisioterapeuta há cerca de dez anos. Trabalhou numa clínica
