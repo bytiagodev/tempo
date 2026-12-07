@@ -7,7 +7,7 @@ import { bookingPage, homePage, mainPages } from '@/lib/publicPages'
 const complaintsBookUrl = 'https://www.livroreclamacoes.pt/Inicio/'
 
 const homePhotoUrl =
-  'https://www.magnific.com/free-photo/female-physiotherapist-massaging-male-patient-office_21076874.htm'
+  'https://www.magnific.com/free-photo/medical-assistant-preparing-physiotherapy-exercises_17613558.htm'
 
 const footerHeadingClasses = 'mb-2 font-serif text-lead font-semibold'
 
