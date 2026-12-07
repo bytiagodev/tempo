@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest'
+import { formatOpeningPeriods } from '@/lib/practice'
+
+describe('formatOpeningPeriods', () => {
+  it('joins the morning and the afternoon', () => {
+    const periods = [
+      { opens: '9:00', closes: '13:00' },
+      { opens: '14:30', closes: '19:30' },
+    ]
+
+    expect(formatOpeningPeriods(periods)).toBe('9:00–13:00 e 14:30–19:30')
+  })
+
+  it('says a day without periods is closed', () => {
+    expect(formatOpeningPeriods([])).toBe('Encerrado')
+  })
+})
