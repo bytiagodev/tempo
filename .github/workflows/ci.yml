@@ -26,3 +26,12 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+      - run: supabase db start
+      - run: supabase db reset
+      - run: supabase test db
