@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fetchActiveServices } from '@/lib/servicesData'
+import { supabase } from '@/lib/supabase'
+
+vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn() } }))
+
+function mockQuery(result) {
+  const query = {
+    select: vi.fn(() => query),
+    eq: vi.fn(() => query),
+    order: vi.fn(() => Promise.resolve(result)),
+  }
+  supabase.from.mockReturnValue(query)
+  return query
+}
+
+describe('fetchActiveServices', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('asks for active services only, in display order', async () => {
+    const services = [{ id: 'a' }]
+    const query = mockQuery({ data: services, error: null })
+
+    await expect(fetchActiveServices()).resolves.toBe(services)
+    expect(supabase.from).toHaveBeenCalledWith('services')
+    expect(query.eq).toHaveBeenCalledWith('active', true)
+    expect(query.order).toHaveBeenCalledWith('sort_order')
+  })
+
+  it('selects only the columns the price list shows', async () => {
+    const query = mockQuery({ data: [], error: null })
+
+    await fetchActiveServices()
+
+    expect(query.select).toHaveBeenCalledWith(
+      'id, name, description, duration_minutes, session_count, price_cents',
+    )
+  })
+
+  it('throws the Supabase error', async () => {
+    const error = new Error('relation does not exist')
+    mockQuery({ data: null, error })
+
+    await expect(fetchActiveServices()).rejects.toBe(error)
+  })
+})
