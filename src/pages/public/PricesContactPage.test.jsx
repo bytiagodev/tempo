@@ -1,15 +1,47 @@
 import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { createMemoryRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it } from 'vitest'
 import { PricesContactPage } from '@/pages/public/PricesContactPage'
 
-function renderPage() {
-  render(<PricesContactPage />, { wrapper: MemoryRouter })
+const services = [
+  {
+    id: 'assessment',
+    name: 'Avaliação inicial',
+    description: 'Conversa, observação e plano.',
+    duration_minutes: 60,
+    session_count: 1,
+    price_cents: 4500,
+  },
+  {
+    id: 'session',
+    name: 'Sessão de fisioterapia',
+    description: 'Depois da avaliação.',
+    duration_minutes: 45,
+    session_count: 1,
+    price_cents: 3500,
+  },
+  {
+    id: 'pack',
+    name: 'Pack de 10 sessões',
+    description: '',
+    duration_minutes: 45,
+    session_count: 10,
+    price_cents: 32000,
+  },
+]
+
+async function renderPage(loaderData) {
+  const router = createMemoryRouter([
+    { path: '/', Component: PricesContactPage, loader: () => loaderData },
+  ])
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('heading', { level: 1 })
 }
 
 describe('PricesContactPage', () => {
-  it('shows every price openly, with what the pack saves', () => {
-    renderPage()
+  it('shows every price openly, with what the pack saves', async () => {
+    await renderPage({ services })
 
     const [assessment, session, pack] = within(
       screen.getByRole('list'),
@@ -21,8 +53,8 @@ describe('PricesContactPage', () => {
     expect(pack).toHaveTextContent(/32\s€ por sessão: menos 30\s€/)
   })
 
-  it('lets the reader book or call', () => {
-    renderPage()
+  it('lets the reader book or call', async () => {
+    await renderPage({ services })
 
     expect(
       screen.getAllByRole('link', { name: 'Marcar consulta' })[0],
@@ -30,5 +62,26 @@ describe('PricesContactPage', () => {
     expect(
       screen.getAllByRole('link', { name: '000 000 000' })[0],
     ).toHaveAttribute('href', 'tel:000000000')
+  })
+
+  it('points to the phone when the prices could not be loaded', async () => {
+    await renderPage({ services: null })
+
+    expect(
+      screen.getByText(/Não foi possível carregar os preços/),
+    ).toBeVisible()
+    expect(
+      screen.getAllByRole('link', { name: '000 000 000' })[0],
+    ).toHaveAttribute('href', 'tel:000000000')
+  })
+
+  it('keeps the rest of the page when the prices could not be loaded', async () => {
+    await renderPage({ services: null })
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Seguro de saúde' }),
+    ).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Como chegar' })).toBeVisible()
   })
 })
