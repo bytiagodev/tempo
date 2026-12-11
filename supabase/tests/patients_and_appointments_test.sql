@@ -2,6 +2,8 @@ begin;
 
 select plan(40);
 
+truncate public.appointments, public.patients, public.services, public.working_hours;
+
 select has_table('public', 'patients', 'patients exists');
 select has_table('public', 'appointments', 'appointments exists');
 

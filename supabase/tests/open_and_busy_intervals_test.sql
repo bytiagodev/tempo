@@ -2,6 +2,8 @@ begin;
 
 select plan(39);
 
+truncate public.appointments, public.patients, public.services, public.working_hours;
+
 insert into public.services (id, name, duration_minutes, price_cents)
 values ('00000000-0000-0000-0000-000000000201', 'Sessão de teste', 45, 3500);
 
