@@ -1,3 +1,4 @@
+import { useLoaderData } from 'react-router'
 import { BookingLink } from '@/components/BookingLink'
 import { Card } from '@/components/Card'
 import { ClosingQuestions } from '@/components/ClosingQuestions'
@@ -11,7 +12,7 @@ import { formatPrice } from '@/lib/money'
 import { formatAreasServed } from '@/lib/practice'
 import { buildPageTitle } from '@/lib/pageTitle'
 import { pricesContactPage } from '@/lib/publicPages'
-import { comparePackWithSingleSessions, services } from '@/lib/services'
+import { comparePackWithSingleSessions } from '@/lib/services'
 
 const waysToArrive = [
   {
@@ -46,7 +47,20 @@ const questions = [
   },
 ]
 
+export function PricesContactFallback() {
+  return (
+    <Container className="pt-4 pb-12 sm:py-16">
+      <h1 className="mb-3 font-serif text-heading-1 font-semibold sm:mb-6">
+        {pricesContactPage.label}
+      </h1>
+      <p role="status">A carregar os preços.</p>
+    </Container>
+  )
+}
+
 export function PricesContactPage() {
+  const { services } = useLoaderData()
+
   return (
     <>
       <PageMetadata
@@ -58,7 +72,7 @@ export function PricesContactPage() {
           <h1 className="mb-3 font-serif text-heading-1 font-semibold sm:mb-6">
             {pricesContactPage.label}
           </h1>
-          <PriceList services={services} />
+          {services ? <PriceList services={services} /> : <PricesUnavailable />}
           <p className="mb-6 max-w-reading">
             Pode pagar em numerário, por Multibanco ou MB Way.
           </p>
@@ -76,6 +90,15 @@ export function PricesContactPage() {
       <ClosingQuestions questions={questions} />
       <ContactSection background="alt" />
     </>
+  )
+}
+
+function PricesUnavailable() {
+  return (
+    <p className="mb-6 max-w-reading text-lead">
+      Não foi possível carregar os preços agora. Para os saber, ligue para o{' '}
+      <PhoneLink className="inline-block py-2 font-bold" />.
+    </p>
   )
 }
 

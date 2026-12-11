@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { comparePackWithSingleSessions, services } from '@/lib/services'
+import { comparePackWithSingleSessions } from '@/lib/services'
 
-const [assessment, session, pack] = services
+const assessment = {
+  name: 'Avaliação inicial',
+  duration_minutes: 60,
+  session_count: 1,
+  price_cents: 4500,
+}
+const session = {
+  name: 'Sessão de fisioterapia',
+  duration_minutes: 45,
+  session_count: 1,
+  price_cents: 3500,
+}
+const pack = {
+  name: 'Pack de 10 sessões',
+  duration_minutes: 45,
+  session_count: 10,
+  price_cents: 32000,
+}
+const services = [assessment, session, pack]
 
 describe('comparePackWithSingleSessions', () => {
   it('compares the pack with sessions of the same length', () => {
