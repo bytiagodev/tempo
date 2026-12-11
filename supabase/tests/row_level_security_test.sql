@@ -2,6 +2,8 @@ begin;
 
 select plan(76);
 
+truncate public.appointments, public.patients, public.services, public.working_hours;
+
 insert into auth.users (id)
 values
   ('00000000-0000-0000-0000-000000000101'),
