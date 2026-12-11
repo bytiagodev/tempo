@@ -1,6 +1,6 @@
 begin;
 
-select plan(37);
+select plan(40);
 
 select has_table('public', 'patients', 'patients exists');
 select has_table('public', 'appointments', 'appointments exists');
@@ -72,6 +72,24 @@ select throws_ok(
   '23505',
   'duplicate key value violates unique constraint "patients_phone_and_name_key"',
   'the same phone and name cannot be registered twice'
+);
+select throws_ok(
+  $$ insert into public.patients (full_name, phone) values ('', '913456789') $$,
+  '23514',
+  'new row for relation "patients" violates check constraint "patients_full_name_is_not_blank"',
+  'an empty name is rejected'
+);
+select throws_ok(
+  $$ insert into public.patients (full_name, phone) values (E' \t ', '913456789') $$,
+  '23514',
+  'new row for relation "patients" violates check constraint "patients_full_name_is_not_blank"',
+  'a name of only whitespace is rejected'
+);
+select hasnt_index(
+  'public',
+  'patients',
+  'patients_phone_index',
+  'phone lookups use the unique phone and name index, not a second one'
 );
 select throws_ok(
   $$ insert into public.patients (full_name, phone) values ('Fixo', '223456789') $$,
