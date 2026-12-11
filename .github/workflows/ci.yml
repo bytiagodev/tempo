@@ -35,3 +35,30 @@ jobs:
       - run: supabase db start
       - run: supabase db reset
       - run: supabase test db
+
+  demo-users:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+      - run: supabase start -x studio,imgproxy,mailpit,realtime,storage-api,postgres-meta,edge-runtime,logflare,vector,supavisor
+      - name: Create the demo users twice and check the staff rows
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/local.env"
+          cut -d= -f1 "$RUNNER_TEMP/local.env"
+          set -a
+          . "$RUNNER_TEMP/local.env"
+          set +a
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          npm run --silent demo-users
+          second_run="$(npm run --silent demo-users)"
+          echo "$second_run"
+          test "$(echo "$second_run" | grep -c 'already there')" = 2
+          test "$(psql "$DB_URL" -tA -c 'select string_agg(role::text, $$,$$ order by role) from public.staff')" = 'admin,rececao'
+          test "$(psql "$DB_URL" -tA -c 'select count(*) from auth.users')" = 2
