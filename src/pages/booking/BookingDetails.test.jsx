@@ -533,4 +533,55 @@ describe('booking details', () => {
     expect(nameInput()).toHaveValue('Ana Exemplo')
     expect(phoneInput()).toHaveValue('912345678')
   })
+
+  async function renderWhileSending() {
+    let answer
+    const action = () =>
+      new Promise((resolve) => {
+        answer = resolve
+      })
+    const page = await renderPage({
+      initialEntries: ['/', detailsPath],
+      action,
+    })
+    await fillDetails()
+    await submit()
+
+    return {
+      ...page,
+      answer: (result) => act(async () => answer(result)),
+    }
+  }
+
+  it.each([
+    ['a link out of the booking', '/'],
+    ['the back button', -1],
+  ])(
+    'stays for the confirmation despite %s while sending',
+    async (_case, destination) => {
+      const { router, answer } = await renderWhileSending()
+
+      await act(() => router.navigate(destination))
+
+      expect(router.state.location.pathname).toBe('/marcar')
+      expect(submitButton()).toHaveTextContent('A enviar')
+
+      await answer(booked())
+
+      expect(
+        await screen.findByRole('heading', { name: 'Consulta marcada' }),
+      ).toBeInTheDocument()
+    },
+  )
+
+  it('lets the visitor leave once a send has failed', async () => {
+    const { router, answer } = await renderWhileSending()
+    await act(() => router.navigate('/'))
+    await answer(refused('failed'))
+    await expectAnnounced(genericFailure)
+
+    await act(() => router.navigate('/'))
+
+    expect(router.state.location.pathname).toBe('/')
+  })
 })

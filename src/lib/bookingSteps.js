@@ -9,6 +9,10 @@ const serviceParameter = 'servico'
 const dayParameter = 'dia'
 const timeParameter = 'hora'
 
+export function isBookingPath(pathname) {
+  return pathname === bookingPage.path || pathname === bookingConfirmationPath
+}
+
 export function bookingPath({ serviceId, lisbonDay, time } = {}) {
   const choices = [
     [serviceParameter, serviceId],
