@@ -482,6 +482,42 @@ describe('booking details', () => {
     expect(sentRequests).toHaveLength(1)
   })
 
+  it('keeps every choice and what was typed going back and forward', async () => {
+    const { router } = await renderPage({ path: '/marcar' })
+    await userEvent.click(
+      screen.getByRole('link', { name: /Sessão de fisioterapia/ }),
+    )
+    await userEvent.click(
+      await screen.findByRole('link', { name: /16 de dezembro/ }),
+    )
+    await userEvent.click(await screen.findByRole('link', { name: '09:00' }))
+    await screen.findByRole('heading', { name: 'Dados da marcação' })
+    await fillDetails()
+
+    for (const title of [
+      'Escolha a hora',
+      'Escolha o dia',
+      'Escolha o serviço',
+    ]) {
+      await act(() => router.navigate(-1))
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+    }
+    for (const title of [
+      'Escolha o dia',
+      'Escolha a hora',
+      'Dados da marcação',
+    ]) {
+      await act(() => router.navigate(1))
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+    }
+
+    expect(router.state.location.search).toBe(
+      '?servico=session&dia=2026-12-16&hora=09%3A00',
+    )
+    expect(nameInput()).toHaveValue('Ana Exemplo')
+    expect(phoneInput()).toHaveValue('912345678')
+  })
+
   it('brings the failure into view after a send with the Enter key', async () => {
     const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
     let answer
