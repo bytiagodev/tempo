@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useSearchParams } from 'react-router'
 import { useFocusOnStepChange } from '@/hooks/useFocusOnStepChange'
 import { resolveBookingStep } from '@/lib/bookingSteps'
@@ -5,6 +6,8 @@ import { ChoiceSummary } from '@/pages/booking/ChoiceSummary'
 import { DayStep } from '@/pages/booking/DayStep'
 import { ServiceStep } from '@/pages/booking/ServiceStep'
 import { StepHeading } from '@/pages/booking/StepHeading'
+import { TimeStep } from '@/pages/booking/TimeStep'
+import { UnavailableNotice } from '@/pages/booking/UnavailableNotice'
 
 const stepTitles = {
   1: 'Escolha o serviço',
@@ -15,21 +18,36 @@ const stepTitles = {
 
 export function BookingSteps({ booking }) {
   const [searchParams] = useSearchParams()
-  const { step, service, freeDays, day, slot } = resolveBookingStep({
-    searchParams,
-    ...booking,
+  const { step, service, freeDays, day, slot, unavailableChoice } =
+    resolveBookingStep({ searchParams, ...booking })
+  const noticeId = useId()
+  const hasNotice = Boolean(unavailableChoice) && freeDays.length > 0
+  const headingRef = useFocusOnStepChange({
+    shownView: unavailableChoice ? `${step}?${searchParams}` : step,
+    focusesOnLoad: Boolean(unavailableChoice),
   })
-  const headingRef = useFocusOnStepChange(step)
 
   return (
     <>
       {service && <ChoiceSummary service={service} day={day} slot={slot} />}
-      <StepHeading ref={headingRef} step={step} title={stepTitles[step]} />
+      <StepHeading
+        ref={headingRef}
+        step={step}
+        title={stepTitles[step]}
+        noticeId={hasNotice ? noticeId : undefined}
+      />
+      {hasNotice && (
+        <UnavailableNotice
+          id={noticeId}
+          unavailableChoice={unavailableChoice}
+        />
+      )}
       {step === 1 && <ServiceStep services={booking.services} />}
       {step === 2 && (
         <DayStep key={service.id} serviceId={service.id} freeDays={freeDays} />
       )}
-      {step > 2 && <p>Este passo ainda está em construção.</p>}
+      {step === 3 && <TimeStep serviceId={service.id} day={day} />}
+      {step === 4 && <p>Este passo ainda está em construção.</p>}
     </>
   )
 }

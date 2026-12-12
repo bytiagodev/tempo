@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   bookingWindow,
   findFreeSlots,
+  groupSlotsByDayPeriod,
   groupSlotsByLisbonDay,
 } from '@/lib/slots'
 import { formatLisbonTime } from '@/lib/time'
@@ -393,6 +394,36 @@ describe('bookingWindow', () => {
       rangeStart: new Date('2026-03-10T00:00:00Z'),
       rangeEnd: new Date('2026-04-07T23:00:00Z'),
     })
+  })
+})
+
+describe('groupSlotsByDayPeriod', () => {
+  it('splits the day at 13:00 in Lisbon', () => {
+    const slots = [
+      '2026-12-14T12:30:00.000Z',
+      '2026-12-14T13:00:00.000Z',
+      '2026-12-14T14:30:00.000Z',
+    ]
+
+    expect(groupSlotsByDayPeriod(slots)).toEqual([
+      { period: 'morning', slots: slots.slice(0, 1) },
+      { period: 'afternoon', slots: slots.slice(1) },
+    ])
+  })
+
+  it('uses the Lisbon clock in summer', () => {
+    const slots = ['2026-07-14T12:00:00.000Z']
+
+    expect(groupSlotsByDayPeriod(slots)).toEqual([
+      { period: 'afternoon', slots },
+    ])
+  })
+
+  it('leaves out a period with no times', () => {
+    const slots = ['2026-12-19T09:00:00.000Z']
+
+    expect(groupSlotsByDayPeriod(slots)).toEqual([{ period: 'morning', slots }])
+    expect(groupSlotsByDayPeriod([])).toEqual([])
   })
 })
 

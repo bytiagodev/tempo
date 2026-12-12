@@ -1,16 +1,16 @@
 import { useEffect, useRef } from 'react'
 
-export function useFocusOnStepChange(step) {
+export function useFocusOnStepChange({ shownView, focusesOnLoad }) {
   const headingRef = useRef(null)
-  const shownStepRef = useRef(step)
+  const focusedViewRef = useRef(focusesOnLoad ? null : shownView)
 
   useEffect(() => {
-    if (shownStepRef.current === step) return
+    if (focusedViewRef.current === shownView) return
 
-    shownStepRef.current = step
+    focusedViewRef.current = shownView
     headingRef.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [step])
+  }, [shownView])
 
   return headingRef
 }
