@@ -104,3 +104,7 @@ export const bookingDetailsSchema = z.object({
   fullName: fullNameSchema,
   phone: mobilePhoneSchema,
 })
+
+export const bookingFormSchema = bookingDetailsSchema.extend({
+  honeypot: z.string(),
+})

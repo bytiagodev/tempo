@@ -3,6 +3,7 @@ import { findFreeSlots, groupSlotsByLisbonDay } from '@/lib/slots'
 import { formatLisbonTime, isLisbonDay, isTimeOfDay } from '@/lib/time'
 
 export const bookingStepCount = 4
+export const bookingConfirmationPath = `${bookingPage.path}/confirmada`
 
 const serviceParameter = 'servico'
 const dayParameter = 'dia'

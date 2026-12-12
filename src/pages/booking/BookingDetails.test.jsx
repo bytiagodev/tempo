@@ -1,0 +1,395 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { shouldReloadBooking } from '@/lib/bookingRevalidation'
+import { BookingConfirmationPage } from '@/pages/booking/BookingConfirmationPage'
+import { BookingPage } from '@/pages/booking/BookingPage'
+
+const service = {
+  id: 'session',
+  name: 'Sessão de fisioterapia',
+  description: 'Depois da avaliação.',
+  duration_minutes: 45,
+  price_cents: 3500,
+}
+const otherService = {
+  ...service,
+  id: 'assessment',
+  name: 'Avaliação inicial',
+}
+
+const openMorning = {
+  starts_at: '2026-12-16T09:00:00+00:00',
+  ends_at: '2026-12-16T11:00:00+00:00',
+}
+const nineTaken = {
+  starts_at: '2026-12-16T09:00:00+00:00',
+  ends_at: '2026-12-16T09:30:00+00:00',
+}
+const appointmentStart = '2026-12-16T09:00:00.000Z'
+const detailsPath = '/marcar?servico=session&dia=2026-12-16&hora=09:00'
+
+const takenTimeMessage = 'Esta hora já não está livre. Escolha outra.'
+const genericFailure = /Não foi possível fazer a marcação/
+
+function booking(overrides) {
+  return {
+    now: new Date('2026-12-14T08:00:00Z'),
+    services: [otherService, service],
+    openIntervals: [openMorning],
+    busyIntervals: [],
+    ...overrides,
+  }
+}
+
+function booked() {
+  return {
+    outcome: 'booked',
+    reference: 'TP-AB12',
+    service,
+    appointmentStart,
+  }
+}
+
+function refused(outcome) {
+  return { outcome, service, appointmentStart }
+}
+
+async function renderPage({
+  path = detailsPath,
+  loader = () => ({ booking: booking() }),
+  action = () => booked(),
+} = {}) {
+  const sentRequests = []
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/marcar',
+        Component: BookingPage,
+        loader,
+        shouldRevalidate: shouldReloadBooking,
+        action: async ({ request }) => {
+          sentRequests.push(await request.json())
+          return action()
+        },
+      },
+      { path: '/marcar/confirmada', Component: BookingConfirmationPage },
+    ],
+    { initialEntries: [path] },
+  )
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('heading', { level: 1 })
+  return { router, sentRequests }
+}
+
+function nameInput() {
+  return screen.getByRole('textbox', { name: 'Nome de quem vem à consulta' })
+}
+
+function phoneInput() {
+  return screen.getByRole('textbox', { name: 'Telemóvel de contacto' })
+}
+
+function submitButton() {
+  return screen.getByRole('button', { name: /Marcar consulta|A enviar/ })
+}
+
+async function fillDetails({
+  fullName = 'Ana Exemplo',
+  phone = '912345678',
+} = {}) {
+  await userEvent.type(nameInput(), fullName)
+  await userEvent.type(phoneInput(), phone)
+}
+
+async function submit() {
+  await userEvent.click(submitButton())
+}
+
+async function expectAnnounced(message) {
+  await waitFor(() =>
+    expect(screen.getByRole('alert')).toHaveTextContent(message),
+  )
+}
+
+describe('booking details', () => {
+  beforeEach(() => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('warns that the clinic is fictional, above the two fields', async () => {
+    await renderPage()
+
+    expect(
+      screen.getByText(
+        'Esta clínica é fictícia e a marcação não é real. Use um nome e um telemóvel inventados.',
+      ),
+    ).toBeVisible()
+    expect(nameInput()).toHaveAttribute('autocomplete', 'off')
+    expect(phoneInput()).toHaveAttribute('type', 'tel')
+    expect(phoneInput()).toHaveAttribute('autocomplete', 'tel')
+    expect(screen.getAllByRole('textbox')).toHaveLength(2)
+  })
+
+  it('asks for both details and focuses the first one', async () => {
+    const { sentRequests } = await renderPage()
+
+    await submit()
+
+    expect(nameInput()).toHaveAccessibleDescription('Escreva o nome.')
+    expect(phoneInput()).toHaveAccessibleDescription('Escreva o telemóvel.')
+    expect(nameInput()).toHaveFocus()
+    expect(sentRequests).toEqual([])
+  })
+
+  it('rejects an invalid phone until it is corrected', async () => {
+    const { sentRequests } = await renderPage()
+    await fillDetails({ phone: '12345' })
+
+    await submit()
+
+    expect(phoneInput()).toHaveAttribute('aria-invalid', 'true')
+    expect(phoneInput()).toHaveFocus()
+    expect(sentRequests).toEqual([])
+
+    await userEvent.clear(phoneInput())
+    await userEvent.type(phoneInput(), '912345678')
+
+    expect(phoneInput()).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('sends the cleaned name and phone for the chosen time', async () => {
+    const { sentRequests } = await renderPage()
+    await fillDetails({
+      fullName: '  Ana   Exemplo ',
+      phone: '+351 912 345 678',
+    })
+
+    await submit()
+
+    await screen.findByRole('heading', { name: 'Consulta marcada' })
+    expect(sentRequests).toEqual([
+      {
+        fullName: 'Ana Exemplo',
+        phone: '912345678',
+        honeypot: '',
+        service,
+        appointmentStart,
+      },
+    ])
+  })
+
+  it('keeps the hidden field out of reach and passes on what fills it', async () => {
+    const { sentRequests } = await renderPage()
+    const honeypot = document.querySelector('input[name="honeypot"]')
+    expect(honeypot).toHaveAttribute('tabindex', '-1')
+    expect(honeypot).toHaveAttribute('autocomplete', 'off')
+    expect(honeypot.parentElement).toHaveAttribute('inert')
+    expect(honeypot.parentElement).toHaveAttribute('aria-hidden', 'true')
+
+    await fillDetails()
+    fireEvent.change(honeypot, { target: { value: 'robot' } })
+    await submit()
+
+    await screen.findByRole('heading', { name: 'Consulta marcada' })
+    expect(sentRequests[0].honeypot).toBe('robot')
+  })
+
+  it('sends once however often it is submitted, keeping the focus', async () => {
+    let answer
+    const action = () =>
+      new Promise((resolve) => {
+        answer = resolve
+      })
+    const { sentRequests } = await renderPage({ action })
+    await fillDetails()
+
+    await userEvent.dblClick(submitButton())
+    await userEvent.type(nameInput(), '{Enter}')
+    await userEvent.click(submitButton())
+
+    expect(submitButton()).toHaveTextContent('A enviar')
+    expect(submitButton()).toHaveAttribute('aria-disabled', 'true')
+    expect(submitButton()).toHaveFocus()
+    expect(sentRequests).toHaveLength(1)
+
+    await act(async () => answer(refused('failed')))
+    expect(submitButton()).toHaveTextContent('Marcar consulta')
+  })
+
+  it('goes to the confirmation without saying the time is gone', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({ booking: booking({ busyIntervals: [nineTaken] }) })
+    const { router } = await renderPage({ loader })
+    const shownMessages = []
+    const observer = new MutationObserver(() => {
+      shownMessages.push(screen.queryByText(takenTimeMessage))
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    await fillDetails()
+
+    await submit()
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Consulta marcada',
+    })
+    observer.disconnect()
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(screen.getByText('TP-AB12')).toBeVisible()
+    expect(shownMessages.filter(Boolean)).toEqual([])
+    expect(loader).toHaveBeenCalledTimes(1)
+    expect(router.state.historyAction).toBe('REPLACE')
+    expect(router.state.location.pathname).toBe('/marcar/confirmada')
+    expect(router.state.location.search).toBe('')
+    expect(router.state.location.state).toEqual({
+      reference: 'TP-AB12',
+      service,
+      appointmentStart,
+    })
+  })
+
+  it.each([
+    [
+      'too_many_bookings',
+      /Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas, ligue para o 000 000 000\./,
+    ],
+    [
+      'failed',
+      /Não foi possível fazer a marcação. Tente de novo ou ligue para o 000 000 000\./,
+    ],
+    ['service_unavailable', genericFailure],
+    ['slot_unavailable', /Esta hora já não está livre\. Escolha outra\./],
+  ])('announces %s and keeps what was typed', async (outcome, message) => {
+    await renderPage({ action: () => refused(outcome) })
+    await fillDetails()
+
+    await submit()
+
+    await expectAnnounced(message)
+    expect(nameInput()).toHaveValue('Ana Exemplo')
+    expect(phoneInput()).toHaveValue('912345678')
+    expect(submitButton()).toHaveFocus()
+  })
+
+  it('does not reload after a failure, so no network keeps the form', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({ booking: null })
+    await renderPage({ loader, action: () => refused('failed') })
+    await fillDetails()
+
+    await submit()
+
+    await expectAnnounced(genericFailure)
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers the other times when the server alone says one is gone', async () => {
+    await renderPage({ action: () => refused('slot_unavailable') })
+    await fillDetails()
+
+    await submit()
+
+    expect(
+      await screen.findByRole('link', { name: 'Ver horas livres' }),
+    ).toHaveAttribute('href', '/marcar?servico=session&dia=2026-12-16')
+  })
+
+  it('returns to the times when one is taken, keeping what was typed', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({ booking: booking({ busyIntervals: [nineTaken] }) })
+    await renderPage({ loader, action: () => refused('slot_unavailable') })
+    await fillDetails()
+
+    await submit()
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Escolha a hora',
+    })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(screen.getByText(takenTimeMessage)).toBeVisible()
+
+    await userEvent.click(screen.getByRole('link', { name: '09:30' }))
+
+    expect(nameInput()).toHaveValue('Ana Exemplo')
+    expect(phoneInput()).toHaveValue('912345678')
+    expect(screen.queryByText(takenTimeMessage)).not.toBeInTheDocument()
+  })
+
+  it('moves to the day step when the whole day is gone', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({ booking: booking({ busyIntervals: [openMorning] }) })
+    await renderPage({ loader, action: () => refused('slot_unavailable') })
+    await fillDetails()
+
+    await submit()
+
+    expect(await screen.findByText(/nos próximos 28 dias/)).toBeInTheDocument()
+  })
+
+  it('goes where the new data says when the service is gone', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({ booking: booking({ services: [otherService] }) })
+    await renderPage({ loader, action: () => refused('service_unavailable') })
+    await fillDetails()
+
+    await submit()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Escolha o serviço' }),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps what was typed when going back to the times', async () => {
+    await renderPage()
+    await fillDetails()
+
+    await userEvent.click(screen.getByRole('link', { name: 'Alterar a hora' }))
+    await userEvent.click(await screen.findByRole('link', { name: '09:30' }))
+
+    expect(nameInput()).toHaveValue('Ana Exemplo')
+    expect(phoneInput()).toHaveValue('912345678')
+  })
+
+  it('still confirms when the visitor moved on while it was sending', async () => {
+    let answer
+    const action = () =>
+      new Promise((resolve) => {
+        answer = resolve
+      })
+    await renderPage({ action })
+    await fillDetails()
+    await submit()
+    await userEvent.click(screen.getByRole('link', { name: 'Alterar a hora' }))
+
+    await act(async () => answer(booked()))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Consulta marcada' }),
+    ).toBeInTheDocument()
+  })
+
+  it('sends the confirmation page back to the start when opened directly', async () => {
+    const { router } = await renderPage({ path: '/marcar/confirmada' })
+
+    expect(
+      await screen.findByRole('heading', { name: 'Escolha o serviço' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/marcar')
+  })
+})

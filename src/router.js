@@ -11,6 +11,9 @@ import {
 } from '@/pages/public/PricesContactPage'
 import { SportsInjuriesPage } from '@/pages/public/SportsInjuriesPage'
 import { BookingFallback, BookingPage } from '@/pages/booking/BookingPage'
+import { BookingConfirmationPage } from '@/pages/booking/BookingConfirmationPage'
+import { bookAppointment } from '@/lib/bookingRequest'
+import { shouldReloadBooking } from '@/lib/bookingRevalidation'
 import { BackofficeLayout } from '@/pages/backoffice/BackofficeLayout'
 import { DashboardPage } from '@/pages/backoffice/DashboardPage'
 import { AgendaPage } from '@/pages/backoffice/AgendaPage'
@@ -51,6 +54,10 @@ async function loadBooking() {
   }
 }
 
+async function submitBooking({ request }) {
+  return bookAppointment(await request.json())
+}
+
 export const router = createBrowserRouter([
   {
     Component: RootLayout,
@@ -74,7 +81,10 @@ export const router = createBrowserRouter([
             Component: BookingPage,
             HydrateFallback: BookingFallback,
             loader: loadBooking,
+            action: submitBooking,
+            shouldRevalidate: shouldReloadBooking,
           },
+          { path: 'marcar/confirmada', Component: BookingConfirmationPage },
           { path: '*', Component: NotFoundPage },
         ],
       },

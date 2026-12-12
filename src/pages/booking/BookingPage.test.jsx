@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -241,7 +248,7 @@ describe('BookingPage', () => {
       await screen.findByRole('heading', { name: 'Os seus dados' }),
     ).toHaveFocus()
     expect(
-      screen.getByText('Este passo ainda está em construção.'),
+      screen.getByRole('button', { name: 'Marcar consulta' }),
     ).toBeInTheDocument()
   })
 
@@ -312,7 +319,7 @@ describe('BookingPage', () => {
     await follow('09:00')
 
     expect(await screen.findByText(takenTimeMessage)).toBeInTheDocument()
-    expect(stepHeading()).toHaveFocus()
+    await waitFor(() => expect(stepHeading()).toHaveFocus())
     expect(
       screen.queryByRole('link', { name: '09:00' }),
     ).not.toBeInTheDocument()
