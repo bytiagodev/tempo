@@ -3,9 +3,15 @@ import {
   minimumNoticeMinutes,
   minutesBetweenStartTimes,
 } from '@/lib/bookingRules'
-import { addDaysToLisbonDay, lisbonDayOf, lisbonDayRange } from '@/lib/time'
+import {
+  addDaysToLisbonDay,
+  formatLisbonTime,
+  lisbonDayOf,
+  lisbonDayRange,
+} from '@/lib/time'
 
 const millisecondsPerMinute = 60 * 1000
+const afternoonStart = '13:00'
 
 function minutesToMilliseconds(minutes) {
   return minutes * millisecondsPerMinute
@@ -87,6 +93,20 @@ export function findFreeSlots({
   return uniqueInTimeOrder(freeStarts).map((start) =>
     new Date(start).toISOString(),
   )
+}
+
+export function groupSlotsByDayPeriod(slots) {
+  function isInTheMorning(slot) {
+    return formatLisbonTime(slot) < afternoonStart
+  }
+
+  return [
+    { period: 'morning', slots: slots.filter(isInTheMorning) },
+    {
+      period: 'afternoon',
+      slots: slots.filter((slot) => !isInTheMorning(slot)),
+    },
+  ].filter((group) => group.slots.length > 0)
 }
 
 export function groupSlotsByLisbonDay(slots) {

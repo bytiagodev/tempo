@@ -65,6 +65,15 @@ function dayLinks() {
   return within(screen.getByRole('list')).getAllByRole('link')
 }
 
+const takenTimeMessage = 'Esta hora já não está livre. Escolha outra.'
+const fullDayMessage = 'Já não há horas livres nesse dia. Escolha outro.'
+
+function timeNames(dayPeriod) {
+  return within(screen.getByRole('list', { name: dayPeriod }))
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+}
+
 function follow(name) {
   fireEvent.click(screen.getByRole('link', { name }))
 }
@@ -191,15 +200,149 @@ describe('BookingPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the placeholder for the time once service and day are chosen', async () => {
-    await renderBooking('/marcar?servico=session&dia=2026-12-16')
+  it('lists the free times of the day, split into morning and afternoon', async () => {
+    await renderBooking('/marcar?servico=session&dia=2026-12-16', {
+      openIntervals: [
+        openInterval(16, '10:15'),
+        {
+          starts_at: '2026-12-16T14:30:00+00:00',
+          ends_at: '2026-12-16T16:00:00+00:00',
+        },
+      ],
+    })
 
     expect(stepHeading()).toHaveTextContent('Escolha a hora')
     expect(stepHeading()).toHaveAccessibleDescription('Passo 3 de 4')
+    expect(timeNames('Manhã')).toEqual(['09:00', '09:30'])
+    expect(timeNames('Tarde')).toEqual(['14:30', '15:00'])
+    expect(screen.getByRole('link', { name: '14:30' })).toHaveAttribute(
+      'href',
+      '/marcar?servico=session&dia=2026-12-16&hora=14%3A30',
+    )
+  })
+
+  it('leaves out the afternoon on a Saturday morning', async () => {
+    await renderBooking('/marcar?servico=session&dia=2026-12-19')
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Manhã' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Tarde' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('moves to the patient details after a time is chosen', async () => {
+    await renderBooking('/marcar?servico=session&dia=2026-12-16')
+
+    await follow('09:30')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Os seus dados' }),
+    ).toHaveFocus()
     expect(
       screen.getByText('Este passo ainda está em construção.'),
     ).toBeInTheDocument()
   })
+
+  it('says a taken time is gone, until another is chosen', async () => {
+    await renderBooking('/marcar?servico=session&dia=2026-12-16&hora=09:30', {
+      busyIntervals: [openInterval(16, '09:45')],
+    })
+
+    expect(screen.getByText(takenTimeMessage)).toBeVisible()
+    expect(stepHeading()).toHaveTextContent('Escolha a hora')
+    expect(stepHeading()).toHaveAccessibleDescription(
+      `Passo 3 de 4 ${takenTimeMessage}`,
+    )
+    expect(stepHeading()).toHaveFocus()
+
+    await follow('10:00')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Os seus dados' }),
+    ).toHaveAccessibleDescription('Passo 4 de 4')
+    expect(screen.queryByText(takenTimeMessage)).not.toBeInTheDocument()
+  })
+
+  it('says a full day is gone, until another is chosen', async () => {
+    await renderBooking('/marcar?servico=session&dia=2026-12-20')
+
+    expect(screen.getByText(fullDayMessage)).toBeVisible()
+    expect(stepHeading()).toHaveTextContent('Escolha o dia')
+    expect(stepHeading()).toHaveAccessibleDescription(
+      `Passo 2 de 4 ${fullDayMessage}`,
+    )
+    expect(stepHeading()).toHaveFocus()
+
+    await follow(/16 de dezembro/)
+
+    await screen.findByRole('heading', { name: 'Escolha a hora' })
+    expect(screen.queryByText(fullDayMessage)).not.toBeInTheDocument()
+  })
+
+  it('has no message about a full day when no day is free', async () => {
+    await renderBooking('/marcar?servico=session&dia=2026-12-16', {
+      openIntervals: [],
+    })
+
+    expect(screen.getByText(/nos próximos 28 dias/)).toBeInTheDocument()
+    expect(screen.queryByText(fullDayMessage)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    '/marcar?servico=session&dia=ontem',
+    '/marcar?servico=session&dia=2026-12-16&hora=abc',
+  ])('has no message for %s', async (path) => {
+    await renderBooking(path)
+
+    expect(stepHeading()).toHaveAccessibleDescription(/^Passo \d de 4$/)
+    expect(document.body).toHaveFocus()
+  })
+
+  it('says the time is gone when it is taken at the moment of choosing', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({
+        booking: booking({ busyIntervals: [openInterval(16, '09:30')] }),
+      })
+    await renderPage({ path: '/marcar?servico=session&dia=2026-12-16', loader })
+
+    await follow('09:00')
+
+    expect(await screen.findByText(takenTimeMessage)).toBeInTheDocument()
+    expect(stepHeading()).toHaveFocus()
+    expect(
+      screen.queryByRole('link', { name: '09:00' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['the time', openInterval(16, '09:30'), 'Escolha a hora', takenTimeMessage],
+    ['the whole day', openInterval(16), 'Escolha o dia', fullDayMessage],
+  ])(
+    'goes back when new availability no longer has %s',
+    async (_case, busyInterval, title, message) => {
+      const loader = vi
+        .fn()
+        .mockReturnValueOnce({ booking: booking() })
+        .mockReturnValue({
+          booking: booking({ busyIntervals: [busyInterval] }),
+        })
+      const router = await renderPage({
+        path: '/marcar?servico=session&dia=2026-12-16&hora=09:00',
+        loader,
+      })
+      expect(stepHeading()).toHaveTextContent('Os seus dados')
+
+      await act(() => router.revalidate())
+
+      expect(stepHeading()).toHaveTextContent(title)
+      expect(stepHeading()).toHaveFocus()
+      expect(screen.getByText(message)).toBeVisible()
+    },
+  )
 
   it('summarises the choices, each with a way back to its step', async () => {
     await renderBooking('/marcar?servico=session&dia=2026-12-16&hora=09:30')
