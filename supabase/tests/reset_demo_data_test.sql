@@ -88,7 +88,7 @@ select results_eq(
       $command$select public.reset_demo_data(); delete from cron.job_run_details where end_time < now() - interval '7 days'$command$,
       true,
       'postgres',
-      current_database()::text
+      'postgres'
     )
   $$,
   'one active job resets the demo data at 03:30 UTC and trims its history'
