@@ -35,6 +35,29 @@ jobs:
       - run: supabase db start
       - run: supabase db reset
       - run: supabase test db
+      - name: Check that pg_cron runs the nightly reset
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          query() {
+            psql "$DB_URL" --no-align --tuples-only --set ON_ERROR_STOP=1 --command "$1"
+          }
+
+          query "insert into public.patients (full_name, phone) values ('Visitante de Teste', '960000000')"
+          query "select cron.schedule(jobname, '5 seconds', command) from cron.job where jobname = 'reset-demo-data'"
+
+          last_run="select status from cron.job_run_details join cron.job using (jobid)
+            where jobname = 'reset-demo-data' and status in ('succeeded', 'failed') order by runid desc limit 1"
+          status=''
+          for attempt in $(seq 30); do
+            status="$(query "$last_run")"
+            [ -n "$status" ] && break
+            sleep 2
+          done
+
+          query "select status, return_message from cron.job_run_details"
+          test "$status" = succeeded
+          test "$(query "select count(*) from public.patients where phone = '960000000'")" = 0
 
   e2e:
     runs-on: ubuntu-latest
