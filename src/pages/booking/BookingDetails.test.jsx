@@ -465,7 +465,7 @@ describe('booking details', () => {
       loader,
     })
     await userEvent.click(screen.getByRole('link', { name: '09:00' }))
-    await screen.findByRole('heading', { name: 'Os seus dados' })
+    await screen.findByRole('heading', { name: 'Dados da marcação' })
     await fillDetails()
     await submit()
     await screen.findByRole('heading', { name: 'Consulta marcada' })
