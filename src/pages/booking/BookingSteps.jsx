@@ -14,7 +14,7 @@ const stepTitles = {
   1: 'Escolha o serviço',
   2: 'Escolha o dia',
   3: 'Escolha a hora',
-  4: 'Os seus dados',
+  4: 'Dados da marcação',
 }
 
 export function BookingSteps({ booking, detailsForm, bookingRequest }) {

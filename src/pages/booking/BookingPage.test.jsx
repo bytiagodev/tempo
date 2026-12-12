@@ -245,7 +245,7 @@ describe('BookingPage', () => {
     await follow('09:30')
 
     expect(
-      await screen.findByRole('heading', { name: 'Os seus dados' }),
+      await screen.findByRole('heading', { name: 'Dados da marcação' }),
     ).toHaveFocus()
     expect(
       screen.getByRole('button', { name: 'Marcar consulta' }),
@@ -267,7 +267,7 @@ describe('BookingPage', () => {
     await follow('10:00')
 
     expect(
-      await screen.findByRole('heading', { name: 'Os seus dados' }),
+      await screen.findByRole('heading', { name: 'Dados da marcação' }),
     ).toHaveAccessibleDescription('Passo 4 de 4')
     expect(screen.queryByText(takenTimeMessage)).not.toBeInTheDocument()
   })
@@ -341,7 +341,7 @@ describe('BookingPage', () => {
         path: '/marcar?servico=session&dia=2026-12-16&hora=09:00',
         loader,
       })
-      expect(stepHeading()).toHaveTextContent('Os seus dados')
+      expect(stepHeading()).toHaveTextContent('Dados da marcação')
 
       await act(() => router.revalidate())
 
