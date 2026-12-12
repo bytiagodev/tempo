@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -59,6 +66,7 @@ function refused(outcome) {
 
 async function renderPage({
   path = detailsPath,
+  initialEntries = [path],
   loader = () => ({ booking: booking() }),
   action = () => booked(),
 } = {}) {
@@ -76,8 +84,9 @@ async function renderPage({
         },
       },
       { path: '/marcar/confirmada', Component: BookingConfirmationPage },
+      { path: '/', Component: () => <h1>Início</h1> },
     ],
-    { initialEntries: [path] },
+    { initialEntries },
   )
   render(<RouterProvider router={router} />)
   await screen.findByRole('heading', { level: 1 })
@@ -391,5 +400,85 @@ describe('booking details', () => {
       await screen.findByRole('heading', { name: 'Escolha o serviço' }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/marcar')
+  })
+
+  it.each([
+    ['only a reference', { reference: 'TP-AB12' }],
+    [
+      'an impossible time',
+      { reference: 'TP-AB12', service, appointmentStart: 'amanhã' },
+    ],
+  ])('starts again when the state has %s', async (_case, state) => {
+    const { router } = await renderPage({
+      initialEntries: [{ pathname: '/marcar/confirmada', state }],
+    })
+
+    expect(
+      await screen.findByRole('heading', { name: 'Escolha o serviço' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/marcar')
+  })
+
+  it('shows what was booked, what to do next and that it is not real', async () => {
+    await renderPage()
+    await fillDetails()
+
+    await submit()
+
+    await screen.findByRole('heading', { name: 'Consulta marcada' })
+    const summary = within(
+      screen.getByRole('region', { name: 'A sua consulta' }),
+    )
+    expect(summary.getByText('Sessão de fisioterapia')).toBeInTheDocument()
+    expect(
+      summary.getByText('quarta-feira, 16 de dezembro'),
+    ).toBeInTheDocument()
+    expect(summary.getByText('09:00')).toBeInTheDocument()
+    expect(summary.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getByText('TP-AB12')).toHaveClass('select-all')
+    expect(screen.getByText(/Guarde esta referência/)).toHaveTextContent(
+      'Guarde esta referência. Não enviamos email nem SMS. Para alterar ou cancelar, ligue para o 000 000 000.',
+    )
+    expect(screen.getByRole('link', { name: '000 000 000' })).toHaveAttribute(
+      'href',
+      'tel:000000000',
+    )
+    expect(
+      screen.getByText(
+        'Esta clínica é fictícia: a consulta não vai acontecer.',
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Voltar ao início' }),
+    ).toHaveAttribute('href', '/')
+    expect(screen.queryByText('Ana Exemplo')).not.toBeInTheDocument()
+  })
+
+  it('goes back to the times, not to the sent form, from the confirmation', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({ booking: booking({ busyIntervals: [nineTaken] }) })
+    const { router, sentRequests } = await renderPage({
+      path: '/marcar?servico=session&dia=2026-12-16',
+      loader,
+    })
+    await userEvent.click(screen.getByRole('link', { name: '09:00' }))
+    await screen.findByRole('heading', { name: 'Os seus dados' })
+    await fillDetails()
+    await submit()
+    await screen.findByRole('heading', { name: 'Consulta marcada' })
+
+    await act(() => router.navigate(-1))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Escolha a hora' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: '09:00' }),
+    ).not.toBeInTheDocument()
+    expect(sentRequests).toHaveLength(1)
   })
 })
