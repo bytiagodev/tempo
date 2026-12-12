@@ -1,7 +1,4 @@
-const unavailableChoiceMessages = {
-  day: 'Já não há horas livres nesse dia. Escolha outro.',
-  time: 'Esta hora já não está livre. Escolha outra.',
-}
+import { unavailableChoiceMessages } from '@/lib/bookingMessages'
 
 export function UnavailableNotice({ id, unavailableChoice }) {
   return (

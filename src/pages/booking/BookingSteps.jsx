@@ -4,6 +4,7 @@ import { useFocusOnStepChange } from '@/hooks/useFocusOnStepChange'
 import { resolveBookingStep } from '@/lib/bookingSteps'
 import { ChoiceSummary } from '@/pages/booking/ChoiceSummary'
 import { DayStep } from '@/pages/booking/DayStep'
+import { DetailsStep } from '@/pages/booking/DetailsStep'
 import { ServiceStep } from '@/pages/booking/ServiceStep'
 import { StepHeading } from '@/pages/booking/StepHeading'
 import { TimeStep } from '@/pages/booking/TimeStep'
@@ -16,7 +17,7 @@ const stepTitles = {
   4: 'Os seus dados',
 }
 
-export function BookingSteps({ booking }) {
+export function BookingSteps({ booking, detailsForm, bookingRequest }) {
   const [searchParams] = useSearchParams()
   const { step, service, freeDays, day, slot, unavailableChoice } =
     resolveBookingStep({ searchParams, ...booking })
@@ -47,7 +48,15 @@ export function BookingSteps({ booking }) {
         <DayStep key={service.id} serviceId={service.id} freeDays={freeDays} />
       )}
       {step === 3 && <TimeStep serviceId={service.id} day={day} />}
-      {step === 4 && <p>Este passo ainda está em construção.</p>}
+      {step === 4 && (
+        <DetailsStep
+          form={detailsForm}
+          request={bookingRequest}
+          service={service}
+          lisbonDay={day.lisbonDay}
+          slot={slot}
+        />
+      )}
     </>
   )
 }

@@ -1,8 +1,12 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
 import { useLoaderData } from 'react-router'
 import { Container } from '@/components/Container'
 import { PageMetadata } from '@/components/PageMetadata'
 import { PhoneLink } from '@/components/PhoneLink'
+import { useBookingRequest } from '@/hooks/useBookingRequest'
 import { buildPageTitle } from '@/lib/pageTitle'
+import { bookingFormSchema } from '@/lib/validation'
 import { BookingSteps } from '@/pages/booking/BookingSteps'
 import { LoadingNotice } from '@/pages/booking/LoadingNotice'
 
@@ -31,6 +35,11 @@ export function BookingFallback() {
 
 export function BookingPage() {
   const { booking } = useLoaderData()
+  const detailsForm = useForm({
+    resolver: zodResolver(bookingFormSchema),
+    defaultValues: { fullName: '', phone: '', honeypot: '' },
+  })
+  const bookingRequest = useBookingRequest()
 
   return (
     <>
@@ -39,7 +48,15 @@ export function BookingPage() {
         description="Marque online uma consulta na Tempo Fisioterapia, nos Carvalhos: escolha o serviço, o dia e a hora."
       />
       <BookingFrame>
-        {booking ? <BookingSteps booking={booking} /> : <BookingUnavailable />}
+        {booking ? (
+          <BookingSteps
+            booking={booking}
+            detailsForm={detailsForm}
+            bookingRequest={bookingRequest}
+          />
+        ) : (
+          <BookingUnavailable />
+        )}
       </BookingFrame>
       <LoadingNotice />
     </>
