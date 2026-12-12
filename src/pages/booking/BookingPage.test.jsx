@@ -120,9 +120,10 @@ describe('BookingPage', () => {
 
     await follow(/Sessão de fisioterapia/)
 
-    expect(
-      await screen.findByRole('heading', { name: 'Escolha o dia' }),
-    ).toHaveFocus()
+    const heading = await screen.findByRole('heading', {
+      name: 'Escolha o dia',
+    })
+    await waitFor(() => expect(heading).toHaveFocus())
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
     expect(router.state.location.search).toBe('?servico=session')
   })
@@ -244,9 +245,10 @@ describe('BookingPage', () => {
 
     await follow('09:30')
 
-    expect(
-      await screen.findByRole('heading', { name: 'Dados da marcação' }),
-    ).toHaveFocus()
+    const heading = await screen.findByRole('heading', {
+      name: 'Dados da marcação',
+    })
+    await waitFor(() => expect(heading).toHaveFocus())
     expect(
       screen.getByRole('button', { name: 'Marcar consulta' }),
     ).toBeInTheDocument()
@@ -378,9 +380,10 @@ describe('BookingPage', () => {
 
     await follow('Alterar o dia')
 
-    expect(
-      await screen.findByRole('heading', { name: 'Escolha o dia' }),
-    ).toHaveFocus()
+    const heading = await screen.findByRole('heading', {
+      name: 'Escolha o dia',
+    })
+    await waitFor(() => expect(heading).toHaveFocus())
   })
 
   it.each([

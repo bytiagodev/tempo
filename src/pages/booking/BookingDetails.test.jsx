@@ -330,6 +330,7 @@ describe('booking details', () => {
     expect(screen.getByText(takenTimeMessage)).toBeVisible()
 
     await userEvent.click(screen.getByRole('link', { name: '09:30' }))
+    await screen.findByRole('heading', { name: 'Dados da marcação' })
 
     expect(nameInput()).toHaveValue('Ana Exemplo')
     expect(phoneInput()).toHaveValue('912345678')
@@ -563,9 +564,10 @@ describe('booking details', () => {
       screen.getByRole('button', { name: 'Tentar de novo' }),
     )
 
-    expect(
-      await screen.findByRole('heading', { name: 'Dados da marcação' }),
-    ).toHaveFocus()
+    const heading = await screen.findByRole('heading', {
+      name: 'Dados da marcação',
+    })
+    await waitFor(() => expect(heading).toHaveFocus())
     expect(nameInput()).toHaveValue('Ana Exemplo')
     expect(phoneInput()).toHaveValue('912345678')
   })
