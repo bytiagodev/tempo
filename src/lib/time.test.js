@@ -3,6 +3,8 @@ import {
   addDaysToLisbonDay,
   formatLisbonDay,
   formatLisbonTime,
+  isLisbonDay,
+  isTimeOfDay,
   lisbonDayOf,
   lisbonDayRange,
 } from '@/lib/time'
@@ -61,6 +63,30 @@ describe('addDaysToLisbonDay', () => {
     expect(addDaysToLisbonDay('2026-03-28', 2)).toBe('2026-03-30')
     expect(addDaysToLisbonDay('2026-10-24', 1)).toBe('2026-10-25')
     expect(addDaysToLisbonDay('2026-10-24', 2)).toBe('2026-10-26')
+  })
+})
+
+describe('isLisbonDay', () => {
+  it('accepts a real day written as year, month and day', () => {
+    expect(isLisbonDay('2026-12-14')).toBe(true)
+    expect(isLisbonDay('2028-02-29')).toBe(true)
+  })
+
+  it.each([null, '', 'ontem', '2026-2-3', '2026-02-30', '2026-13-01'])(
+    'refuses %s',
+    (text) => {
+      expect(isLisbonDay(text)).toBe(false)
+    },
+  )
+})
+
+describe('isTimeOfDay', () => {
+  it.each(['00:00', '09:30', '23:59'])('accepts %s', (text) => {
+    expect(isTimeOfDay(text)).toBe(true)
+  })
+
+  it.each([null, '', 'abc', '9:30', '24:00', '12:60'])('refuses %s', (text) => {
+    expect(isTimeOfDay(text)).toBe(false)
   })
 })
 

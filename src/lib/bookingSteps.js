@@ -1,6 +1,6 @@
 import { bookingPage } from '@/lib/publicPages'
 import { findFreeSlots, groupSlotsByLisbonDay } from '@/lib/slots'
-import { formatLisbonTime } from '@/lib/time'
+import { formatLisbonTime, isLisbonDay, isTimeOfDay } from '@/lib/time'
 
 export const bookingStepCount = 4
 
@@ -40,16 +40,23 @@ export function resolveBookingStep({
       now,
     }),
   )
-  const day = freeDays.find(
-    ({ lisbonDay }) => lisbonDay === searchParams.get(dayParameter),
-  )
-  if (!day) return { step: 2, service, freeDays }
+  const requestedDay = searchParams.get(dayParameter)
+  const day = freeDays.find(({ lisbonDay }) => lisbonDay === requestedDay)
+  if (!day) {
+    const unavailableChoice = isLisbonDay(requestedDay) ? 'day' : undefined
 
+    return { step: 2, service, freeDays, unavailableChoice }
+  }
+
+  const requestedTime = searchParams.get(timeParameter)
   const slot = day.slots.find(
-    (freeSlot) =>
-      formatLisbonTime(freeSlot) === searchParams.get(timeParameter),
+    (freeSlot) => formatLisbonTime(freeSlot) === requestedTime,
   )
-  if (!slot) return { step: 3, service, freeDays, day }
+  if (!slot) {
+    const unavailableChoice = isTimeOfDay(requestedTime) ? 'time' : undefined
+
+    return { step: 3, service, freeDays, day, unavailableChoice }
+  }
 
   return { step: 4, service, freeDays, day, slot }
 }

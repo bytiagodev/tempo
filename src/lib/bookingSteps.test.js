@@ -86,6 +86,40 @@ describe('resolveBookingStep', () => {
     expect(resolved.slot).toBeUndefined()
   })
 
+  it.each([
+    ['a time that is taken', '&dia=2026-12-16&hora=12:00', 3, 'time'],
+    ['a time off the grid', '&dia=2026-12-16&hora=09:15', 3, 'time'],
+    ['a day in the past', '&dia=2026-12-01', 2, 'day'],
+    ['a closed day', '&dia=2026-12-20&hora=09:00', 2, 'day'],
+    ['a day beyond the window', '&dia=2027-03-01', 2, 'day'],
+  ])('says the choice is unavailable for %s', (_case, query, step, choice) => {
+    const resolved = resolve(`servico=session${query}`)
+
+    expect(resolved.step).toBe(step)
+    expect(resolved.unavailableChoice).toBe(choice)
+  })
+
+  it('says the day is unavailable once it has no free time left', () => {
+    const resolved = resolve('servico=session&dia=2026-12-15&hora=09:00', {
+      busyIntervals: [shortDay],
+    })
+
+    expect(resolved.unavailableChoice).toBe('day')
+  })
+
+  it.each([
+    ['nothing is chosen', ''],
+    ['the service is unknown', 'servico=x&dia=2026-12-01&hora=12:00'],
+    ['no day is given', 'servico=session&hora=09:00'],
+    ['the day is not a date', 'servico=session&dia=ontem'],
+    ['the day does not exist', 'servico=session&dia=2026-02-30'],
+    ['no time is given', 'servico=session&dia=2026-12-16'],
+    ['the time is not a time', 'servico=session&dia=2026-12-16&hora=abc'],
+    ['every choice is free', 'servico=session&dia=2026-12-16&hora=09:30'],
+  ])('reports nothing unavailable when %s', (_case, query) => {
+    expect(resolve(query).unavailableChoice).toBeUndefined()
+  })
+
   it('moves on to the patient details when every choice is still free', () => {
     const resolved = resolve('servico=session&dia=2026-12-16&hora=09:30')
 
