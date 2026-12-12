@@ -1,15 +1,15 @@
 import { classNames } from '@/lib/classNames'
 
 const baseClasses =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border-2 py-1 text-body-ui font-bold disabled:cursor-not-allowed disabled:border-border-strong disabled:bg-background-alt disabled:text-ink-muted not-disabled:active:translate-y-px'
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border-2 py-1 text-body-ui font-bold disabled:cursor-not-allowed disabled:border-border-strong disabled:bg-background-alt disabled:text-ink-muted aria-disabled:cursor-not-allowed aria-disabled:border-border-strong aria-disabled:bg-background-alt aria-disabled:text-ink-muted not-disabled:not-aria-disabled:active:translate-y-px'
 
 const variantClasses = {
   primary:
-    'border-primary bg-primary text-surface not-disabled:hover:border-primary-hover not-disabled:hover:bg-primary-hover',
+    'border-primary bg-primary text-surface not-disabled:not-aria-disabled:hover:border-primary-hover not-disabled:not-aria-disabled:hover:bg-primary-hover',
   secondary:
-    'border-primary bg-surface text-primary not-disabled:hover:bg-primary-tint',
+    'border-primary bg-surface text-primary not-disabled:not-aria-disabled:hover:bg-primary-tint',
   danger:
-    'border-danger bg-danger text-surface not-disabled:hover:bg-surface not-disabled:hover:text-danger not-disabled:active:bg-danger-tint not-disabled:active:text-danger',
+    'border-danger bg-danger text-surface not-disabled:not-aria-disabled:hover:bg-surface not-disabled:not-aria-disabled:hover:text-danger not-disabled:not-aria-disabled:active:bg-danger-tint not-disabled:not-aria-disabled:active:text-danger',
 }
 
 const densityClasses = {
