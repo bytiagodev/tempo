@@ -2,8 +2,7 @@ begin;
 
 select plan(132);
 
-truncate public.appointments, public.patients, public.services, public.working_hours;
-delete from public.time_off;
+truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
 
 insert into public.services (id, name, duration_minutes, price_cents, bookable_online, active)
 values
