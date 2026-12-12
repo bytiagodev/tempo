@@ -3,11 +3,26 @@ import { supabase } from '@/lib/supabase'
 const priceListColumns =
   'id, name, description, duration_minutes, session_count, price_cents'
 
+const bookingChoiceColumns =
+  'id, name, description, duration_minutes, price_cents'
+
 export async function fetchActiveServices() {
   const { data, error } = await supabase
     .from('services')
     .select(priceListColumns)
     .eq('active', true)
+    .order('sort_order')
+
+  if (error) throw error
+  return data
+}
+
+export async function fetchBookableServices() {
+  const { data, error } = await supabase
+    .from('services')
+    .select(bookingChoiceColumns)
+    .eq('active', true)
+    .eq('bookable_online', true)
     .order('sort_order')
 
   if (error) throw error
