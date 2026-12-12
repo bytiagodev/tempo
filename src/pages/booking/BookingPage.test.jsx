@@ -404,6 +404,64 @@ describe('BookingPage', () => {
     )
   })
 
+  it('leaves the focus alone when the first load fails', async () => {
+    await renderPage({ loader: () => ({ booking: null }) })
+
+    expect(document.body).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeVisible()
+  })
+
+  it('focuses the failure when loading fails between steps', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({ booking: null })
+    await renderPage({ loader })
+
+    await follow(/Sessão de fisioterapia/)
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Não foi possível carregar a marcação/),
+      ).toHaveFocus(),
+    )
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
+  it('tries again with the same choices, then focuses the step', async () => {
+    let finishRetry
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValueOnce({ booking: null })
+      .mockReturnValueOnce({ booking: null })
+      .mockReturnValue(
+        new Promise((resolve) => {
+          finishRetry = resolve
+        }),
+      )
+    const router = await renderPage({ loader })
+    await follow(/Sessão de fisioterapia/)
+    const retryButton = await screen.findByRole('button', {
+      name: 'Tentar de novo',
+    })
+
+    await act(async () => fireEvent.click(retryButton))
+
+    expect(retryButton).toHaveTextContent('Tentar de novo')
+
+    fireEvent.click(retryButton)
+
+    expect(retryButton).toHaveTextContent('A carregar')
+    expect(retryButton).toHaveAttribute('aria-disabled', 'true')
+
+    await act(async () => finishRetry({ booking: booking() }))
+
+    expect(screen.getByRole('heading', { name: 'Escolha o dia' })).toHaveFocus()
+    expect(router.state.location.search).toBe('?servico=session')
+    expect(loader).toHaveBeenCalledTimes(4)
+  })
+
   it('says it is loading while the next step is on its way', async () => {
     let finishLoading
     const loader = vi
