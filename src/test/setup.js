@@ -12,6 +12,9 @@ HTMLDialogElement.prototype.close ??= function close() {
   this.dispatchEvent(new Event('close'))
 }
 
+// jsdom does not lay out the page, so it has nothing to scroll
+Element.prototype.scrollIntoView ??= function scrollIntoView() {}
+
 // jsdom does not evaluate media queries
 window.matchMedia ??= (query) =>
   Object.assign(new EventTarget(), { media: query, matches: false })

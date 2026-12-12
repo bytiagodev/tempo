@@ -2,7 +2,7 @@ begin;
 
 select plan(76);
 
-truncate public.appointments, public.patients, public.services, public.working_hours;
+truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
 
 insert into auth.users (id)
 values

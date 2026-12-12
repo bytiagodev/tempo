@@ -2,7 +2,7 @@ begin;
 
 select plan(26);
 
-truncate public.appointments, public.patients, public.services, public.working_hours;
+truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
 
 select has_table('public', 'services', 'services exists');
 select has_table('public', 'staff', 'staff exists');

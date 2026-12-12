@@ -1,5 +1,9 @@
 import { buttonClasses } from '@/lib/buttonClasses'
 
+function ignoreClick(event) {
+  event.preventDefault()
+}
+
 export function Button({
   variant,
   density,
@@ -8,14 +12,17 @@ export function Button({
   loadingLabel = 'A enviar',
   disabled = false,
   className,
+  onClick,
   children,
   ...buttonProps
 }) {
   return (
     <button
       type={type}
-      disabled={disabled || loading}
+      disabled={disabled}
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      onClick={loading ? ignoreClick : onClick}
       className={buttonClasses({ variant, density, className })}
       {...buttonProps}
     >

@@ -2,7 +2,7 @@ begin;
 
 select plan(39);
 
-truncate public.appointments, public.patients, public.services, public.working_hours;
+truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
 
 insert into public.services (id, name, duration_minutes, price_cents)
 values ('00000000-0000-0000-0000-000000000201', 'Sessão de teste', 45, 3500);
@@ -94,8 +94,8 @@ select results_eq(
     where role_name = 'anon'
     order by 1
   $$,
-  $$ values ('busy_intervals'), ('open_intervals') $$,
-  'anon executes no function in public but the two interval functions'
+  $$ values ('book_appointment'), ('busy_intervals'), ('open_intervals') $$,
+  'anon executes no function in public but the two interval functions and book_appointment'
 );
 select results_eq(
   $$
@@ -106,13 +106,14 @@ select results_eq(
   $$,
   $$
     values
+      ('book_appointment'),
       ('busy_intervals'),
       ('current_staff_role'),
       ('generate_appointment_reference'),
       ('normalize_patient_name'),
       ('open_intervals')
   $$,
-  'signed-in users execute the interval functions and the three they had'
+  'signed-in users execute the functions anon has and the three their policies need'
 );
 
 set local role anon;
