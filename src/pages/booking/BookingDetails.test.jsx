@@ -481,4 +481,28 @@ describe('booking details', () => {
     ).not.toBeInTheDocument()
     expect(sentRequests).toHaveLength(1)
   })
+
+  it('brings the failure into view after a send with the Enter key', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    let answer
+    const action = () =>
+      new Promise((resolve) => {
+        answer = resolve
+      })
+    await renderPage({ action })
+    await fillDetails()
+
+    await userEvent.type(phoneInput(), '{Enter}')
+    await act(async () => answer(refused('failed')))
+
+    await expectAnnounced(genericFailure)
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    expect(scrollIntoView.mock.contexts[0]).toHaveTextContent(genericFailure)
+    expect(phoneInput()).toHaveFocus()
+
+    await userEvent.type(phoneInput(), '{Enter}')
+    await act(async () => answer(refused('failed')))
+
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(2))
+  })
 })
