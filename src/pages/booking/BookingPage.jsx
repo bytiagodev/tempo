@@ -3,11 +3,12 @@ import { useForm } from 'react-hook-form'
 import { useLoaderData } from 'react-router'
 import { Container } from '@/components/Container'
 import { PageMetadata } from '@/components/PageMetadata'
-import { PhoneLink } from '@/components/PhoneLink'
 import { useBookingRequest } from '@/hooks/useBookingRequest'
+import { useHasChanged } from '@/hooks/useHasChanged'
 import { buildPageTitle } from '@/lib/pageTitle'
 import { bookingFormSchema } from '@/lib/validation'
 import { BookingSteps } from '@/pages/booking/BookingSteps'
+import { BookingUnavailable } from '@/pages/booking/BookingUnavailable'
 import { LoadingNotice } from '@/pages/booking/LoadingNotice'
 
 const pageName = 'Marcar consulta'
@@ -40,6 +41,7 @@ export function BookingPage() {
     defaultValues: { fullName: '', phone: '', honeypot: '' },
   })
   const bookingRequest = useBookingRequest()
+  const hasReplacedContent = useHasChanged(Boolean(booking))
 
   return (
     <>
@@ -53,21 +55,13 @@ export function BookingPage() {
             booking={booking}
             detailsForm={detailsForm}
             bookingRequest={bookingRequest}
+            focusesOnLoad={hasReplacedContent}
           />
         ) : (
-          <BookingUnavailable />
+          <BookingUnavailable takesFocus={hasReplacedContent} />
         )}
       </BookingFrame>
       <LoadingNotice />
     </>
-  )
-}
-
-function BookingUnavailable() {
-  return (
-    <p className="text-lead">
-      Não foi possível carregar a marcação agora. Para marcar, ligue para o{' '}
-      <PhoneLink className="inline-block py-2 font-bold" />.
-    </p>
   )
 }

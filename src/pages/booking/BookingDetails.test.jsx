@@ -505,4 +505,32 @@ describe('booking details', () => {
 
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(2))
   })
+
+  it('focuses the failure and keeps what was typed through a retry', async () => {
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValueOnce({ booking: null })
+      .mockReturnValue({ booking: booking() })
+    await renderPage({ loader, action: () => refused('slot_unavailable') })
+    await fillDetails()
+
+    await submit()
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Não foi possível carregar a marcação/),
+      ).toHaveFocus(),
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tentar de novo' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: 'Dados da marcação' }),
+    ).toHaveFocus()
+    expect(nameInput()).toHaveValue('Ana Exemplo')
+    expect(phoneInput()).toHaveValue('912345678')
+  })
 })

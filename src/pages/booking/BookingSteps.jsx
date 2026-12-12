@@ -17,7 +17,12 @@ const stepTitles = {
   4: 'Dados da marcação',
 }
 
-export function BookingSteps({ booking, detailsForm, bookingRequest }) {
+export function BookingSteps({
+  booking,
+  detailsForm,
+  bookingRequest,
+  focusesOnLoad,
+}) {
   const [searchParams] = useSearchParams()
   const { step, service, freeDays, day, slot, unavailableChoice } =
     resolveBookingStep({ searchParams, ...booking })
@@ -25,7 +30,7 @@ export function BookingSteps({ booking, detailsForm, bookingRequest }) {
   const hasNotice = Boolean(unavailableChoice) && freeDays.length > 0
   const headingRef = useFocusOnStepChange({
     shownView: unavailableChoice ? `${step}?${searchParams}` : step,
-    focusesOnLoad: Boolean(unavailableChoice),
+    focusesOnLoad: focusesOnLoad || Boolean(unavailableChoice),
   })
 
   return (
