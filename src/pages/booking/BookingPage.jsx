@@ -1,22 +1,56 @@
-import { ButtonLink } from '@/components/ButtonLink'
+import { useLoaderData } from 'react-router'
 import { Container } from '@/components/Container'
 import { PageMetadata } from '@/components/PageMetadata'
+import { PhoneLink } from '@/components/PhoneLink'
 import { buildPageTitle } from '@/lib/pageTitle'
+import { BookingSteps } from '@/pages/booking/BookingSteps'
+import { LoadingNotice } from '@/pages/booking/LoadingNotice'
+
+const pageName = 'Marcar consulta'
+
+function BookingFrame({ children }) {
+  return (
+    <Container className="pt-4 pb-12 sm:py-16">
+      <div className="max-w-reading">
+        <h1 className="mb-4 font-serif text-heading-1 font-semibold sm:mb-6">
+          {pageName}
+        </h1>
+        {children}
+      </div>
+    </Container>
+  )
+}
+
+export function BookingFallback() {
+  return (
+    <BookingFrame>
+      <p role="status">A carregar a marcação.</p>
+    </BookingFrame>
+  )
+}
 
 export function BookingPage() {
+  const { booking } = useLoaderData()
+
   return (
-    <Container className="pt-6 pb-12 sm:py-16">
+    <>
       <PageMetadata
-        title={buildPageTitle('Marcar consulta')}
-        description="A marcação online da Tempo Fisioterapia, nos Carvalhos, ainda está em construção."
+        title={buildPageTitle(pageName)}
+        description="Marque online uma consulta na Tempo Fisioterapia, nos Carvalhos: escolha o serviço, o dia e a hora."
       />
-      <h1 className="mb-4 font-serif text-heading-1 font-semibold">
-        Marcar consulta
-      </h1>
-      <p className="mb-6 max-w-reading text-lead">
-        A marcação online ainda está em construção.
-      </p>
-      <ButtonLink to="/">Voltar ao início</ButtonLink>
-    </Container>
+      <BookingFrame>
+        {booking ? <BookingSteps booking={booking} /> : <BookingUnavailable />}
+      </BookingFrame>
+      <LoadingNotice />
+    </>
+  )
+}
+
+function BookingUnavailable() {
+  return (
+    <p className="text-lead">
+      Não foi possível carregar a marcação agora. Para marcar, ligue para o{' '}
+      <PhoneLink className="inline-block py-2 font-bold" />.
+    </p>
   )
 }
