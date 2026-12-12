@@ -34,6 +34,16 @@ export function addDaysToLisbonDay(lisbonDay, dayCount) {
   return new Date(shifted).toISOString().slice(0, 10)
 }
 
+export function isLisbonDay(text) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(text) && addDaysToLisbonDay(text, 0) === text
+  )
+}
+
+export function isTimeOfDay(text) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(text)
+}
+
 export function lisbonDayRange(lisbonDay) {
   const nextDay = addDaysToLisbonDay(lisbonDay, 1)
 
