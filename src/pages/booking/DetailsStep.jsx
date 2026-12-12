@@ -1,0 +1,58 @@
+import { Button } from '@/components/Button'
+import { Field } from '@/components/Field'
+import { Input } from '@/components/Input'
+import { bookingPath } from '@/lib/bookingSteps'
+import { BookingFailure } from '@/pages/booking/BookingFailure'
+import { HoneypotField } from '@/pages/booking/HoneypotField'
+
+export function DetailsStep({ form, request, service, lisbonDay, slot }) {
+  const { register, handleSubmit, formState } = form
+  const { errors } = formState
+  const { send, result, isSending } = request
+  const isAboutThisChoice =
+    result?.appointmentStart === slot && result?.service.id === service.id
+  const failure = !isSending && isAboutThisChoice ? result.outcome : undefined
+
+  function book(details) {
+    return send({ ...details, service, appointmentStart: slot })
+  }
+
+  return (
+    <form noValidate onSubmit={handleSubmit(book)} className="relative">
+      <p className="mb-6 rounded-card bg-accent p-4">
+        Esta clínica é fictícia e a marcação não é real. Use um nome e um
+        telemóvel inventados.
+      </p>
+      <div className="mb-6 flex flex-col gap-4">
+        <Field
+          label="Nome de quem vem à consulta"
+          error={errors.fullName?.message}
+        >
+          <Input
+            type="text"
+            autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
+            {...register('fullName')}
+          />
+        </Field>
+        <Field label="Telemóvel de contacto" error={errors.phone?.message}>
+          <Input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            {...register('phone')}
+          />
+        </Field>
+      </div>
+      <HoneypotField {...register('honeypot')} />
+      <BookingFailure
+        outcome={failure}
+        timeStepPath={bookingPath({ serviceId: service.id, lisbonDay })}
+      />
+      <Button type="submit" loading={isSending} className="w-full sm:w-auto">
+        Marcar consulta
+      </Button>
+    </form>
+  )
+}

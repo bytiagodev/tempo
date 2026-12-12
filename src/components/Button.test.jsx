@@ -27,11 +27,25 @@ describe('Button', () => {
     expect(handleClick).not.toHaveBeenCalled()
   })
 
-  it('shows a busy, disabled state while loading', () => {
-    render(<Button loading>Marcar</Button>)
+  it('shows a busy state while loading, keeping the focus', async () => {
+    const handleClick = vi.fn()
+    const handleSubmit = vi.fn((event) => event.preventDefault())
+    render(
+      <form onSubmit={handleSubmit}>
+        <Button type="submit" loading onClick={handleClick}>
+          Marcar
+        </Button>
+      </form>,
+    )
 
     const button = screen.getByRole('button', { name: 'A enviar' })
-    expect(button).toBeDisabled()
+    button.focus()
+    await userEvent.click(button)
+
+    expect(button).toHaveFocus()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(handleClick).not.toHaveBeenCalled()
+    expect(handleSubmit).not.toHaveBeenCalled()
   })
 })

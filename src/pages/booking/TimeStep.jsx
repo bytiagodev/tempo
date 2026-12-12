@@ -1,0 +1,66 @@
+import { useId } from 'react'
+import { Link } from 'react-router'
+import { bookingPath } from '@/lib/bookingSteps'
+import { choiceClasses } from '@/lib/choiceClasses'
+import { classNames } from '@/lib/classNames'
+import { panelHeadingClasses } from '@/lib/headingClasses'
+import { groupSlotsByDayPeriod } from '@/lib/slots'
+import { formatLisbonTime } from '@/lib/time'
+
+const dayPeriodTitles = {
+  morning: 'Manhã',
+  afternoon: 'Tarde',
+}
+
+export function TimeStep({ serviceId, day }) {
+  return (
+    <div className="flex flex-col gap-6">
+      {groupSlotsByDayPeriod(day.slots).map(({ period, slots }) => (
+        <DayPeriodTimes
+          key={period}
+          title={dayPeriodTitles[period]}
+          serviceId={serviceId}
+          lisbonDay={day.lisbonDay}
+          slots={slots}
+        />
+      ))}
+    </div>
+  )
+}
+
+function DayPeriodTimes({ title, serviceId, lisbonDay, slots }) {
+  const headingId = useId()
+
+  return (
+    <div>
+      <h3
+        id={headingId}
+        className={classNames('mb-3', panelHeadingClasses.public)}
+      >
+        {title}
+      </h3>
+      <ul
+        aria-labelledby={headingId}
+        className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3"
+      >
+        {slots.map((slot) => {
+          const time = formatLisbonTime(slot)
+
+          return (
+            <li key={slot}>
+              <Link
+                to={bookingPath({ serviceId, lisbonDay, time })}
+                className={classNames(
+                  choiceClasses,
+                  'text-center font-bold text-primary tabular-nums',
+                )}
+              >
+                {time}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
