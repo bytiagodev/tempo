@@ -95,7 +95,7 @@ function Introduction() {
   return (
     <Container className="grid items-start gap-8 pt-6 pb-12 sm:py-16 lg:grid-cols-[3fr_2fr] lg:gap-12">
       <div>
-        <h1 className="mb-4 font-serif text-heading-1 font-semibold">
+        <h1 className="mb-4 font-display text-heading-1">
           {chronicPainPage.label}
         </h1>
         <p className="mb-3 max-w-reading text-lead">
@@ -109,7 +109,7 @@ function Introduction() {
         </p>
         <CallOrBook />
       </div>
-      <div className="rounded-card bg-accent p-4 sm:p-6">
+      <div className="rounded-card field-accent p-4 sm:p-6">
         <h2 className={`mb-3 ${panelHeadingClasses.public}`}>Quando ligar</h2>
         <OpeningHoursList />
       </div>
@@ -142,7 +142,7 @@ function FirstSession() {
           <li key={title} className="flex gap-4">
             <span
               aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-primary font-bold text-surface tabular-nums"
+              className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-ink font-bold text-surface tabular-nums"
             >
               {index + 1}
             </span>
@@ -166,7 +166,7 @@ function LaterSessions() {
       </p>
       <div className="grid gap-6 md:grid-cols-3">
         {laterSessionParts.map(({ title, description }) => (
-          <div key={title} className="border-t-4 border-primary pt-4">
+          <div key={title} className="border-t-4 border-ink pt-4">
             <h3 className={`mb-2 ${panelHeadingClasses.public}`}>{title}</h3>
             <p>{description}</p>
           </div>

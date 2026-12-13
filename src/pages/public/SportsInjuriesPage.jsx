@@ -96,7 +96,7 @@ export function SportsInjuriesPage() {
 function Introduction() {
   return (
     <Container className="pt-6 pb-12 sm:py-16">
-      <h1 className="mb-4 font-serif text-heading-1 font-semibold">
+      <h1 className="mb-4 font-display text-heading-1">
         {sportsInjuriesPage.label}
       </h1>
       <p className="mb-6 max-w-reading text-lead">
@@ -135,7 +135,7 @@ function ReturnToSport() {
           <li key={title}>
             <span
               aria-hidden="true"
-              className="mb-3 flex size-10 items-center justify-center rounded-pill bg-primary font-bold text-surface tabular-nums"
+              className="mb-3 flex size-10 items-center justify-center rounded-pill bg-ink font-bold text-surface tabular-nums"
             >
               {index + 1}
             </span>

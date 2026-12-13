@@ -40,7 +40,7 @@ export function DayStep({ serviceId, freeDays }) {
                 'flex flex-wrap items-center justify-between gap-x-4',
               )}
             >
-              <span className="font-bold text-primary first-letter:uppercase">
+              <span className="font-bold first-letter:uppercase">
                 {formatLisbonDay(lisbonDay)}
               </span>{' '}
               <span className="text-ink-muted">

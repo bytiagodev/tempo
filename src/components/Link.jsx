@@ -2,7 +2,7 @@ import { Link as RouterLink } from 'react-router'
 import { classNames } from '@/lib/classNames'
 
 const linkClasses =
-  'rounded-control text-primary underline underline-offset-4 hover:bg-primary-tint hover:decoration-2'
+  'rounded-control text-action-ink underline underline-offset-4 hover:text-ink hover:decoration-3'
 
 export function Link({ href, className, children, ...linkProps }) {
   const combinedClasses = classNames(linkClasses, className)

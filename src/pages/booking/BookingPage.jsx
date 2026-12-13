@@ -17,9 +17,7 @@ function BookingFrame({ children }) {
   return (
     <Container className="pt-4 pb-12 sm:py-16">
       <div className="max-w-reading">
-        <h1 className="mb-4 font-serif text-heading-1 font-semibold sm:mb-6">
-          {pageName}
-        </h1>
+        <h1 className="mb-4 font-display text-heading-1 sm:mb-6">{pageName}</h1>
         {children}
       </div>
     </Container>
