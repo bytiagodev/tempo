@@ -45,17 +45,14 @@ describe('SiteHeader', () => {
     ).not.toHaveAttribute('aria-current')
   })
 
-  it.each([
-    ['/', 0],
-    ['/dor-cronica', 2],
-  ])('on %s, opens the hinge of the logo on %i shapes', (path, shapeCount) => {
-    renderHeader(path)
+  it('opens the knee of the logo, with the thigh cut to follow', () => {
+    renderHeader()
 
     expect(
       screen
         .getByRole('banner')
-        .getElementsByClassName('motion-safe:animate-hinge-open'),
-    ).toHaveLength(shapeCount)
+        .getElementsByClassName('motion-safe:animate-knee-open'),
+    ).toHaveLength(2)
   })
 
   it('offers booking as a link', () => {

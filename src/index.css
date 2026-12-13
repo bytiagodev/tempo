@@ -96,14 +96,14 @@
   --container-content: 80rem;
   --container-reading: 62ch;
 
-  --hinge-angle: 60deg;
+  --cut-angle: 60deg;
 
-  --animate-hinge-open: hinge-open 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms
+  --animate-knee-open: knee-open 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms
     backwards;
 
-  @keyframes hinge-open {
+  @keyframes knee-open {
     from {
-      transform: rotate(0deg);
+      transform: rotate(60deg);
     }
   }
 }
@@ -141,44 +141,45 @@
   color: var(--color-ink);
 }
 
-/* Hinge: the arm lies along the fixed bar, to the left of the pivot, and opens upwards */
+/* Leg of the mark: the shin turns around the knee and opens once from a deeper bend */
 
-@utility hinge-arm {
-  transform: rotate(var(--hinge-angle));
-  transform-origin: var(--hinge-pivot, 40px 40px);
+@utility leg-shin {
+  transform-origin: 0 0;
 }
 
-/* Photos cut at the angle of the open hinge. The frame gives them its height */
+/* Photos cut at one angle across the site. The frame gives them its height */
 
-@utility hinge-frame {
+@utility angle-frame {
   container-type: size;
 }
 
-@utility hinge-cut-left {
+@utility angle-cut-left {
   clip-path: polygon(
     0 0,
     100% 0,
     100% 100%,
-    calc(100cqh / tan(var(--hinge-angle))) 100%
+    calc(100cqh / tan(var(--cut-angle))) 100%
   );
 }
 
-@utility hinge-cut-right {
+@utility angle-cut-right {
   clip-path: polygon(
     0 0,
-    calc(100% - 100cqh / tan(var(--hinge-angle))) 0,
+    calc(100% - 100cqh / tan(var(--cut-angle))) 0,
     100% 100%,
     0 100%
   );
 }
 
-/* First screen: a hinge as large as the page. Its fixed bar is the foot of the
-   stage, its arm is the edge of the photo */
+/* First screen: a plain angle as large as the page. Its flat side is the foot of
+   the stage, its rising side is the edge of the photo */
 
-@utility hinge-stage {
+@utility angle-stage {
   --stage-height: 20rem;
   --bar-size: 4.5rem;
-  --pivot-x: max(68%, 15.5rem);
+  --corner-x: calc(max(68%, 15.5rem) + 4rem);
+  --rise-width: calc(var(--bar-size) / sin(var(--cut-angle)));
+  --rise-run: calc(var(--stage-height) / tan(var(--cut-angle)));
 
   position: relative;
   overflow: hidden;
@@ -191,34 +192,36 @@
   @variant lg {
     --stage-height: clamp(34rem, 100svh - 7.5rem, 46rem);
     --bar-size: 5.5rem;
-    --pivot-x: 71%;
+    --corner-x: calc(71% + 4.75rem);
   }
 }
 
-@utility hinge-stage-photo {
+@utility angle-stage-photo {
   position: absolute;
-  inset-block: 0;
+  inset-block: 0 -1px;
   right: 0;
-  left: calc(
-    var(--pivot-x) - (var(--stage-height) - var(--bar-size) / 2) /
-      tan(var(--hinge-angle)) + var(--bar-size) / 2 / sin(var(--hinge-angle))
-  );
+  left: calc(var(--corner-x) - var(--rise-run) - 1px);
 }
 
-@utility hinge-stage-bar {
+@utility angle-stage-bar {
   position: absolute;
   bottom: 0;
-  right: calc(100% - var(--pivot-x) - var(--bar-size) / 2);
+  left: 0;
+  width: calc(var(--corner-x) - var(--rise-width) / 2);
   height: var(--bar-size);
-  border-start-end-radius: 999px;
-  border-end-end-radius: 999px;
 }
 
-@utility hinge-stage-arm {
-  --hinge-pivot: calc(100% - var(--bar-size) / 2) 50%;
-
-  width: calc(var(--stage-height) * 1.4);
-  outline: calc(var(--bar-size) * 0.1) solid var(--color-accent);
+@utility angle-stage-rise {
+  position: absolute;
+  inset-block: 0 -1px;
+  left: calc(var(--corner-x) - var(--rise-run) - var(--rise-width));
+  width: calc(var(--rise-run) + var(--rise-width));
+  clip-path: polygon(
+    0 0,
+    var(--rise-width) 0,
+    100% 100%,
+    calc(100% - var(--rise-width)) 100%
+  );
 }
 
 /* Jointed figure: the chosen joint turns by its own angle */

@@ -24,9 +24,9 @@ export function JointedFigure({ areaId, onSelect, className }) {
             <g transform="rotate(-90)">
               <Bar length={56} width={28} />
             </g>
-            <Pivot isChosen={areaId === 'ankle'} />
+            {areaId === 'ankle' && <ChosenJoint />}
           </Joint>
-          <Pivot isChosen={areaId === 'knee'} />
+          {areaId === 'knee' && <ChosenJoint />}
         </Joint>
       </Joint>
       <Pelvis isChosen={areaId === 'hip'} onSelect={onSelect} />
@@ -35,18 +35,18 @@ export function JointedFigure({ areaId, onSelect, className }) {
         <JointSector joint="shoulder" areaId={areaId} />
         <JointSector joint="neck" areaId={areaId} />
         <Bar length={-118} width={70} />
-        <Pivot isChosen={areaId === 'back'} />
+        {areaId === 'back' && <ChosenJoint />}
         <Joint {...jointProps('neck')}>
           <Bar length={-40} width={30} />
           <circle cx="8" cy="-54" r="34" className={barClasses} />
-          <Pivot isChosen={areaId === 'neck'} />
+          {areaId === 'neck' && <ChosenJoint />}
         </Joint>
         <Joint {...jointProps('shoulder')}>
           <Bar length={88} width={30} />
           <g transform="translate(0 88) rotate(-32)">
             <Bar length={78} width={26} />
           </g>
-          <Pivot isChosen={areaId === 'shoulder'} />
+          {areaId === 'shoulder' && <ChosenJoint />}
         </Joint>
       </Joint>
     </svg>
@@ -100,7 +100,7 @@ function Pelvis({ isChosen, onSelect }) {
       className="cursor-pointer"
     >
       <Bar length={-54} width={70} />
-      <Pivot isChosen={isChosen} />
+      {isChosen && <ChosenJoint />}
     </g>
   )
 }
@@ -119,10 +119,8 @@ function Bar({ length, width, className = barClasses }) {
   )
 }
 
-function Pivot({ isChosen }) {
-  return (
-    <circle r="7.5" className={isChosen ? 'fill-accent' : 'fill-surface'} />
-  )
+function ChosenJoint() {
+  return <circle r="7.5" className="fill-accent" />
 }
 
 function FarLeg() {

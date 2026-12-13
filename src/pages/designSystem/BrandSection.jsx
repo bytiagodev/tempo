@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/Button'
-import { Hinge } from '@/components/Hinge'
+import { LegMark } from '@/components/LegMark'
 import { Logo } from '@/components/Logo'
 import { Section } from '@/components/Section'
 import { LabelledState } from '@/pages/designSystem/LabelledState'
@@ -23,17 +23,17 @@ export function BrandSection() {
             <LogoField className="field-dark text-accent" />
           </div>
         </ShowcaseGroup>
-        <ShowcaseGroup title="Dobradiça, aberta a 60 graus">
+        <ShowcaseGroup title="Símbolo: uma perna a esticar">
           <div className="flex flex-wrap items-end gap-8">
             {markSizes.map((size) => (
               <LabelledState key={size.label} label={size.label}>
-                <Hinge className={size.className} />
+                <LegMark className={size.className} />
               </LabelledState>
             ))}
           </div>
         </ShowcaseGroup>
         <ShowcaseGroup title="Abertura, uma vez ao carregar a página">
-          <HingeOpening />
+          <KneeOpening />
         </ShowcaseGroup>
       </div>
     </Section>
@@ -48,12 +48,12 @@ function LogoField({ className }) {
   )
 }
 
-function HingeOpening() {
+function KneeOpening() {
   const [timesOpened, setTimesOpened] = useState(0)
 
   return (
     <div className="flex flex-col items-start gap-6">
-      <Hinge key={timesOpened} opensOnLoad className="size-48" />
+      <LegMark key={timesOpened} opensOnLoad className="size-48" />
       <Button
         variant="secondary"
         onClick={() => setTimesOpened(timesOpened + 1)}
