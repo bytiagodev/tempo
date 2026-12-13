@@ -55,7 +55,7 @@
 
   --text-*: initial;
 
-  --text-display: clamp(2.25rem, 0.75rem + 7.6vw, 6.5rem);
+  --text-display: clamp(2.25rem, 5.3vw - 0.25rem, 4.75rem);
   --text-display--line-height: 0.95;
   --text-display--letter-spacing: -0.035em;
   --text-display--font-weight: 800;
@@ -146,6 +146,90 @@
 @utility hinge-arm {
   transform: rotate(var(--hinge-angle));
   transform-origin: var(--hinge-pivot, 40px 40px);
+}
+
+/* Photos cut at the angle of the open hinge. The frame gives them its height */
+
+@utility hinge-frame {
+  container-type: size;
+}
+
+@utility hinge-cut-left {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(100cqh / tan(var(--hinge-angle))) 100%
+  );
+}
+
+@utility hinge-cut-right {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 100cqh / tan(var(--hinge-angle))) 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+/* First screen: a hinge as large as the page. Its fixed bar is the foot of the
+   stage, its arm is the edge of the photo */
+
+@utility hinge-stage {
+  --stage-height: 20rem;
+  --bar-size: 4.5rem;
+  --pivot-x: max(68%, 15.5rem);
+
+  position: relative;
+  overflow: hidden;
+  height: var(--stage-height);
+
+  @variant md {
+    --stage-height: 28rem;
+  }
+
+  @variant lg {
+    --stage-height: clamp(34rem, 100svh - 7.5rem, 46rem);
+    --bar-size: 5.5rem;
+    --pivot-x: 71%;
+  }
+}
+
+@utility hinge-stage-photo {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  left: calc(
+    var(--pivot-x) - (var(--stage-height) - var(--bar-size) / 2) /
+      tan(var(--hinge-angle)) + var(--bar-size) / 2 / sin(var(--hinge-angle))
+  );
+}
+
+@utility hinge-stage-bar {
+  position: absolute;
+  bottom: 0;
+  right: calc(100% - var(--pivot-x) - var(--bar-size) / 2);
+  height: var(--bar-size);
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+}
+
+@utility hinge-stage-arm {
+  --hinge-pivot: calc(100% - var(--bar-size) / 2) 50%;
+
+  width: calc(var(--stage-height) * 1.4);
+  outline: calc(var(--bar-size) * 0.1) solid var(--color-accent);
+}
+
+/* Jointed figure: the chosen joint turns by its own angle */
+
+@utility figure-joint {
+  transform: rotate(0deg);
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 /* Base styles */

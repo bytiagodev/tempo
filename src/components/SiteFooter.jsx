@@ -7,9 +7,6 @@ import { bookingPage, homePage, joanaPage, mainPages } from '@/lib/publicPages'
 
 const complaintsBookUrl = 'https://www.livroreclamacoes.pt/Inicio/'
 
-const homePhotoUrl =
-  'https://www.magnific.com/free-photo/medical-assistant-preparing-physiotherapy-exercises_17613558.htm'
-
 const joanaPhotoUrl =
   'https://www.magnific.com/free-photo/medical-assistant-helping-patient-with-physiotherapy-exercises_17613536.htm'
 
@@ -32,13 +29,10 @@ export function SiteFooter() {
           </Link>
         </p>
         <p className="mt-2 text-small text-ink-muted">
-          Fotografias ilustrativas, com modelos. Da Magnific:{' '}
-          <Link href={homePhotoUrl} className={footerLinkClasses}>
-            fotografia da página inicial
-          </Link>{' '}
-          e{' '}
+          Fotografias ilustrativas, com modelos. A da página {joanaPage.label} é
+          da{' '}
           <Link href={joanaPhotoUrl} className={footerLinkClasses}>
-            fotografia da página {joanaPage.label}
+            Magnific
           </Link>
         </p>
       </Container>

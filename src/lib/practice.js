@@ -4,6 +4,8 @@ export const practice = {
   address: 'Carvalhos, Pedroso, Vila Nova de Gaia',
   locality: 'Vila Nova de Gaia',
   region: 'Porto',
+  gettingThere:
+    'Rés do chão, sem degraus, nos Carvalhos. Há estacionamento na rua e uma paragem de autocarro perto.',
   phone: { label: '000 000 000', href: 'tel:000000000' },
   siteUrl: 'https://tempo.bytiago.com/',
   areasServed: [

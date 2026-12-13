@@ -4,6 +4,7 @@ import { PublicLayout } from '@/pages/public/PublicLayout'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
 import { JoanaPage } from '@/pages/public/JoanaPage'
 import { fetchAvailability } from '@/lib/availabilityData'
+import { fetchHomeData } from '@/lib/homeData'
 import { fetchActiveServices, fetchBookableServices } from '@/lib/servicesData'
 import {
   PricesContactFallback,
@@ -29,6 +30,10 @@ import { RootLayout } from '@/pages/RootLayout'
 async function loadDesignSystemPage() {
   const { DesignSystemPage } = await import('@/pages/DesignSystemPage')
   return { Component: DesignSystemPage }
+}
+
+function loadHome() {
+  return { homeData: fetchHomeData(new Date()) }
 }
 
 async function loadPrices() {
@@ -66,7 +71,7 @@ export const router = createBrowserRouter([
       {
         Component: PublicLayout,
         children: [
-          { index: true, Component: HomePage },
+          { index: true, Component: HomePage, loader: loadHome },
           { path: 'lesoes-desportivas', Component: SportsInjuriesPage },
           { path: 'dor-cronica', Component: ChronicPainPage },
           { path: 'a-joana', Component: JoanaPage },
