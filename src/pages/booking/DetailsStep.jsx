@@ -19,7 +19,7 @@ export function DetailsStep({ form, request, service, lisbonDay, slot }) {
 
   return (
     <form noValidate onSubmit={handleSubmit(book)} className="relative">
-      <p className="mb-6 rounded-card bg-accent p-4">
+      <p className="mb-6 rounded-card field-accent p-4">
         Esta clínica é fictícia e a marcação não é real. Use um nome e um
         telemóvel inventados.
       </p>

@@ -31,7 +31,7 @@ function ServiceChoice({ service }) {
   return (
     <Link to={bookingPath({ serviceId: id })} className={choiceClasses}>
       <span className="flex items-baseline justify-between gap-4">
-        <span className="text-lead font-bold text-primary">{name}</span>
+        <span className="text-lead font-bold">{name}</span>
         <span className="text-heading-3 font-bold whitespace-nowrap tabular-nums">
           {formatPrice(price_cents)}
         </span>

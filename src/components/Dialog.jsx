@@ -1,8 +1,23 @@
 import { useId, useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/Button'
+import { classNames } from '@/lib/classNames'
 import { panelHeadingClasses } from '@/lib/headingClasses'
 
-export function Dialog({ open, onClose, title, density = 'public', children }) {
+const placementClasses = {
+  centre:
+    'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg bg-surface p-4 text-ink shadow-overlay sm:p-6',
+  fullScreen:
+    'field-accent m-0 h-dvh max-h-none w-full max-w-none px-gutter py-3',
+}
+
+export function Dialog({
+  open,
+  onClose,
+  title,
+  density = 'public',
+  placement = 'centre',
+  children,
+}) {
   const dialogRef = useRef(null)
   const titleId = useId()
 
@@ -29,7 +44,10 @@ export function Dialog({ open, onClose, title, density = 'public', children }) {
       aria-labelledby={titleId}
       onCancel={handleCancel}
       onClose={handleNativeClose}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-card bg-surface p-4 text-ink shadow-overlay backdrop:bg-ink/60 sm:p-6"
+      className={classNames(
+        'overflow-y-auto overscroll-contain rounded-card backdrop:bg-dark/70',
+        placementClasses[placement],
+      )}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 id={titleId} className={panelHeadingClasses[density]}>

@@ -52,7 +52,7 @@ function DayPeriodTimes({ title, serviceId, lisbonDay, slots }) {
                 to={bookingPath({ serviceId, lisbonDay, time })}
                 className={classNames(
                   choiceClasses,
-                  'text-center font-bold text-primary tabular-nums',
+                  'text-center font-bold tabular-nums',
                 )}
               >
                 {time}

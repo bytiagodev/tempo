@@ -50,7 +50,7 @@ const questions = [
 export function PricesContactFallback() {
   return (
     <Container className="pt-4 pb-12 sm:py-16">
-      <h1 className="mb-3 font-serif text-heading-1 font-semibold sm:mb-6">
+      <h1 className="mb-3 font-display text-heading-1 sm:mb-6">
         {pricesContactPage.label}
       </h1>
       <p role="status">A carregar os preços.</p>
@@ -69,7 +69,7 @@ export function PricesContactPage() {
       />
       <Container className="grid items-start gap-12 pt-4 pb-12 sm:py-16 lg:grid-cols-[3fr_2fr]">
         <div>
-          <h1 className="mb-3 font-serif text-heading-1 font-semibold sm:mb-6">
+          <h1 className="mb-3 font-display text-heading-1 sm:mb-6">
             {pricesContactPage.label}
           </h1>
           {services ? <PriceList services={services} /> : <PricesUnavailable />}
@@ -176,7 +176,7 @@ function GettingThere() {
       </p>
       <div className="grid gap-6 md:grid-cols-3">
         {waysToArrive.map(({ title, description }) => (
-          <div key={title} className="border-t-4 border-primary pt-4">
+          <div key={title} className="border-t-4 border-ink pt-4">
             <h3 className={`mb-2 ${panelHeadingClasses.public}`}>{title}</h3>
             <p>{description}</p>
           </div>

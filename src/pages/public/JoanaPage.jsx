@@ -58,9 +58,7 @@ function Introduction() {
   return (
     <Container className="grid items-center gap-8 pt-6 pb-12 sm:py-16 lg:grid-cols-2 lg:gap-12">
       <div>
-        <h1 className="mb-4 font-serif text-heading-1 font-semibold">
-          {joanaPage.label}
-        </h1>
+        <h1 className="mb-4 font-display text-heading-1">{joanaPage.label}</h1>
         <p className="mb-6 max-w-reading text-lead">
           Antes de marcar, para si ou para um familiar, faz sentido saber com
           quem vai ser. Na Tempo, nos Carvalhos, é com a fisioterapeuta
@@ -107,7 +105,7 @@ function Background() {
 
 function ProfessionalLicence() {
   return (
-    <div className="rounded-card bg-accent p-4 sm:p-6">
+    <div className="rounded-card field-accent p-4 sm:p-6">
       <h3 className={`mb-3 ${panelHeadingClasses.public}`}>
         Cédula profissional
       </h3>
@@ -130,7 +128,7 @@ function HowSheWorks() {
     <Section heading="Como trabalha">
       <div className="grid gap-6 sm:grid-cols-2 lg:gap-x-12 lg:gap-y-8">
         {workingPrinciples.map(({ title, description }) => (
-          <div key={title} className="border-t-4 border-primary pt-4">
+          <div key={title} className="border-t-4 border-ink pt-4">
             <h3 className={`mb-2 ${panelHeadingClasses.public}`}>{title}</h3>
             <p>{description}</p>
           </div>

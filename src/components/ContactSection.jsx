@@ -22,7 +22,7 @@ export function ContactSection({ background }) {
           </address>
           <BookingLink />
         </div>
-        <div className="rounded-card bg-accent p-4 sm:p-6">
+        <div className="rounded-card field-accent p-4 sm:p-6">
           <h3 className={`mb-3 ${panelHeadingClasses.public}`}>Horário</h3>
           <OpeningHoursList />
         </div>

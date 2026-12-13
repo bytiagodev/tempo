@@ -31,7 +31,7 @@ export function Toast({
         className={
           message
             ? classNames(
-                'flex items-center justify-between gap-4 rounded-card border p-4 shadow-overlay',
+                'flex items-center justify-between gap-4 rounded-card border-2 p-4 shadow-overlay',
                 variantClasses[variant],
               )
             : undefined

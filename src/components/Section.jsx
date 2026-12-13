@@ -8,6 +8,11 @@ const densityClasses = {
   backoffice: 'py-3',
 }
 
+const backgroundClasses = {
+  alt: 'bg-background-alt',
+  accent: 'field-accent',
+}
+
 const headingSpacingClasses = {
   public: 'mb-6',
   backoffice: 'mb-3',
@@ -29,7 +34,7 @@ export function Section({
       aria-labelledby={heading ? headingId : undefined}
       className={classNames(
         densityClasses[density],
-        background === 'alt' && 'bg-background-alt',
+        backgroundClasses[background],
         className,
       )}
       {...sectionProps}

@@ -38,7 +38,7 @@ function Confirmation({ reference, serviceName, appointmentStart }) {
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="mb-4 font-serif text-heading-1 font-semibold sm:mb-6"
+          className="mb-4 font-display text-heading-1 sm:mb-6"
         >
           {pageName}
         </h1>
@@ -60,7 +60,7 @@ function Confirmation({ reference, serviceName, appointmentStart }) {
           Guarde esta referência. Não enviamos email nem SMS. Para alterar ou
           cancelar, ligue para o <PhoneLink className="inline-block py-2" />.
         </p>
-        <p className="mb-6 rounded-card bg-accent p-4">
+        <p className="mb-6 rounded-card field-accent p-4">
           Esta clínica é fictícia: a consulta não vai acontecer.
         </p>
         <Link to={homePage.path} className="inline-flex min-h-12 items-center">

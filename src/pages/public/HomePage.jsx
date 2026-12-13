@@ -39,7 +39,7 @@ export function HomePage() {
 function Introduction() {
   return (
     <div>
-      <h1 className="mb-3 font-serif text-display font-semibold">
+      <h1 className="mb-3 font-display text-heading-1">
         Fisioterapia para quem treina e para quem vive com dor
       </h1>
       <p className="mb-4 max-w-reading text-lead sm:mb-6">
@@ -92,7 +92,7 @@ function RouteCard({ page, heading, children }) {
           {heading}
         </Link>
       }
-      className="relative hover:border-primary"
+      className="relative hover:field-accent"
     >
       <p>{children}</p>
     </Card>

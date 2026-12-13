@@ -27,7 +27,7 @@ export function Checkbox({
         <span className="relative flex shrink-0">
           <input
             type="checkbox"
-            className="peer size-6 cursor-pointer appearance-none rounded-control border-2 border-border-strong bg-surface checked:border-primary checked:bg-primary enabled:hover:border-primary disabled:cursor-not-allowed disabled:bg-background-alt disabled:checked:border-ink-muted disabled:checked:bg-ink-muted aria-invalid:border-danger aria-invalid:enabled:hover:border-danger"
+            className="peer size-6 cursor-pointer appearance-none rounded-control border-2 border-border-strong bg-surface checked:border-ink checked:bg-ink enabled:hover:border-ink disabled:cursor-not-allowed disabled:bg-background-alt disabled:checked:border-ink-muted disabled:checked:bg-ink-muted aria-invalid:border-danger aria-invalid:enabled:hover:border-danger"
             {...inputProps}
             {...controlAttributes}
           />
