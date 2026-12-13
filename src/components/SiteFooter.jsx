@@ -1,5 +1,6 @@
 import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
+import { Logo } from '@/components/Logo'
 import { OpeningHoursList } from '@/components/OpeningHoursList'
 import { practice } from '@/lib/practice'
 import { bookingPage, homePage, joanaPage, mainPages } from '@/lib/publicPages'
@@ -12,20 +13,20 @@ const homePhotoUrl =
 const joanaPhotoUrl =
   'https://www.magnific.com/free-photo/medical-assistant-helping-patient-with-physiotherapy-exercises_17613536.htm'
 
-const footerHeadingClasses = 'mb-2 font-serif text-lead font-semibold'
+const footerHeadingClasses = 'mb-3 text-lead font-bold'
 
 const footerLinkClasses = 'inline-block py-2'
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-surface">
-      <Container className="py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <footer className="field-dark">
+      <Container className="py-12 md:py-16">
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
           <ContactDetails />
           <OpeningHours />
           <FooterPages />
         </div>
-        <p className="mt-8 border-t border-border pt-4 font-bold">
+        <p className="mt-12 font-bold">
           <Link href={complaintsBookUrl} className={footerLinkClasses}>
             Livro de Reclamações Eletrónico
           </Link>
@@ -47,16 +48,21 @@ export function SiteFooter() {
 
 function ContactDetails() {
   return (
-    <div>
-      <h2 className={footerHeadingClasses}>{practice.name}</h2>
+    <div className="sm:col-span-2 lg:col-span-1">
+      <h2 className="mb-8 text-accent">
+        <Logo />
+      </h2>
       <address className="not-italic">
-        <p>{practice.address}</p>
         <p>
           Telefone:{' '}
-          <Link href={practice.phone.href} className={footerLinkClasses}>
+          <Link
+            href={practice.phone.href}
+            className="block w-fit py-2 font-display text-heading-1 whitespace-nowrap tabular-nums decoration-2 underline-offset-8"
+          >
             {practice.phone.label}
           </Link>
         </p>
+        <p className="mt-2">{practice.address}</p>
       </address>
     </div>
   )
