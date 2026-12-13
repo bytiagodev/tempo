@@ -1,4 +1,5 @@
 import { Badge } from '@/components/Badge'
+import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { Container } from '@/components/Container'
 import { Link } from '@/components/Link'
@@ -18,14 +19,11 @@ export function LayoutSection() {
     <Section heading="Contentor, secções, cartões e etiquetas">
       <div className="flex flex-col gap-10">
         <ShowcaseGroup title="Contentor">
-          <Container className="rounded-card bg-primary-tint py-4">
-            <p>Contentor de conteúdo, até 1120 px.</p>
+          <Container className="rounded-card field-accent py-4">
+            <p>Contentor de conteúdo, até 1280 px.</p>
           </Container>
-          <Container
-            width="reading"
-            className="rounded-card bg-primary-tint py-4"
-          >
-            <p>Contentor de leitura, até 68 caracteres por linha.</p>
+          <Container width="reading" className="rounded-card field-accent py-4">
+            <p>Contentor de leitura, com cerca de 70 caracteres por linha.</p>
           </Container>
         </ShowcaseGroup>
         <ShowcaseGroup title="Secção">
@@ -39,6 +37,24 @@ export function LayoutSection() {
           >
             <p>Conteúdo de uma secção em banda.</p>
           </Section>
+          <Section
+            heading="Secção em campo de cor"
+            density="backoffice"
+            background="accent"
+          >
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2 pb-4">
+              <ButtonLink to="/marcar">Marcar consulta</ButtonLink>
+              <Link to="/precos-e-contactos">Preços e contactos</Link>
+            </div>
+          </Section>
+          <div className="field-dark">
+            <Section heading="Campo escuro" density="backoffice">
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2 pb-4">
+                <ButtonLink to="/marcar">Marcar consulta</ButtonLink>
+                <Link to="/precos-e-contactos">Preços e contactos</Link>
+              </div>
+            </Section>
+          </div>
         </ShowcaseGroup>
         <ShowcaseGroup title="Cartão">
           <div className="grid gap-6 md:grid-cols-2">
