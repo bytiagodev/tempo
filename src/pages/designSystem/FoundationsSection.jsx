@@ -17,17 +17,17 @@ const spacingSteps = [
 const radiusSteps = [
   {
     name: 'rounded-control',
-    detail: '6 px, botões e campos',
+    detail: '8 px, em tudo o que se toca',
     className: 'rounded-control',
   },
   {
     name: 'rounded-card',
-    detail: '12 px, cartões, painéis e janelas',
+    detail: '0 px, painéis, fotografias e janelas',
     className: 'rounded-card',
   },
   {
     name: 'rounded-pill',
-    detail: '999 px, etiquetas',
+    detail: '999 px, números de passos',
     className: 'rounded-pill',
   },
 ]
@@ -48,10 +48,7 @@ export function FoundationsSection() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className={classNames(
-                    'block h-4 bg-primary',
-                    step.widthClass,
-                  )}
+                  className={classNames('block h-4 bg-ink', step.widthClass)}
                 />
               </li>
             ))}
@@ -64,7 +61,7 @@ export function FoundationsSection() {
                 <span
                   aria-hidden="true"
                   className={classNames(
-                    'size-20 border-2 border-primary bg-primary-tint',
+                    'size-20 field-accent',
                     radius.className,
                   )}
                 />
