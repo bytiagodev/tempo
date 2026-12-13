@@ -3,6 +3,7 @@ import {
   addDaysToLisbonDay,
   formatLisbonDay,
   formatLisbonTime,
+  formatUpcomingLisbonDay,
   isLisbonDay,
   isTimeOfDay,
   lisbonDayOf,
@@ -184,5 +185,36 @@ describe('formatLisbonDay', () => {
   it('names the clock change days correctly', () => {
     expect(formatLisbonDay('2026-03-29')).toBe('domingo, 29 de março')
     expect(formatLisbonDay('2026-10-25')).toBe('domingo, 25 de outubro')
+  })
+})
+
+describe('formatUpcomingLisbonDay', () => {
+  const sundayMorning = '2026-12-13T10:00:00Z'
+
+  it('names today and tomorrow', () => {
+    expect(formatUpcomingLisbonDay('2026-12-13', sundayMorning)).toBe('hoje')
+    expect(formatUpcomingLisbonDay('2026-12-14', sundayMorning)).toBe('amanhã')
+  })
+
+  it('names the weekday only while it cannot be mistaken for today', () => {
+    expect(formatUpcomingLisbonDay('2026-12-15', sundayMorning)).toBe('terça')
+    expect(formatUpcomingLisbonDay('2026-12-19', sundayMorning)).toBe('sábado')
+    expect(formatUpcomingLisbonDay('2026-12-20', sundayMorning)).toBe(
+      '20 de dezembro',
+    )
+  })
+
+  it('writes the date of a later day, across the year', () => {
+    expect(formatUpcomingLisbonDay('2027-01-05', sundayMorning)).toBe(
+      '5 de janeiro',
+    )
+  })
+
+  it('counts days in Lisbon, not in UTC', () => {
+    const justAfterMidnightInLisbon = '2026-07-14T23:30:00Z'
+
+    expect(
+      formatUpcomingLisbonDay('2026-07-15', justAfterMidnightInLisbon),
+    ).toBe('hoje')
   })
 })
