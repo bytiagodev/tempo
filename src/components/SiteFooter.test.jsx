@@ -23,15 +23,23 @@ describe('SiteFooter', () => {
     )
   })
 
-  it('credits each photograph, as their licence requires', () => {
+  it('says the photographs show models', () => {
     render(<SiteFooter />, { wrapper: MemoryRouter })
 
-    const credits = screen.getAllByRole('link', { name: /^fotografia da/ })
+    expect(
+      screen.getByText(/^Fotografias ilustrativas, com modelos\./),
+    ).toBeInTheDocument()
+  })
 
-    expect(credits.map((credit) => credit.getAttribute('href'))).toEqual([
-      expect.stringContaining('_17613558.htm'),
-      expect.stringContaining('_17613536.htm'),
-    ])
+  it('credits only the photograph whose licence requires it', () => {
+    render(<SiteFooter />, { wrapper: MemoryRouter })
+
+    const credits = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+      .filter((address) => address.includes('magnific.com'))
+
+    expect(credits).toEqual([expect.stringContaining('_17613536.htm')])
   })
 
   it('links to the electronic complaints book', () => {
