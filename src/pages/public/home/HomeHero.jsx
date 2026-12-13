@@ -1,10 +1,8 @@
-import { useState } from 'react'
-import { Link, useNavigationType } from 'react-router'
+import { Link } from 'react-router'
 import { BookingLink } from '@/components/BookingLink'
 import { Container } from '@/components/Container'
 import { Photo } from '@/components/Photo'
 import { bookingPath } from '@/lib/bookingSteps'
-import { classNames } from '@/lib/classNames'
 import { homePhotos } from '@/lib/homePhotos'
 
 export function HomeHero({ firstVisit }) {
@@ -21,37 +19,26 @@ export function HomeHero({ firstVisit }) {
         </p>
         <BookingLink />
       </Container>
-      <OpeningHinge>
+      <AngledStage>
         <NextFreeTime firstVisit={firstVisit} />
-      </OpeningHinge>
+      </AngledStage>
     </section>
   )
 }
 
-function OpeningHinge({ children }) {
-  const navigationType = useNavigationType()
-  const [opensOnLoad] = useState(navigationType === 'POP')
-
+function AngledStage({ children }) {
   return (
-    <div className="hinge-stage">
-      <div className="hinge-frame hinge-stage-photo">
+    <div className="angle-stage">
+      <div className="angle-frame angle-stage-photo">
         <Photo
           photo={homePhotos.kneeAssessment}
           sizes="(min-width: 64rem) 62vw, 90vw"
           isFirstScreen
-          className="size-full object-cover object-[0%_50%] hinge-cut-left lg:object-[60%_50%]"
+          className="size-full object-cover object-[0%_50%] angle-cut-left lg:object-[60%_50%]"
         />
       </div>
-      <div className="hinge-stage-bar left-0 field-dark">{children}</div>
-      <div
-        aria-hidden="true"
-        className={classNames(
-          'hinge-stage-bar hinge-stage-arm hinge-arm bg-dark',
-          opensOnLoad && 'motion-safe:animate-hinge-open',
-        )}
-      >
-        <span className="absolute top-[28%] right-[calc(var(--bar-size)*0.28)] size-[calc(var(--bar-size)*0.44)] rounded-pill bg-accent" />
-      </div>
+      <div aria-hidden="true" className="angle-stage-rise bg-dark" />
+      <div className="angle-stage-bar field-dark">{children}</div>
     </div>
   )
 }
@@ -63,7 +50,7 @@ function NextFreeTime({ firstVisit }) {
   return (
     <Link
       to={nextFreeTime?.path ?? bookingPath({ serviceId: service?.id })}
-      className="flex h-full flex-col justify-center pl-[max(var(--spacing-gutter),calc(50vw-40rem+var(--spacing-gutter)))] underline-offset-4 hover:underline focus-visible:-outline-offset-6"
+      className="flex h-full w-[calc(100%-var(--rise-width))] flex-col justify-center pl-[max(var(--spacing-gutter),calc(50vw-40rem+var(--spacing-gutter)))] whitespace-nowrap underline-offset-4 hover:underline focus-visible:-outline-offset-6"
     >
       <span className="text-small text-ink-muted lg:text-body-ui">
         {nextFreeTime ? 'Próxima vaga' : 'Marcação online'}

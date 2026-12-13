@@ -11,7 +11,7 @@ const firstVisitSteps = [
   {
     title: 'Medimos o movimento',
     description:
-      'Com um goniómetro: dois braços num eixo, que mostram até onde a articulação abre. É ele que está no nosso símbolo.',
+      'Com um goniómetro: dois braços num eixo, que mostram até onde a articulação abre.',
   },
   {
     title: 'Combinamos o plano',
@@ -26,11 +26,11 @@ export function FirstVisitSection() {
       aria-labelledby="primeira-consulta"
       className="relative field-dark lg:min-h-170"
     >
-      <div className="hinge-frame h-72 md:h-112 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[56%]">
+      <div className="angle-frame h-72 md:h-112 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[56%]">
         <Photo
           photo={homePhotos.kneeHands}
           sizes="(min-width: 64rem) 56vw, 100vw"
-          className="size-full object-cover object-[70%_50%] hinge-cut-right"
+          className="size-full object-cover object-[70%_50%] angle-cut-right"
         />
       </div>
       <Container className="py-12 lg:py-24">
