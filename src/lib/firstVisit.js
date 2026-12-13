@@ -5,6 +5,11 @@ import { formatLisbonTime, formatUpcomingLisbonDay } from '@/lib/time'
 const firstVisitServiceId = '00000000-0000-4000-8000-000000000001'
 const offeredDayCount = 3
 
+export const homeDataUnavailable = {
+  services: [],
+  firstVisit: { freeTimes: [] },
+}
+
 function describeFreeTime({ service, lisbonDay, slot, now }) {
   const time = formatLisbonTime(slot)
 

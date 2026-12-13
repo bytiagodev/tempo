@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchAvailability } from '@/lib/availabilityData'
-import { fetchHomeData, homeDataUnavailable } from '@/lib/homeData'
+import { homeDataUnavailable } from '@/lib/firstVisit'
+import { fetchHomeData } from '@/lib/homeData'
 import { fetchBookableServices } from '@/lib/servicesData'
 
 vi.mock('@/lib/availabilityData', () => ({ fetchAvailability: vi.fn() }))

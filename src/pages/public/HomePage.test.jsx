@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import { homeDataUnavailable } from '@/lib/homeData'
+import { homeDataUnavailable } from '@/lib/firstVisit'
 import { HomePage } from '@/pages/public/HomePage'
 
 const assessment = {
