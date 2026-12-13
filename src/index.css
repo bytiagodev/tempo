@@ -141,11 +141,11 @@
   color: var(--color-ink);
 }
 
-/* Hinge arm: turns around the pivot of the mark, drawn at 8 40 */
+/* Hinge: the arm lies along the fixed bar, to the left of the pivot, and opens upwards */
 
 @utility hinge-arm {
-  transform: rotate(calc(-1 * var(--hinge-angle)));
-  transform-origin: 8px 40px;
+  transform: rotate(var(--hinge-angle));
+  transform-origin: var(--hinge-pivot, 40px 40px);
 }
 
 /* Base styles */

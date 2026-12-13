@@ -1,9 +1,9 @@
 import { useId } from 'react'
 import { classNames } from '@/lib/classNames'
 
-const fixedBarPath = 'M8 34H47V46H8A6 6 0 0 1 8 34Z'
-const armPath = 'M8 34H48V46H8A6 6 0 0 1 8 34Z'
-const pivotPath = 'M5.4 40a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z'
+const fixedBarPath = 'M40 34H1V46H40A6 6 0 0 0 40 34Z'
+const armPath = 'M40 34H0V46H40A6 6 0 0 0 40 34Z'
+const pivotPath = 'M37.4 40a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z'
 const gapBetweenBars = 2.2
 
 export function Hinge({ opensOnLoad = false, className }) {
