@@ -12,7 +12,7 @@ const workingPrinciples = [
       'Dizemos o que encontrámos e o que propomos, em palavras de todos os dias. Os passos seguintes decidem-se em conjunto.',
   },
   {
-    title: 'O mesmo fisioterapeuta do início ao fim',
+    title: 'A mesma fisioterapeuta do início ao fim',
     description:
       'As dúvidas que surgem pelo caminho vão para quem conhece o caso desde a avaliação.',
   },
