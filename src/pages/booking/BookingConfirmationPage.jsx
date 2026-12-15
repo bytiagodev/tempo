@@ -34,7 +34,7 @@ function Confirmation({ reference, serviceName, appointmentStart }) {
   return (
     <>
       <PageMetadata
-        title={buildPageTitle('Marcação confirmada')}
+        title={buildPageTitle(pageName)}
         description="A sua marcação na Tempo Fisioterapia está confirmada. Guarde a referência: não enviamos email nem SMS."
         path="/marcar/confirmada"
       />
