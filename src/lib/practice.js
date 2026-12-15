@@ -4,6 +4,8 @@ export const practice = {
   name: 'Tempo Fisioterapia',
   wordmark: { brandName: 'Tempo', activity: 'Fisioterapia' },
   address: 'Carvalhos, Pedroso, Vila Nova de Gaia',
+  description:
+    'Clínica de fisioterapia nos Carvalhos, em Vila Nova de Gaia, com marcação online. Clínica fictícia de um projeto de portefólio.',
   locality: 'Vila Nova de Gaia',
   region: 'Porto',
   gettingThere:
