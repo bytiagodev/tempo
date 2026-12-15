@@ -16,13 +16,16 @@ export function ServiceStep({ services }) {
   }
 
   return (
-    <ul className="flex flex-col gap-4">
-      {services.map((service) => (
-        <li key={service.id}>
-          <ServiceChoice service={service} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <p className="mb-6 text-lead">Primeira vez? Comece pela avaliação.</p>
+      <ul className="flex flex-col gap-4">
+        {services.map((service) => (
+          <li key={service.id}>
+            <ServiceChoice service={service} />
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 

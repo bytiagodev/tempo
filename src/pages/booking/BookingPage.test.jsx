@@ -109,6 +109,22 @@ describe('BookingPage', () => {
     ).toHaveAttribute('href', '/marcar?servico=session')
   })
 
+  it('tells a first-time patient to start with the assessment', async () => {
+    await renderBooking('/marcar')
+
+    expect(
+      screen.getByText('Primeira vez? Comece pela avaliação.'),
+    ).toBeInTheDocument()
+  })
+
+  it('does not show that line on the steps after the service', async () => {
+    await renderBooking('/marcar?servico=session')
+
+    expect(
+      screen.queryByText('Primeira vez? Comece pela avaliação.'),
+    ).not.toBeInTheDocument()
+  })
+
   it('leaves the focus alone on first load', async () => {
     await renderBooking('/marcar?servico=session')
 
