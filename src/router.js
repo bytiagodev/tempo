@@ -36,6 +36,10 @@ function loadHome() {
   return { homeData: fetchHomeData(new Date()) }
 }
 
+function loadSportsInjuries() {
+  return { firstVisitData: fetchHomeData(new Date()) }
+}
+
 async function loadPrices() {
   try {
     return { services: await fetchActiveServices() }
@@ -72,7 +76,11 @@ export const router = createBrowserRouter([
         Component: PublicLayout,
         children: [
           { index: true, Component: HomePage, loader: loadHome },
-          { path: 'lesoes-desportivas', Component: SportsInjuriesPage },
+          {
+            path: 'lesoes-desportivas',
+            Component: SportsInjuriesPage,
+            loader: loadSportsInjuries,
+          },
           { path: 'dor-cronica', Component: ChronicPainPage },
           { path: 'a-joana', Component: JoanaPage },
           {

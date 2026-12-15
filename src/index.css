@@ -224,6 +224,68 @@
   );
 }
 
+/* Words that walk down the cut of a photo: each step starts where the edge has got
+   to at its height. Below xl they are a plain list under the photo */
+
+@utility descent {
+  --heading-top: 5rem;
+  --heading-height: 7rem;
+  --step-height: 8.5rem;
+  --steps-top: calc(var(--heading-top) + var(--heading-height));
+  --descent-height: calc(var(--steps-top) + 4 * var(--step-height) + 3rem);
+  --edge-top: calc(50vw - 12.5rem);
+  --words-start: calc(var(--edge-top) + 1.75rem);
+
+  position: relative;
+
+  @variant xl {
+    height: var(--descent-height);
+  }
+}
+
+@utility descent-photo {
+  height: min(18rem, 62vw);
+
+  @variant md {
+    height: 28rem;
+  }
+
+  @variant lg {
+    height: 34rem;
+  }
+
+  @variant xl {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: calc(
+      var(--edge-top) + var(--descent-height) / tan(var(--cut-angle))
+    );
+    height: auto;
+  }
+}
+
+@utility descent-heading {
+  @variant xl {
+    height: var(--heading-height);
+    margin-left: calc(
+      var(--words-start) + var(--steps-top) / tan(var(--cut-angle))
+    );
+  }
+}
+
+@utility descent-step {
+  @variant xl {
+    width: clamp(21.5rem, 50vw - 19rem, 25rem);
+    height: var(--step-height);
+    margin-left: calc(
+      var(--words-start) +
+        (var(--steps-top) + var(--step) * var(--step-height)) /
+        tan(var(--cut-angle)) - 1.5rem
+    );
+  }
+}
+
 /* Jointed figure: the chosen joint turns by its own angle */
 
 @utility figure-joint {
