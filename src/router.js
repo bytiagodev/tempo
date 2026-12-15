@@ -2,9 +2,10 @@ import { createBrowserRouter } from 'react-router'
 import { HomePage } from '@/pages/public/HomePage'
 import { PublicLayout } from '@/pages/public/PublicLayout'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
-import { JoanaPage } from '@/pages/public/JoanaPage'
+import { ClinicPage } from '@/pages/public/ClinicPage'
 import { fetchAvailability } from '@/lib/availabilityData'
 import { fetchHomeData } from '@/lib/homeData'
+import { redirectToClinicPage } from '@/lib/legacyRedirects'
 import { fetchActiveServices, fetchBookableServices } from '@/lib/servicesData'
 import {
   PricesContactFallback,
@@ -82,7 +83,8 @@ export const router = createBrowserRouter([
             loader: loadSportsInjuries,
           },
           { path: 'dor-cronica', Component: ChronicPainPage },
-          { path: 'a-joana', Component: JoanaPage },
+          { path: 'a-clinica', Component: ClinicPage },
+          { path: 'a-joana', loader: redirectToClinicPage },
           {
             path: 'precos-e-contactos',
             Component: PricesContactPage,

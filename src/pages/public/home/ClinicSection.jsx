@@ -2,7 +2,7 @@ import { Link } from '@/components/Link'
 import { Section } from '@/components/Section'
 import { formatPrice } from '@/lib/money'
 import { practice } from '@/lib/practice'
-import { joanaPage, pricesContactPage } from '@/lib/publicPages'
+import { clinicPage, pricesContactPage } from '@/lib/publicPages'
 import { team } from '@/lib/team'
 
 export function ClinicSection({ services }) {
@@ -23,8 +23,8 @@ export function ClinicSection({ services }) {
               </li>
             ))}
           </ul>
-          <Link to={joanaPage.path} className="inline-block py-2">
-            Conhecer a Joana
+          <Link to={clinicPage.path} className="inline-block py-2">
+            Conhecer a clínica
           </Link>
         </div>
         <div className="flex flex-col gap-12">
