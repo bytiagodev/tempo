@@ -9,7 +9,7 @@ const complaintsBookUrl = 'https://www.livroreclamacoes.pt/Inicio/'
 
 const footerHeadingClasses = 'mb-3 text-lead font-bold'
 
-const footerLinkClasses = 'inline-block py-2'
+const footerLinkClasses = 'inline-block py-3'
 
 export function SiteFooter() {
   return (

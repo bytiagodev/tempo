@@ -106,7 +106,7 @@ function FirstVisitBooking({ firstVisit: { service, freeTimes } }) {
       <p>
         <Link
           to={bookingPath({ serviceId: service?.id })}
-          className="inline-block py-2"
+          className="inline-block py-3"
         >
           Ver horários livres
         </Link>
