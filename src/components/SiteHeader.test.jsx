@@ -41,7 +41,7 @@ describe('SiteHeader', () => {
       navigation.getByRole('link', { name: 'Dor crónica' }),
     ).toHaveAttribute('aria-current', 'page')
     expect(
-      navigation.getByRole('link', { name: 'A Joana' }),
+      navigation.getByRole('link', { name: 'A clínica' }),
     ).not.toHaveAttribute('aria-current')
   })
 
@@ -98,7 +98,7 @@ describe('SiteHeader', () => {
     const user = await openMenu()
 
     await user.click(
-      within(menuDialog()).getByRole('link', { name: 'A Joana' }),
+      within(menuDialog()).getByRole('link', { name: 'A clínica' }),
     )
 
     expect(menuDialog()).not.toHaveAttribute('open')

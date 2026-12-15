@@ -31,7 +31,7 @@ describe('SiteFooter', () => {
     ).toBeInTheDocument()
   })
 
-  it('credits only the photograph whose licence requires it', () => {
+  it('credits no photograph, since none of them requires it', () => {
     render(<SiteFooter />, { wrapper: MemoryRouter })
 
     const credits = screen
@@ -39,7 +39,7 @@ describe('SiteFooter', () => {
       .map((link) => link.getAttribute('href'))
       .filter((address) => address.includes('magnific.com'))
 
-    expect(credits).toEqual([expect.stringContaining('_17613536.htm')])
+    expect(credits).toEqual([])
   })
 
   it('links to the electronic complaints book', () => {
