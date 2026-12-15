@@ -350,6 +350,40 @@ describe('booking details', () => {
     expect(await screen.findByText(/nos próximos 28 dias/)).toBeInTheDocument()
   })
 
+  it('says the day is full when the refused time was the last one that day', async () => {
+    const nextMorning = {
+      starts_at: '2026-12-17T09:00:00+00:00',
+      ends_at: '2026-12-17T11:00:00+00:00',
+    }
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({
+        booking: booking({
+          openIntervals: [openMorning, nextMorning],
+          busyIntervals: [openMorning],
+        }),
+      })
+    await renderPage({ loader, action: () => refused('slot_unavailable') })
+    await fillDetails()
+
+    await submit()
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Escolha o dia',
+    })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(heading).toHaveAccessibleDescription(
+      /Já não há horas livres nesse dia\. Escolha outro\./,
+    )
+    expect(
+      screen.getByRole('link', { name: /17 de dezembro/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: /16 de dezembro/ }),
+    ).not.toBeInTheDocument()
+  })
+
   it('goes where the new data says when the service is gone', async () => {
     const loader = vi
       .fn()
