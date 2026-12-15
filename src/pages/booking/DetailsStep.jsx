@@ -18,8 +18,12 @@ export function DetailsStep({ form, request, service, lisbonDay, slot }) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(book)} className="relative">
-      <p className="mb-6 rounded-card field-accent p-4">
+    <form
+      noValidate
+      onSubmit={handleSubmit(book)}
+      className="relative max-w-xl"
+    >
+      <p className="mb-6 bg-background-alt p-4">
         Esta clínica é fictícia e a marcação não é real. Use um nome e um
         telemóvel inventados.
       </p>
@@ -50,7 +54,11 @@ export function DetailsStep({ form, request, service, lisbonDay, slot }) {
         outcome={failure}
         timeStepPath={bookingPath({ serviceId: service.id, lisbonDay })}
       />
-      <Button type="submit" loading={isSending} className="w-full sm:w-auto">
+      <Button
+        type="submit"
+        loading={isSending}
+        className="min-h-14 w-full text-lead sm:w-auto sm:px-10"
+      >
         Marcar consulta
       </Button>
     </form>

@@ -14,7 +14,7 @@ const dayPeriodTitles = {
 
 export function TimeStep({ serviceId, day }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {groupSlotsByDayPeriod(day.slots).map(({ period, slots }) => (
         <DayPeriodTimes
           key={period}
@@ -41,7 +41,7 @@ function DayPeriodTimes({ title, serviceId, lisbonDay, slots }) {
       </h3>
       <ul
         aria-labelledby={headingId}
-        className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3"
+        className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] sm:gap-3"
       >
         {slots.map((slot) => {
           const time = formatLisbonTime(slot)
@@ -52,7 +52,7 @@ function DayPeriodTimes({ title, serviceId, lisbonDay, slots }) {
                 to={bookingPath({ serviceId, lisbonDay, time })}
                 className={classNames(
                   choiceClasses,
-                  'text-center font-bold tabular-nums',
+                  'px-2 text-center text-lead font-bold tabular-nums',
                 )}
               >
                 {time}
