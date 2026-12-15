@@ -32,7 +32,9 @@ test('two visitors sending the same time at once get one booking', async ({
   page,
 }) => {
   test.setTimeout(60_000)
-  const freeTimes = await findFreeTimes(page, 'Avaliação inicial', rounds)
+  const freeTimes = await findFreeTimes(page, 'Avaliação inicial', rounds, {
+    minimumTimesPerDay: 2,
+  })
   const visitors = [await openVisitor(browser), await openVisitor(browser)]
 
   for (const freeTime of freeTimes) {
