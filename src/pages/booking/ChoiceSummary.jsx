@@ -49,7 +49,7 @@ export function ChoiceSummary({ service, day, slot }) {
             action={
               <Link
                 to={changePath}
-                className="inline-flex min-h-12 items-center px-2"
+                className="inline-flex min-h-12 items-center pl-2"
               >
                 Alterar <span className="sr-only">{changeTarget}</span>
               </Link>

@@ -16,7 +16,7 @@ export function StepHeading({ step, title, noticeId, ref }) {
         ref={ref}
         tabIndex={-1}
         aria-describedby={descriptionIds}
-        className={classNames('mb-4', sectionHeadingClasses.public)}
+        className={sectionHeadingClasses.public}
       >
         {title}
       </h2>
