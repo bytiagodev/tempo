@@ -20,7 +20,7 @@ export function BookingUnavailable({ takesFocus }) {
         className={classNames('mb-6 text-lead', dangerNoticeClasses)}
       >
         Não foi possível carregar a marcação agora. Para marcar, ligue para o{' '}
-        <PhoneLink className="inline-block py-2 font-bold" />.
+        <PhoneLink className="font-bold" />.
       </p>
       <Button
         variant="secondary"

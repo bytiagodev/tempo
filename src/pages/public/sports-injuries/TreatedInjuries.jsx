@@ -45,8 +45,7 @@ export function TreatedInjuries() {
         <InjuryGroup title="Aos poucos" injuries={gradualInjuries} />
       </div>
       <p className="mt-12">
-        Não vê aqui a sua lesão? Ligue para o{' '}
-        <PhoneLink className="inline-block py-2.5" /> e pergunte.
+        Não vê aqui a sua lesão? Ligue para o <PhoneLink /> e pergunte.
       </p>
     </Section>
   )

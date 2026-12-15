@@ -28,7 +28,7 @@ function FailureMessage({ outcome, timeStepPath }) {
     return (
       <>
         {unavailableChoiceMessages.time}{' '}
-        <Link to={timeStepPath} className="inline-block py-2">
+        <Link to={timeStepPath} className="touch-area">
           Ver horas livres
         </Link>
       </>
@@ -39,7 +39,7 @@ function FailureMessage({ outcome, timeStepPath }) {
     return (
       <>
         Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas,
-        ligue para o <PhoneLink className="inline-block py-2" />.
+        ligue para o <PhoneLink />.
       </>
     )
   }
@@ -47,7 +47,7 @@ function FailureMessage({ outcome, timeStepPath }) {
   return (
     <>
       Não foi possível fazer a marcação. Tente de novo ou ligue para o{' '}
-      <PhoneLink className="inline-block py-2" />.
+      <PhoneLink />.
     </>
   )
 }

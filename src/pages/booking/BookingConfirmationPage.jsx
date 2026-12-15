@@ -60,7 +60,7 @@ function Confirmation({ reference, serviceName, appointmentStart }) {
           </p>
           <p className="max-w-reading text-lead lg:col-start-1 lg:row-start-2 lg:self-end">
             Guarde esta referência. Não enviamos email nem SMS. Para alterar ou
-            cancelar, ligue para o <PhoneLink className="inline-block py-2" />.
+            cancelar, ligue para o <PhoneLink />.
           </p>
         </Container>
       </section>

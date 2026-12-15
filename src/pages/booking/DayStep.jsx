@@ -62,8 +62,7 @@ function NoFreeDays() {
   return (
     <p className="text-lead">
       Não há horas livres para marcar online nos próximos {bookingWindowDays}{' '}
-      dias. Para marcar, ligue para o{' '}
-      <PhoneLink className="inline-block py-2 font-bold" />.
+      dias. Para marcar, ligue para o <PhoneLink className="font-bold" />.
     </p>
   )
 }

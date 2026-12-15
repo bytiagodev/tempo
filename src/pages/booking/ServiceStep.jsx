@@ -10,7 +10,7 @@ export function ServiceStep({ services }) {
     return (
       <p className="text-lead">
         De momento, não é possível marcar online. Para marcar, ligue para o{' '}
-        <PhoneLink className="inline-block py-2 font-bold" />.
+        <PhoneLink className="font-bold" />.
       </p>
     )
   }
@@ -32,7 +32,7 @@ function ServiceChoice({ service }) {
   return (
     <Link
       to={bookingPath({ serviceId: id })}
-      className={classNames(choiceClasses, 'py-4')}
+      className={classNames(choiceClasses, 'px-4 py-4')}
     >
       <span className="flex items-baseline justify-between gap-4">
         <span className="font-display text-heading-3">{name}</span>
