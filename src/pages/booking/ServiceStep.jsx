@@ -2,12 +2,13 @@ import { Link } from 'react-router'
 import { PhoneLink } from '@/components/PhoneLink'
 import { bookingPath } from '@/lib/bookingSteps'
 import { choiceClasses } from '@/lib/choiceClasses'
+import { classNames } from '@/lib/classNames'
 import { formatPrice } from '@/lib/money'
 
 export function ServiceStep({ services }) {
   if (services.length === 0) {
     return (
-      <p>
+      <p className="text-lead">
         De momento, não é possível marcar online. Para marcar, ligue para o{' '}
         <PhoneLink className="inline-block py-2 font-bold" />.
       </p>
@@ -29,14 +30,17 @@ function ServiceChoice({ service }) {
   const { id, name, description, duration_minutes, price_cents } = service
 
   return (
-    <Link to={bookingPath({ serviceId: id })} className={choiceClasses}>
+    <Link
+      to={bookingPath({ serviceId: id })}
+      className={classNames(choiceClasses, 'py-4')}
+    >
       <span className="flex items-baseline justify-between gap-4">
-        <span className="text-lead font-bold">{name}</span>
-        <span className="text-heading-3 font-bold whitespace-nowrap tabular-nums">
+        <span className="font-display text-heading-3">{name}</span>
+        <span className="font-display text-heading-3 whitespace-nowrap tabular-nums">
           {formatPrice(price_cents)}
         </span>
       </span>
-      <span className="block">{duration_minutes} min</span>
+      <span className="mt-1 block">{duration_minutes} min</span>
       {description && <span className="block">{description}</span>}
     </Link>
   )
