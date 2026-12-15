@@ -9,7 +9,8 @@ import {
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BookingFallback, BookingPage } from '@/pages/booking/BookingPage'
+import { BookingFallback } from '@/pages/booking/BookingFallback'
+import { BookingPage } from '@/pages/booking/BookingPage'
 
 const services = [
   {

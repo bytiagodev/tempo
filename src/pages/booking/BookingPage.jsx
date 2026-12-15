@@ -12,16 +12,6 @@ import { BookingSteps } from '@/pages/booking/BookingSteps'
 import { BookingUnavailable } from '@/pages/booking/BookingUnavailable'
 import { LoadingNotice } from '@/pages/booking/LoadingNotice'
 
-export function BookingFallback() {
-  return (
-    <BookingLayout>
-      <p role="status" className="min-h-64 text-lead">
-        A carregar a marcação.
-      </p>
-    </BookingLayout>
-  )
-}
-
 export function BookingPage() {
   const { booking } = useLoaderData()
   const detailsForm = useForm({
