@@ -1,141 +1,231 @@
 import { classNames } from '@/lib/classNames'
-import { jointPositions, jointSectorPath, jointTurn } from '@/lib/jointedFigure'
+import { figureShapes } from '@/lib/figureShapes'
+import {
+  jointAngle,
+  jointPositions,
+  jointSectorPath,
+  linkPositions,
+} from '@/lib/jointedFigure'
 
 export function JointedFigure({ areaId, onSelect, className }) {
-  function jointProps(joint) {
-    return { joint, areaId, onSelect }
-  }
-
   return (
     <svg
       aria-hidden="true"
-      viewBox="24 24 316 506"
-      className={classNames('overflow-visible', className)}
+      viewBox="2 4 320 526"
+      className={classNames('overflow-visible fill-ink', className)}
     >
-      <JointSector joint="hip" areaId={areaId} />
-      <FarLeg />
-      <Joint {...jointProps('hip')}>
-        <Bar length={112} width={46} />
-        <JointSector joint="knee" areaId={areaId} />
-        <Joint {...jointProps('knee')}>
-          <Bar length={106} width={38} />
-          <JointSector joint="ankle" areaId={areaId} />
-          <Joint {...jointProps('ankle')}>
-            <g transform="rotate(-90)">
-              <Bar length={56} width={28} />
-            </g>
-            {areaId === 'ankle' && <ChosenJoint />}
-          </Joint>
-          {areaId === 'knee' && <ChosenJoint />}
-        </Joint>
-      </Joint>
-      <Pelvis isChosen={areaId === 'hip'} onSelect={onSelect} />
-      <JointSector joint="back" areaId={areaId} />
-      <Joint {...jointProps('back')}>
-        <JointSector joint="shoulder" areaId={areaId} />
-        <JointSector joint="neck" areaId={areaId} />
-        <Bar length={-118} width={70} />
-        {areaId === 'back' && <ChosenJoint />}
-        <Joint {...jointProps('neck')}>
-          <Bar length={-40} width={30} />
-          <circle cx="8" cy="-54" r="34" className={barClasses} />
-          {areaId === 'neck' && <ChosenJoint />}
-        </Joint>
-        <Joint {...jointProps('shoulder')}>
-          <Bar length={88} width={30} />
-          <g transform="translate(0 88) rotate(-32)">
-            <Bar length={78} width={26} />
-          </g>
-          {areaId === 'shoulder' && <ChosenJoint />}
-        </Joint>
-      </Joint>
+      <TrunkSectors areaId={areaId} />
+      <FarLimbs areaId={areaId} />
+      <LegSectors areaId={areaId} />
+      <Trunk areaId={areaId} onSelect={onSelect} />
+      <NearLeg areaId={areaId} onSelect={onSelect} />
+      <NearArm areaId={areaId} onSelect={onSelect} />
+      <ChosenJoint areaId={areaId} />
     </svg>
   )
 }
 
-const barClasses = 'fill-ink stroke-surface'
+function TrunkSectors({ areaId }) {
+  return (
+    <>
+      <JointSector joint="back" areaId={areaId} />
+      <JointSector joint="hip" areaId={areaId} />
+      <UpperTrunk areaId={areaId}>
+        <JointSector joint="shoulder" areaId={areaId} />
+        <JointSector joint="neck" areaId={areaId} />
+      </UpperTrunk>
+    </>
+  )
+}
 
-function Joint({ joint, areaId, onSelect, children }) {
-  const [x, y] = jointPositions[joint]
+function LegSectors({ areaId }) {
+  return (
+    <Turn joint="hip" areaId={areaId}>
+      <JointSector joint="knee" areaId={areaId} />
+      <Turn joint="knee" areaId={areaId}>
+        <JointSector joint="ankle" areaId={areaId} />
+      </Turn>
+    </Turn>
+  )
+}
 
-  function selectArea(event) {
-    event.stopPropagation()
-    onSelect(joint)
-  }
+function FarLimbs({ areaId }) {
+  return (
+    <g className="fill-border">
+      <UpperTrunk areaId={areaId}>
+        <Arm
+          shoulderAngle={jointAngle(areaId, 'farShoulder')}
+          elbowAngle={jointAngle(areaId, 'farElbow')}
+        />
+      </UpperTrunk>
+      <Turn joint="hip" angle={jointAngle(areaId, 'farHip')}>
+        <Shape name="thigh" />
+        <Turn joint="knee" angle={jointAngle(areaId, 'farKnee')}>
+          <Shape name="shin" />
+          <Turn joint="ankle" angle={jointAngle(areaId, 'farAnkle')}>
+            <Shape name="foot" />
+          </Turn>
+        </Turn>
+      </Turn>
+    </g>
+  )
+}
+
+function Trunk({ areaId, onSelect }) {
+  return (
+    <>
+      <TapArea areaId="back" onSelect={onSelect}>
+        <Turn joint="back" areaId={areaId}>
+          <g transform={translation(linkPositions.chest)}>
+            <Shape name="waist" />
+          </g>
+        </Turn>
+      </TapArea>
+      <UpperTrunk areaId={areaId}>
+        <TapArea areaId="neck" onSelect={onSelect}>
+          <Turn joint="neck" areaId={areaId}>
+            <Shape name="neck" />
+            <Turn joint="head" areaId={areaId}>
+              <Shape name="head" />
+            </Turn>
+          </Turn>
+        </TapArea>
+        <TapArea areaId="back" onSelect={onSelect}>
+          <Shape name="chest" />
+        </TapArea>
+      </UpperTrunk>
+      <TapArea areaId="hip" onSelect={onSelect}>
+        <Turn joint="pelvis" areaId={areaId}>
+          <Shape name="pelvis" />
+        </Turn>
+      </TapArea>
+    </>
+  )
+}
+
+function NearLeg({ areaId, onSelect }) {
+  return (
+    <Turn joint="hip" areaId={areaId}>
+      <TapArea areaId="hip" onSelect={onSelect}>
+        <Shape name="thigh" />
+      </TapArea>
+      <Turn joint="knee" areaId={areaId}>
+        <TapArea areaId="knee" onSelect={onSelect}>
+          <Shape name="shin" />
+        </TapArea>
+        <Turn joint="ankle" areaId={areaId}>
+          <TapArea areaId="ankle" onSelect={onSelect}>
+            <Shape name="foot" />
+          </TapArea>
+        </Turn>
+      </Turn>
+    </Turn>
+  )
+}
+
+function NearArm({ areaId, onSelect }) {
+  return (
+    <g className="fill-ink-muted">
+      <UpperTrunk areaId={areaId}>
+        <TapArea areaId="shoulder" onSelect={onSelect}>
+          <Arm
+            shoulderAngle={jointAngle(areaId, 'shoulder')}
+            elbowAngle={jointAngle(areaId, 'elbow')}
+          />
+        </TapArea>
+      </UpperTrunk>
+    </g>
+  )
+}
+
+function Arm({ shoulderAngle, elbowAngle }) {
+  return (
+    <Turn joint="shoulder" angle={shoulderAngle}>
+      <Shape name="upperArm" />
+      <Turn joint="elbow" angle={elbowAngle}>
+        <Shape name="forearm" />
+      </Turn>
+    </Turn>
+  )
+}
+
+function UpperTrunk({ areaId, children }) {
+  return (
+    <Turn joint="back" areaId={areaId}>
+      <Turn joint="chest" areaId={areaId}>
+        {children}
+      </Turn>
+    </Turn>
+  )
+}
+
+function Turn({ joint, areaId, angle = jointAngle(areaId, joint), children }) {
+  const position = jointPositions[joint] ?? linkPositions[joint]
 
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <g
-        onClick={selectArea}
-        className="figure-joint cursor-pointer"
-        style={{ transform: `rotate(${jointTurn(areaId, joint)}deg)` }}
-      >
+    <g transform={translation(position)}>
+      <g className="figure-joint" style={{ transform: `rotate(${angle}deg)` }}>
         {children}
       </g>
     </g>
   )
 }
 
+function TapArea({ areaId, onSelect, children }) {
+  return (
+    <g onClick={() => onSelect(areaId)} className="cursor-pointer">
+      {children}
+    </g>
+  )
+}
+
+function Shape({ name }) {
+  return <path d={figureShapes[name]} />
+}
+
 function JointSector({ joint, areaId }) {
   if (joint !== areaId) return null
 
-  const [x, y] = jointPositions[joint]
-
   return (
     <path
-      transform={`translate(${x} ${y})`}
+      transform={translation(jointPositions[joint])}
       d={jointSectorPath(joint)}
       className="fill-accent"
     />
   )
 }
 
-function Pelvis({ isChosen, onSelect }) {
-  const [x, y] = jointPositions.hip
-
-  return (
-    <g
-      transform={`translate(${x} ${y})`}
-      onClick={() => onSelect('hip')}
-      className="cursor-pointer"
-    >
-      <Bar length={-54} width={70} />
-      {isChosen && <ChosenJoint />}
-    </g>
-  )
-}
-
-function Bar({ length, width, className = barClasses }) {
-  const half = width / 2
-  const sweepFlag = length > 0 ? 1 : 0
-
-  return (
-    <path
-      d={`M${-half} 0A${half} ${half} 0 0 ${sweepFlag} ${half} 0V${length}H${-half}Z`}
-      strokeWidth="5"
-      paintOrder="stroke"
-      className={className}
+function ChosenJoint({ areaId }) {
+  const dot = (
+    <circle
+      transform={translation(jointPositions[areaId])}
+      r="7"
+      className="pointer-events-none fill-accent"
     />
   )
+
+  if (areaId === 'neck' || areaId === 'shoulder') {
+    return <UpperTrunk areaId={areaId}>{dot}</UpperTrunk>
+  }
+  if (areaId === 'knee') {
+    return (
+      <Turn joint="hip" areaId={areaId}>
+        {dot}
+      </Turn>
+    )
+  }
+  if (areaId === 'ankle') {
+    return (
+      <Turn joint="hip" areaId={areaId}>
+        <Turn joint="knee" areaId={areaId}>
+          {dot}
+        </Turn>
+      </Turn>
+    )
+  }
+  return dot
 }
 
-function ChosenJoint() {
-  return <circle r="7.5" className="fill-accent" />
-}
-
-function FarLeg() {
-  const [x, y] = jointPositions.hip
-  const farClasses = 'fill-border stroke-surface'
-
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <Bar length={112} width={44} className={farClasses} />
-      <g transform="translate(0 112)">
-        <Bar length={106} width={36} className={farClasses} />
-        <g transform="translate(0 106) rotate(-90)">
-          <Bar length={54} width={28} className={farClasses} />
-        </g>
-      </g>
-    </g>
-  )
+function translation([x, y]) {
+  return `translate(${x} ${y})`
 }

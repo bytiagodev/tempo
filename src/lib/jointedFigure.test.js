@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bodyAreas } from '@/lib/bodyAreas'
 import {
+  jointAngle,
   jointPositions,
   jointSectorPath,
   jointTurn,
@@ -20,6 +21,17 @@ describe('jointed figure', () => {
 
   it('keeps the joints that are not part of the movement at rest', () => {
     expect(jointTurn('neck', 'knee')).toBe(0)
+    expect(jointAngle('neck', 'knee')).toBe(jointAngle('shoulder', 'knee'))
+  })
+
+  it('turns a moving joint from where it rests', () => {
+    for (const { id } of bodyAreas) {
+      const otherArea = id === 'neck' ? 'shoulder' : 'neck'
+
+      expect(jointAngle(id, id)).toBe(
+        jointAngle(otherArea, id) + jointTurn(id, id),
+      )
+    }
   })
 })
 
