@@ -5,9 +5,11 @@ import { Link } from '@/components/Link'
 import { PageMetadata } from '@/components/PageMetadata'
 import { PhoneLink } from '@/components/PhoneLink'
 import { readConfirmation } from '@/lib/bookingConfirmation'
+import { classNames } from '@/lib/classNames'
 import { buildPageTitle } from '@/lib/pageTitle'
 import { bookingPage, homePage } from '@/lib/publicPages'
 import { formatLisbonDay, formatLisbonTime, lisbonDayOf } from '@/lib/time'
+import { splitClasses } from '@/pages/booking/BookingLayout'
 import { SummaryList, SummaryRow } from '@/pages/booking/SummaryList'
 
 const pageName = 'Consulta marcada'
@@ -23,50 +25,71 @@ export function BookingConfirmationPage() {
 
 function Confirmation({ reference, serviceName, appointmentStart }) {
   const headingRef = useRef(null)
+  const lisbonDay = lisbonDayOf(appointmentStart)
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
   }, [])
 
   return (
-    <Container className="pt-4 pb-12 sm:py-16">
+    <>
       <PageMetadata
         title={buildPageTitle(pageName)}
         description="A sua consulta na Tempo Fisioterapia, nos Carvalhos, está marcada."
       />
-      <div className="max-w-reading">
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="mb-4 font-display text-heading-1 sm:mb-6"
+      <section className="field-accent">
+        <Container
+          className={classNames(
+            splitClasses,
+            'gap-y-6 pt-6 pb-8 lg:grid-rows-[auto_1fr] lg:pt-12 lg:pb-14',
+          )}
         >
-          {pageName}
-        </h1>
-        <SummaryList label="A sua consulta">
-          <SummaryRow term="Serviço" value={serviceName} />
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-display text-heading-1"
+          >
+            {pageName}
+          </h1>
+          <p className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <span className="block text-ink-muted">Referência</span>
+            <strong className="block font-display text-[clamp(3rem,15vw,6rem)] leading-none tracking-tight tabular-nums select-all">
+              {reference}
+            </strong>
+          </p>
+          <p className="max-w-reading text-lead lg:col-start-1 lg:row-start-2 lg:self-end">
+            Guarde esta referência. Não enviamos email nem SMS. Para alterar ou
+            cancelar, ligue para o <PhoneLink className="inline-block py-2" />.
+          </p>
+        </Container>
+      </section>
+      <Container
+        className={classNames(splitClasses, 'gap-y-8 pt-8 pb-16 lg:py-14')}
+      >
+        <SummaryList
+          label="A sua consulta"
+          className="lg:col-start-2 lg:row-start-1"
+        >
+          <SummaryRow term="Serviço" value={serviceName} large />
+          <SummaryRow term="Dia" value={formatLisbonDay(lisbonDay)} large />
           <SummaryRow
-            term="Dia"
-            value={formatLisbonDay(lisbonDayOf(appointmentStart))}
+            term="Hora"
+            value={formatLisbonTime(appointmentStart)}
+            large
           />
-          <SummaryRow term="Hora" value={formatLisbonTime(appointmentStart)} />
         </SummaryList>
-        <p className="mb-6 rounded-card border border-border-strong bg-surface p-4 text-center">
-          <span className="block text-ink-muted">Referência</span>
-          <strong className="block text-heading-1 tracking-wider tabular-nums select-all">
-            {reference}
-          </strong>
-        </p>
-        <p className="mb-6">
-          Guarde esta referência. Não enviamos email nem SMS. Para alterar ou
-          cancelar, ligue para o <PhoneLink className="inline-block py-2" />.
-        </p>
-        <p className="mb-6 rounded-card field-accent p-4">
-          Esta clínica é fictícia: a consulta não vai acontecer.
-        </p>
-        <Link to={homePage.path} className="inline-flex min-h-12 items-center">
-          Voltar ao início
-        </Link>
-      </div>
-    </Container>
+        <div className="lg:col-start-1 lg:row-start-1">
+          <p className="mb-6 bg-background-alt p-4">
+            Esta clínica é fictícia: a consulta não vai acontecer.
+          </p>
+          <Link
+            to={homePage.path}
+            className="inline-flex min-h-12 items-center"
+          >
+            Voltar ao início
+          </Link>
+        </div>
+      </Container>
+    </>
   )
 }
