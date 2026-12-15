@@ -57,6 +57,10 @@ export function formatLisbonTime(instant) {
   return format(toLisbonDate(instant), 'HH:mm')
 }
 
+export function formatTimeOfDay(timeOfDay) {
+  return timeOfDay.padStart(5, '0')
+}
+
 function formatDay(lisbonDay, pattern) {
   const midnight = toLisbonDate(lisbonMidnight(lisbonDay))
 

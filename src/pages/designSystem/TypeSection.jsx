@@ -35,7 +35,7 @@ const typeSteps = [
     name: 'tabular-nums',
     detail: 'Normal 700, horas, preços e telefone',
     className: 'text-heading-3 font-bold tabular-nums',
-    sample: '000 000 000, 45 €, 9:00–13:00 e 14:30–19:30',
+    sample: '000 000 000, 45 €, 09:00–13:00 e 14:30–19:30',
   },
   {
     name: 'text-lead',

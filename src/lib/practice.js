@@ -1,3 +1,5 @@
+import { formatTimeOfDay } from '@/lib/time'
+
 export const practice = {
   name: 'Tempo Fisioterapia',
   wordmark: { brandName: 'Tempo', activity: 'Fisioterapia' },
@@ -36,7 +38,12 @@ export const practice = {
 
 export function formatOpeningPeriods(periods) {
   if (periods.length === 0) return 'Encerrado'
-  return periods.map(({ opens, closes }) => `${opens}–${closes}`).join(' e ')
+  return periods
+    .map(
+      ({ opens, closes }) =>
+        `${formatTimeOfDay(opens)}–${formatTimeOfDay(closes)}`,
+    )
+    .join(' e ')
 }
 
 export function formatAreasServed(areas = practice.areasServed) {

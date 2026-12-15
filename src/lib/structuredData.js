@@ -1,11 +1,8 @@
 import { practice } from '@/lib/practice'
+import { formatTimeOfDay } from '@/lib/time'
 
 function toSchemaDay(weekday) {
   return `https://schema.org/${weekday}`
-}
-
-function toSchemaTime(time) {
-  return time.padStart(5, '0')
 }
 
 export function buildOpeningHoursSpecifications(
@@ -15,8 +12,8 @@ export function buildOpeningHoursSpecifications(
     periods.map(({ opens, closes }) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: weekdays.map(toSchemaDay),
-      opens: toSchemaTime(opens),
-      closes: toSchemaTime(closes),
+      opens: formatTimeOfDay(opens),
+      closes: formatTimeOfDay(closes),
     })),
   )
 }
