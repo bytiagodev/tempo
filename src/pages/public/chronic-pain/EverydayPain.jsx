@@ -13,7 +13,7 @@ const everydayMoments = [
   },
   {
     moment: 'Nas compras',
-    description: 'O caminho ficou mais curto, e as caminhadas também.',
+    description: 'As idas ficaram mais curtas, e as caminhadas também.',
   },
   {
     moment: 'Na cadeira',
