@@ -646,6 +646,31 @@ describe('booking details', () => {
     },
   )
 
+  it('stays even when leaving is tried before the page shows the send', async () => {
+    let answer
+    let openRouter
+    const action = () => {
+      openRouter.navigate('/')
+      return new Promise((resolve) => {
+        answer = resolve
+      })
+    }
+    const { router } = await renderPage({
+      initialEntries: ['/', detailsPath],
+      action,
+    })
+    openRouter = router
+    await fillDetails()
+
+    await submit()
+    await waitFor(() => expect(submitButton()).toHaveTextContent('A enviar'))
+    await act(async () => answer(booked()))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Consulta marcada' }),
+    ).toBeInTheDocument()
+  })
+
   it('lets the visitor leave once a send has failed', async () => {
     const { router, answer } = await renderWhileSending()
     await act(() => router.navigate('/'))
