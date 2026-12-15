@@ -5,6 +5,7 @@ import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
 import { ClinicPage } from '@/pages/public/ClinicPage'
 import { fetchAvailability } from '@/lib/availabilityData'
 import { fetchHomeData } from '@/lib/homeData'
+import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { redirectToClinicPage } from '@/lib/legacyRedirects'
 import { fetchActiveServices, fetchBookableServices } from '@/lib/servicesData'
 import {
@@ -67,6 +68,8 @@ async function loadBooking() {
 async function submitBooking({ request }) {
   return bookAppointment(await request.json())
 }
+
+giveCurrentHistoryEntryAKey()
 
 export const router = createBrowserRouter([
   {
