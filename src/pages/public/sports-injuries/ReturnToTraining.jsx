@@ -20,7 +20,7 @@ const stages = [
   {
     title: 'Regresso',
     description:
-      'Antes de voltar por inteiro, experimenta correr, saltar ou mudar de direção.',
+      'Antes de voltar por inteiro, é altura de experimentar correr, saltar ou mudar de direção.',
   },
 ]
 
