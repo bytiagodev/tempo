@@ -8,7 +8,7 @@ describe('formatOpeningPeriods', () => {
       { opens: '14:30', closes: '19:30' },
     ]
 
-    expect(formatOpeningPeriods(periods)).toBe('9:00–13:00 e 14:30–19:30')
+    expect(formatOpeningPeriods(periods)).toBe('09:00–13:00 e 14:30–19:30')
   })
 
   it('says a day without periods is closed', () => {

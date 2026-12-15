@@ -10,7 +10,7 @@ describe('SiteFooter', () => {
     expect(
       screen.getByText('Carvalhos, Pedroso, Vila Nova de Gaia'),
     ).toBeInTheDocument()
-    expect(screen.getByText('9:00–13:00 e 14:30–19:30')).toBeInTheDocument()
+    expect(screen.getByText('09:00–13:00 e 14:30–19:30')).toBeInTheDocument()
     expect(screen.getByText('Encerrado')).toBeInTheDocument()
   })
 

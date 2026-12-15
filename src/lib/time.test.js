@@ -3,6 +3,7 @@ import {
   addDaysToLisbonDay,
   formatLisbonDay,
   formatLisbonTime,
+  formatTimeOfDay,
   formatUpcomingLisbonDay,
   isLisbonDay,
   isTimeOfDay,
@@ -171,6 +172,13 @@ describe('formatLisbonTime', () => {
   it('shows the same time for both instants of the repeated hour', () => {
     expect(formatLisbonTime('2026-10-25T00:30:00Z')).toBe('01:30')
     expect(formatLisbonTime('2026-10-25T01:30:00Z')).toBe('01:30')
+  })
+})
+
+describe('formatTimeOfDay', () => {
+  it('writes the hour with two digits, as the free times do', () => {
+    expect(formatTimeOfDay('9:00')).toBe('09:00')
+    expect(formatTimeOfDay('14:30')).toBe('14:30')
   })
 })
 
