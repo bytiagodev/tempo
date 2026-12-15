@@ -338,4 +338,11 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
+
+  @media (forced-colors: active) {
+    [aria-current='page'] {
+      text-decoration: underline 3px;
+      text-underline-offset: 6px;
+    }
+  }
 }

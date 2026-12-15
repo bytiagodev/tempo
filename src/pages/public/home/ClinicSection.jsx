@@ -23,7 +23,7 @@ export function ClinicSection({ services }) {
               </li>
             ))}
           </ul>
-          <Link to={clinicPage.path} className="inline-block py-2">
+          <Link to={clinicPage.path} className="inline-block py-3">
             Conhecer a clínica
           </Link>
         </div>
@@ -55,7 +55,7 @@ function Prices({ services }) {
           </div>
         ))}
       </dl>
-      <Link to={pricesContactPage.path} className="inline-block py-2">
+      <Link to={pricesContactPage.path} className="inline-block py-3">
         Pack de sessões, pagamento e seguros
       </Link>
     </div>

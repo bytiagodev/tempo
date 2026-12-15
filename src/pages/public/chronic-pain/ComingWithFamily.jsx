@@ -33,7 +33,7 @@ export function ComingWithFamily() {
             {practice.gettingThere}
           </PracticalAnswer>
           <p>
-            <Link to={pricesContactPage.path} className="inline-block py-2.5">
+            <Link to={pricesContactPage.path} className="inline-block py-3">
               Ver preços e formas de pagamento
             </Link>
           </p>
