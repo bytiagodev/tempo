@@ -405,6 +405,7 @@ describe('booking details', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Alterar a hora' }))
     await userEvent.click(await screen.findByRole('link', { name: '09:30' }))
+    await screen.findByRole('heading', { name: 'Dados da marcação' })
 
     expect(nameInput()).toHaveValue('Ana Exemplo')
     expect(phoneInput()).toHaveValue('912345678')
