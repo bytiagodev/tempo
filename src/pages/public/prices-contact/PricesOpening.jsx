@@ -21,8 +21,7 @@ export function PricesOpening({ services }) {
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
             <BookingLink />
             <p>
-              Ou ligue para o{' '}
-              <PhoneLink className="inline-block py-3 font-bold" />
+              Ou ligue para o <PhoneLink className="font-bold" />
             </p>
           </div>
         </div>
@@ -35,7 +34,7 @@ function PricesUnavailable() {
   return (
     <p className="max-w-reading text-lead">
       Não foi possível carregar os preços agora. Para os saber, ligue para o{' '}
-      <PhoneLink className="inline-block py-3 font-bold" />.
+      <PhoneLink className="font-bold" />.
     </p>
   )
 }

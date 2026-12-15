@@ -297,6 +297,19 @@
   }
 }
 
+/* A link inside a sentence keeps the line height of the text and still gets a touch area of at least 48 px */
+
+@utility touch-area {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: -1rem;
+    inset-inline: -0.25rem;
+  }
+}
+
 /* Base styles */
 
 @layer base {

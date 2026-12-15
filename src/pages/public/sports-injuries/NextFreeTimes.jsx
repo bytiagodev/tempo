@@ -40,7 +40,7 @@ function FreeTimeRows({ freeTimes }) {
     <ul aria-label="Próximas vagas para avaliação" className="grid gap-2">
       {freeTimes.map(({ slot, dayLabel, time, path }) => (
         <li key={slot}>
-          <Link to={path} className={choiceClasses}>
+          <Link to={path} className={classNames(choiceClasses, 'px-4')}>
             <span className="flex items-baseline justify-between gap-4">
               <span>{dayLabel}</span>{' '}
               <span className="text-heading-3 tabular-nums">{time}</span>

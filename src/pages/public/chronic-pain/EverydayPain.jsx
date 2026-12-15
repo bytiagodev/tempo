@@ -43,8 +43,7 @@ export function EverydayPain() {
         ))}
       </dl>
       <p className="mt-12 text-lead">
-        O que se passa é diferente? Ligue para o{' '}
-        <PhoneLink className="inline-block py-2.5" /> e pergunte.
+        O que se passa é diferente? Ligue para o <PhoneLink /> e pergunte.
       </p>
     </Section>
   )

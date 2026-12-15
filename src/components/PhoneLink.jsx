@@ -6,7 +6,10 @@ export function PhoneLink({ className }) {
   return (
     <Link
       href={practice.phone.href}
-      className={classNames('whitespace-nowrap tabular-nums', className)}
+      className={classNames(
+        'touch-area whitespace-nowrap tabular-nums',
+        className,
+      )}
     >
       {practice.phone.label}
     </Link>

@@ -6,6 +6,7 @@ import { Section } from '@/components/Section'
 import { bodyAreas, initialBodyAreaId } from '@/lib/bodyAreas'
 import { bookingPath } from '@/lib/bookingSteps'
 import { choiceClasses } from '@/lib/choiceClasses'
+import { classNames } from '@/lib/classNames'
 import { formatPrice } from '@/lib/money'
 import { JointedFigure } from '@/pages/public/home/JointedFigure'
 
@@ -91,7 +92,10 @@ function FirstVisitBooking({ firstVisit: { service, freeTimes } }) {
         >
           {freeTimes.map(({ slot, dayLabel, time, path }) => (
             <li key={slot}>
-              <RouterLink to={path} className={choiceClasses}>
+              <RouterLink
+                to={path}
+                className={classNames(choiceClasses, 'px-4')}
+              >
                 {dayLabel},{' '}
                 <span className="block font-bold tabular-nums">{time}</span>
               </RouterLink>
@@ -108,8 +112,7 @@ function FirstVisitBooking({ firstVisit: { service, freeTimes } }) {
         </Link>
       </p>
       <p>
-        É noutro sítio? Ligue para o <PhoneLink className="inline-block py-2" />
-        .
+        É noutro sítio? Ligue para o <PhoneLink />.
       </p>
     </div>
   )
