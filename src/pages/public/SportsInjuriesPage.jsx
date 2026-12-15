@@ -20,6 +20,7 @@ export function SportsInjuriesPage() {
       <PageMetadata
         title={buildPageTitle(sportsInjuriesPage.label)}
         description="Entorse, rotura muscular ou joelho que dói a correr. Veja as próximas vagas para avaliação e prepare o regresso ao treino."
+        path={sportsInjuriesPage.path}
       />
       <SportsInjuriesHero
         firstVisit={firstVisit}

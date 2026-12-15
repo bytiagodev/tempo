@@ -12,7 +12,8 @@ export function ChronicPainPage() {
     <>
       <PageMetadata
         title={buildPageTitle(chronicPainPage.label)}
-        description="Para quem tem uma dor que dura há meses, ou para quem procura ajuda para a mãe ou para o pai. Ligue e pergunte como são as sessões."
+        description="Para quem tem uma dor que dura há meses, ou procura ajuda para a mãe ou para o pai. Ligue e pergunte como são as sessões, ou marque online."
+        path={chronicPainPage.path}
       />
       <ChronicPainHero />
       <EverydayPain />

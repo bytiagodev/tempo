@@ -3,6 +3,8 @@ import { PageMetadata } from '@/components/PageMetadata'
 import { PhysiotherapyJsonLd } from '@/components/PhysiotherapyJsonLd'
 import { usePromiseValue } from '@/hooks/usePromiseValue'
 import { homeDataUnavailable } from '@/lib/firstVisit'
+import { buildPageTitle } from '@/lib/pageTitle'
+import { homePage } from '@/lib/publicPages'
 import { ClinicSection } from '@/pages/public/home/ClinicSection'
 import { FirstVisitSection } from '@/pages/public/home/FirstVisitSection'
 import { HomeHero } from '@/pages/public/home/HomeHero'
@@ -19,8 +21,9 @@ export function HomePage() {
   return (
     <>
       <PageMetadata
-        title="Tempo Fisioterapia · Fisioterapia nos Carvalhos"
-        description="Fisioterapia nos Carvalhos, Vila Nova de Gaia. Escolha onde dói, veja como é a primeira consulta e marque online."
+        title={buildPageTitle('Fisioterapia nos Carvalhos')}
+        description="Clínica de fisioterapia nos Carvalhos, em Vila Nova de Gaia. Escolha onde dói, veja como é a primeira consulta, o preço e as próximas vagas, e marque online."
+        path={homePage.path}
       />
       <PhysiotherapyJsonLd />
       <HomeHero firstVisit={firstVisit} />

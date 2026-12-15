@@ -13,6 +13,7 @@ export function ClinicPage() {
       <PageMetadata
         title={buildPageTitle(clinicPage.label)}
         description="A clínica nos Carvalhos, em Vila Nova de Gaia: como se trabalha, quem é a fisioterapeuta e como chegar."
+        path={clinicPage.path}
       />
       <ClinicOpening />
       <HowWeWork />

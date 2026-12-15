@@ -45,6 +45,7 @@ export function PricesContactPage() {
       <PageMetadata
         title={buildPageTitle(pricesContactPage.label)}
         description="Preços da avaliação inicial, das sessões e do pack de 10 sessões, com as formas de pagamento, seguros, como chegar e horário."
+        path={pricesContactPage.path}
       />
       <PricesOpening services={services} />
       <HealthInsurance />

@@ -1,4 +1,5 @@
 import { practice } from '@/lib/practice'
+import { bookingPage } from '@/lib/publicPages'
 import { formatTimeOfDay } from '@/lib/time'
 
 function toSchemaDay(weekday) {
@@ -18,11 +19,27 @@ export function buildOpeningHoursSpecifications(
   )
 }
 
+function buildReserveAction() {
+  return {
+    '@type': 'ReserveAction',
+    name: 'Marcar consulta',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: new URL(bookingPage.path, practice.siteUrl).href,
+      actionPlatform: [
+        'https://schema.org/DesktopWebPlatform',
+        'https://schema.org/MobileWebPlatform',
+      ],
+    },
+  }
+}
+
 export function buildPhysiotherapyJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Physiotherapy',
     name: practice.name,
+    description: practice.description,
     url: practice.siteUrl,
     telephone: practice.phone.label,
     address: {
@@ -35,5 +52,6 @@ export function buildPhysiotherapyJsonLd() {
       '@type': 'Place',
       name,
     })),
+    potentialAction: buildReserveAction(),
   }
 }

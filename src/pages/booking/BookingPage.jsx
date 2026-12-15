@@ -5,6 +5,7 @@ import { PageMetadata } from '@/components/PageMetadata'
 import { useBookingRequest } from '@/hooks/useBookingRequest'
 import { useHasChanged } from '@/hooks/useHasChanged'
 import { buildPageTitle } from '@/lib/pageTitle'
+import { bookingPage } from '@/lib/publicPages'
 import { bookingFormSchema } from '@/lib/validation'
 import { BookingLayout, pageName } from '@/pages/booking/BookingLayout'
 import { BookingSteps } from '@/pages/booking/BookingSteps'
@@ -34,7 +35,8 @@ export function BookingPage() {
     <>
       <PageMetadata
         title={buildPageTitle(pageName)}
-        description="Marque online uma consulta na Tempo Fisioterapia, nos Carvalhos: escolha o serviço, o dia e a hora."
+        description="Marque online uma consulta na Tempo Fisioterapia, nos Carvalhos, em quatro passos: o serviço, o dia, a hora e os seus dados."
+        path={bookingPage.path}
       />
       {booking ? (
         <BookingSteps
