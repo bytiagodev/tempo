@@ -15,8 +15,7 @@ export function ComingWithFamily() {
             Basta que a sua mãe ou o seu pai queira.
           </MainAnswer>
           <MainAnswer title="É sempre a Joana">
-            A mesma fisioterapeuta do início ao fim. Não é preciso contar a
-            história outra vez.
+            A mesma fisioterapeuta do início ao fim, a par do que já foi feito.
           </MainAnswer>
         </div>
         <div className="flex flex-col gap-8">
