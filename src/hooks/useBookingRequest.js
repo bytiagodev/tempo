@@ -6,13 +6,21 @@ export function useBookingRequest() {
   const fetcher = useFetcher()
   const navigate = useNavigate()
   const isRequestInFlightRef = useRef(false)
+  const isLeavingBlockedRef = useRef(false)
   const result = fetcher.data
   const isBooked = result?.outcome === 'booked'
   const isSending = fetcher.state !== 'idle' || isBooked
 
   useBlocker(
-    ({ nextLocation }) => isSending && !isBookingPath(nextLocation.pathname),
+    ({ nextLocation }) =>
+      isLeavingBlockedRef.current && !isBookingPath(nextLocation.pathname),
   )
+
+  useEffect(() => {
+    if (fetcher.state === 'idle' && !isBooked) {
+      isLeavingBlockedRef.current = false
+    }
+  }, [fetcher.state, result, isBooked])
 
   useEffect(() => {
     if (result?.outcome !== 'booked') return
@@ -28,6 +36,7 @@ export function useBookingRequest() {
     if (isRequestInFlightRef.current) return
 
     isRequestInFlightRef.current = true
+    isLeavingBlockedRef.current = true
     await fetcher.submit(request, {
       method: 'post',
       encType: 'application/json',

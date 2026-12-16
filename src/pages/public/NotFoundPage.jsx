@@ -10,7 +10,7 @@ export function NotFoundPage() {
         title={buildPageTitle('Página não encontrada')}
         description="O endereço pode estar errado ou a página pode ter mudado de lugar."
       />
-      <h1 className="mb-4 font-serif text-heading-1 font-semibold">
+      <h1 className="mb-4 font-display text-heading-1">
         Página não encontrada
       </h1>
       <p className="mb-6 max-w-reading text-lead">

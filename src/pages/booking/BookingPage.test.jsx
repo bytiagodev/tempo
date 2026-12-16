@@ -9,7 +9,8 @@ import {
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BookingFallback, BookingPage } from '@/pages/booking/BookingPage'
+import { BookingFallback } from '@/pages/booking/BookingFallback'
+import { BookingPage } from '@/pages/booking/BookingPage'
 
 const services = [
   {
@@ -108,6 +109,22 @@ describe('BookingPage', () => {
     ).toHaveAttribute('href', '/marcar?servico=session')
   })
 
+  it('tells a first-time patient to start with the assessment', async () => {
+    await renderBooking('/marcar')
+
+    expect(
+      screen.getByText('Primeira vez? Comece pela avaliação.'),
+    ).toBeInTheDocument()
+  })
+
+  it('does not show that line on the steps after the service', async () => {
+    await renderBooking('/marcar?servico=session')
+
+    expect(
+      screen.queryByText('Primeira vez? Comece pela avaliação.'),
+    ).not.toBeInTheDocument()
+  })
+
   it('leaves the focus alone on first load', async () => {
     await renderBooking('/marcar?servico=session')
 
@@ -193,10 +210,9 @@ describe('BookingPage', () => {
     await renderBooking('/marcar?servico=session', { openIntervals: [] })
 
     expect(screen.getByText(/nos próximos 28 dias/)).toBeVisible()
-    expect(screen.getByRole('link', { name: '000 000 000' })).toHaveAttribute(
-      'href',
-      'tel:000000000',
-    )
+    expect(
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
+    ).toHaveAttribute('href', 'tel:000000000')
   })
 
   it('points to the phone when nothing can be booked online', async () => {
@@ -204,7 +220,7 @@ describe('BookingPage', () => {
 
     expect(screen.getByText(/não é possível marcar online/)).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: '000 000 000' }),
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
     ).toBeInTheDocument()
   })
 
@@ -401,10 +417,9 @@ describe('BookingPage', () => {
     expect(
       screen.getByText(/Não foi possível carregar a marcação/),
     ).toBeVisible()
-    expect(screen.getByRole('link', { name: '000 000 000' })).toHaveAttribute(
-      'href',
-      'tel:000000000',
-    )
+    expect(
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
+    ).toHaveAttribute('href', 'tel:000000000')
   })
 
   it('leaves the focus alone when the first load fails', async () => {

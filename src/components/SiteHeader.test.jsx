@@ -41,8 +41,18 @@ describe('SiteHeader', () => {
       navigation.getByRole('link', { name: 'Dor crónica' }),
     ).toHaveAttribute('aria-current', 'page')
     expect(
-      navigation.getByRole('link', { name: 'A Joana' }),
+      navigation.getByRole('link', { name: 'A clínica' }),
     ).not.toHaveAttribute('aria-current')
+  })
+
+  it('opens the knee of the logo, with the thigh cut to follow', () => {
+    renderHeader()
+
+    expect(
+      screen
+        .getByRole('banner')
+        .getElementsByClassName('motion-safe:animate-knee-open'),
+    ).toHaveLength(2)
   })
 
   it('offers booking as a link', () => {
@@ -88,7 +98,7 @@ describe('SiteHeader', () => {
     const user = await openMenu()
 
     await user.click(
-      within(menuDialog()).getByRole('link', { name: 'A Joana' }),
+      within(menuDialog()).getByRole('link', { name: 'A clínica' }),
     )
 
     expect(menuDialog()).not.toHaveAttribute('open')

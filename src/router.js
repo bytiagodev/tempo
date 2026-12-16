@@ -2,18 +2,17 @@ import { createBrowserRouter } from 'react-router'
 import { HomePage } from '@/pages/public/HomePage'
 import { PublicLayout } from '@/pages/public/PublicLayout'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
-import { JoanaPage } from '@/pages/public/JoanaPage'
-import { fetchAvailability } from '@/lib/availabilityData'
-import { fetchActiveServices, fetchBookableServices } from '@/lib/servicesData'
+import { ClinicPage } from '@/pages/public/ClinicPage'
+import { fetchHomeData } from '@/lib/homeData'
+import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
+import { redirectToClinicPage } from '@/lib/legacyRedirects'
+import { fetchActiveServices } from '@/lib/servicesData'
 import {
   PricesContactFallback,
   PricesContactPage,
 } from '@/pages/public/PricesContactPage'
 import { SportsInjuriesPage } from '@/pages/public/SportsInjuriesPage'
-import { BookingFallback, BookingPage } from '@/pages/booking/BookingPage'
-import { BookingConfirmationPage } from '@/pages/booking/BookingConfirmationPage'
-import { bookAppointment } from '@/lib/bookingRequest'
-import { shouldReloadBooking } from '@/lib/bookingRevalidation'
+import { BookingFallback } from '@/pages/booking/BookingFallback'
 import { BackofficeLayout } from '@/pages/backoffice/BackofficeLayout'
 import { DashboardPage } from '@/pages/backoffice/DashboardPage'
 import { AgendaPage } from '@/pages/backoffice/AgendaPage'
@@ -31,6 +30,14 @@ async function loadDesignSystemPage() {
   return { Component: DesignSystemPage }
 }
 
+function loadHome() {
+  return { homeData: fetchHomeData(new Date()) }
+}
+
+function loadSportsInjuries() {
+  return { firstVisitData: fetchHomeData(new Date()) }
+}
+
 async function loadPrices() {
   try {
     return { services: await fetchActiveServices() }
@@ -39,24 +46,15 @@ async function loadPrices() {
   }
 }
 
-async function loadBooking() {
-  const now = new Date()
-
-  try {
-    const [services, availability] = await Promise.all([
-      fetchBookableServices(),
-      fetchAvailability(now),
-    ])
-
-    return { booking: { now, services, ...availability } }
-  } catch {
-    return { booking: null }
-  }
+function loadBookingRoute() {
+  return import('@/pages/booking/bookingRoute')
 }
 
-async function submitBooking({ request }) {
-  return bookAppointment(await request.json())
+function loadConfirmationRoute() {
+  return import('@/pages/booking/confirmationRoute')
 }
+
+giveCurrentHistoryEntryAKey()
 
 export const router = createBrowserRouter([
   {
@@ -66,10 +64,15 @@ export const router = createBrowserRouter([
       {
         Component: PublicLayout,
         children: [
-          { index: true, Component: HomePage },
-          { path: 'lesoes-desportivas', Component: SportsInjuriesPage },
+          { index: true, Component: HomePage, loader: loadHome },
+          {
+            path: 'lesoes-desportivas',
+            Component: SportsInjuriesPage,
+            loader: loadSportsInjuries,
+          },
           { path: 'dor-cronica', Component: ChronicPainPage },
-          { path: 'a-joana', Component: JoanaPage },
+          { path: 'a-clinica', Component: ClinicPage },
+          { path: 'a-joana', loader: redirectToClinicPage },
           {
             path: 'precos-e-contactos',
             Component: PricesContactPage,
@@ -78,13 +81,10 @@ export const router = createBrowserRouter([
           },
           {
             path: 'marcar',
-            Component: BookingPage,
             HydrateFallback: BookingFallback,
-            loader: loadBooking,
-            action: submitBooking,
-            shouldRevalidate: shouldReloadBooking,
+            lazy: loadBookingRoute,
           },
-          { path: 'marcar/confirmada', Component: BookingConfirmationPage },
+          { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
           { path: '*', Component: NotFoundPage },
         ],
       },

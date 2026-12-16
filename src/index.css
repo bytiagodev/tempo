@@ -4,24 +4,12 @@
 /* Fonts */
 
 @font-face {
-  font-family: 'Source Serif 4 Variable';
+  font-family: 'Archivo Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -32,48 +20,61 @@
 /* Design tokens */
 
 @theme {
-  --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
   --font-sans:
-    'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI',
-    Roboto, sans-serif;
+    'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
+  --font-display--font-variation-settings: 'wdth' 125;
 
   --color-*: initial;
 
-  --color-ink: #1b2528; /* on surface 15.64 AAA; on background 14.34 AAA; on background-alt 13.62 AAA */
-  --color-ink-muted: #4a5759; /* on surface 7.50 AAA; on background 6.87 AA; on background-alt 6.53 AA */
-  --color-primary: #1d5464; /* white on it 8.38 AAA; on surface 8.38 AAA; on background 7.68 AAA */
-  --color-primary-hover: #143f4b; /* white on it 11.39 AAA */
-  --color-primary-tint: #e2edef; /* ink on it 13.11 AAA; primary on it 7.02 AAA */
-  --color-accent: #f1dec6; /* field only, never text: ink on it 11.92 AAA; accent-ink on it 6.88 AA */
-  --color-accent-ink: #6b3e14; /* on accent 6.88 AA; on surface 9.03 AAA */
-  --color-background: #f6f5f1; /* ink on it 14.34 AAA */
-  --color-background-alt: #ecf0ef; /* ink on it 13.62 AAA */
-  --color-surface: #ffffff; /* ink on it 15.64 AAA */
-  --color-border-strong: #7a8a8b; /* control edges: on surface 3.59; on background 3.29 (non-text, 3:1) */
-  --color-border: #d4dbda; /* decorative only: on surface 1.40 */
-  --color-success: #2e6b3b; /* on surface 6.39 AA; on success-tint 5.44 AA; white on it 6.39 AA */
-  --color-success-tint: #e3f0e5; /* success on it 5.44 AA */
-  --color-warning: #875500; /* on surface 6.30 AA; on warning-tint 5.42 AA */
-  --color-warning-tint: #f8edd6; /* warning on it 5.42 AA */
-  --color-danger: #a3302b; /* on surface 6.96 AA; on background 6.38 AA; on background-alt 6.06 AA; on danger-tint 5.70 AA; white on it 6.96 AA */
-  --color-danger-tint: #f8e4e2; /* danger on it 5.70 AA */
-  --color-info: #2d5b8a; /* on surface 7.05 AAA; on info-tint 5.91 AA */
-  --color-info-tint: #e3ecf6; /* info on it 5.91 AA */
+  --color-dark: #2e1428; /* fixed in every field; white on it 16.84; accent on it 8.99 */
+  --color-accent: #f4a9b8; /* large fields and selection, never text on white (1.87); dark on it 8.99 */
+  --color-surface: #ffffff;
+  --color-background-alt: #f7f1f5; /* ink on it 15.12 */
+  --color-ink: #2e1428; /* on surface 16.84 */
+  --color-ink-muted: #6a5265; /* on surface 6.98; on background-alt 6.26 */
+
+  --color-action: #2e1428; /* primary buttons; against surface 16.84 (non-text, 3:1) */
+  --color-on-action: #ffffff; /* on action 16.84 */
+  --color-action-hover: #f4a9b8;
+  --color-on-action-hover: #2e1428; /* on action-hover 8.99 */
+  --color-action-ink: #2e1428; /* links, always underlined; on surface 16.84; on background-alt 15.12 */
+
+  --color-focus: #2e1428; /* on surface 16.84; on accent 8.99 */
+  --color-border-strong: #8c7587; /* control edges; on surface 4.19; on background-alt 3.76 (non-text, 3:1) */
+  --color-border: #ddd2da; /* decorative only; on surface 1.46 */
+
+  --color-success: #1f6b45; /* on surface 6.46; on success-tint 5.56 */
+  --color-success-tint: #e1f2e8;
+  --color-warning: #7a5200; /* on surface 6.92; on warning-tint 6.03 */
+  --color-warning-tint: #fbefcc;
+  --color-danger: #a30d3f; /* on surface 7.81; on background-alt 7.01; on danger-tint 6.43; surface on it 7.81 */
+  --color-danger-tint: #fbe3ea;
+  --color-info: #57409a; /* on surface 8.06; on info-tint 6.66 */
+  --color-info-tint: #ece7f8;
 
   --text-*: initial;
 
-  --text-display: 2.25rem;
-  --text-display--line-height: 1.1;
-  --text-heading-1: 2rem;
-  --text-heading-1--line-height: 1.15;
-  --text-heading-2: 1.875rem;
-  --text-heading-2--line-height: 1.2;
+  --text-display: clamp(2.25rem, 5.3vw - 0.25rem, 4.75rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 800;
+  --text-heading-1: clamp(2rem, 1rem + 4.2vw, 4rem);
+  --text-heading-1--line-height: 1;
+  --text-heading-1--letter-spacing: -0.03em;
+  --text-heading-1--font-weight: 800;
+  --text-heading-2: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  --text-heading-2--line-height: 1.08;
+  --text-heading-2--letter-spacing: -0.025em;
+  --text-heading-2--font-weight: 750;
   --text-heading-3: 1.5rem;
-  --text-heading-3--line-height: 1.25;
+  --text-heading-3--line-height: 1.2;
+  --text-heading-3--letter-spacing: -0.015em;
+  --text-heading-3--font-weight: 700;
   --text-lead: 1.25rem;
-  --text-lead--line-height: 1.5;
+  --text-lead--line-height: 1.45;
   --text-body: 1.125rem;
-  --text-body--line-height: 1.6;
+  --text-body--line-height: 1.55;
   --text-body-ui: 1rem;
   --text-body-ui--line-height: 1.45;
   --text-small: 0.875rem;
@@ -81,30 +82,265 @@
 
   --radius-*: initial;
 
-  --radius-control: 6px;
-  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-card: 0px;
   --radius-pill: 999px;
 
   --shadow-*: initial;
 
-  --shadow-overlay:
-    0 1px 2px rgb(27 37 40 / 0.06), 0 8px 24px rgb(27 37 40 / 0.08);
+  --shadow-overlay: 0 12px 40px
+    color-mix(in srgb, var(--color-dark) 22%, transparent);
 
   --spacing-gutter: max(1rem, 4vw);
 
-  --container-content: 70rem;
-  --container-reading: 68ch;
+  --container-content: 80rem;
+  --container-reading: 62ch;
+
+  --cut-angle: 60deg;
+
+  --animate-knee-open: knee-open 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms
+    backwards;
+
+  @keyframes knee-open {
+    from {
+      transform: rotate(60deg);
+    }
+  }
+}
+
+/* Coloured fields: each one sets the tokens that are readable on it */
+
+@utility field-accent {
+  --color-ink: var(--color-dark);
+  --color-ink-muted: #5a3450; /* on accent 5.49 */
+  --color-action: var(--color-dark);
+  --color-on-action: #ffffff;
+  --color-action-hover: #ffffff;
+  --color-on-action-hover: var(--color-dark);
+  --color-action-ink: var(--color-dark);
+  --color-border-strong: #5a3450; /* on accent 5.49 */
+  --color-border: #c98092; /* decorative only */
+
+  background-color: var(--color-accent);
+  color: var(--color-dark);
+}
+
+@utility field-dark {
+  --color-surface: var(--color-dark);
+  --color-background-alt: #47263f; /* white on it 13.04 */
+  --color-ink: #ffffff; /* on dark 16.84 */
+  --color-ink-muted: #d9c3d2; /* on dark 10.17 */
+  --color-action: var(--color-accent); /* against dark 8.99 (non-text, 3:1) */
+  --color-on-action: var(--color-dark); /* on accent 8.99 */
+  --color-action-hover: #ffffff;
+  --color-on-action-hover: var(--color-dark);
+  --color-action-ink: var(--color-accent); /* on dark 8.99 */
+  --color-focus: var(--color-accent); /* on dark 8.99 */
+  --color-border-strong: #a58a9d; /* on dark 5.39 */
+  --color-border: #6a4a62; /* decorative only */
+
+  background-color: var(--color-dark);
+  color: var(--color-ink);
+}
+
+/* Leg of the mark: the shin turns around the knee and opens once from a deeper bend */
+
+@utility leg-shin {
+  transform-origin: 0 0;
+}
+
+/* Photos cut at one angle across the site. The frame gives them its height */
+
+@utility angle-frame {
+  container-type: size;
+}
+
+@utility angle-cut-left {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(100cqh / tan(var(--cut-angle))) 100%
+  );
+}
+
+@utility angle-cut-right {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 100cqh / tan(var(--cut-angle))) 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+/* A photo beside a column that starts at 56% of the content: it stops growing where that column does */
+
+@utility angle-photo-beside-text {
+  --content-width: min(100%, var(--container-content));
+
+  width: min(
+    56%,
+    calc(
+      (100% - var(--content-width)) / 2 + var(--spacing-gutter) +
+        (var(--content-width) - 2 * var(--spacing-gutter)) * 0.56 + 1rem
+    )
+  );
+}
+
+/* First screen: a plain angle as large as the page. Its flat side is the foot of
+   the stage, its rising side is the edge of the photo */
+
+@utility angle-stage {
+  --stage-height: 20rem;
+  --bar-size: 4.5rem;
+  --corner-x: calc(max(68%, 15.5rem) + 4rem);
+  --rise-width: calc(var(--bar-size) / sin(var(--cut-angle)));
+  --rise-run: calc(var(--stage-height) / tan(var(--cut-angle)));
+
+  position: relative;
+  overflow: hidden;
+  height: var(--stage-height);
+
+  @variant md {
+    --stage-height: 28rem;
+  }
+
+  @variant lg {
+    --stage-height: clamp(34rem, 100svh - 7.5rem, 46rem);
+    --bar-size: 5.5rem;
+    --corner-x: calc(71% + 4.75rem);
+  }
+}
+
+@utility angle-stage-photo {
+  position: absolute;
+  inset-block: 0 -1px;
+  right: 0;
+  left: calc(var(--corner-x) - var(--rise-run) - 1px);
+}
+
+@utility angle-stage-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--corner-x) - var(--rise-width) / 2);
+  height: var(--bar-size);
+}
+
+@utility angle-stage-rise {
+  position: absolute;
+  inset-block: 0 -1px;
+  left: calc(var(--corner-x) - var(--rise-run) - var(--rise-width));
+  width: calc(var(--rise-run) + var(--rise-width));
+  clip-path: polygon(
+    0 0,
+    var(--rise-width) 0,
+    100% 100%,
+    calc(100% - var(--rise-width)) 100%
+  );
+}
+
+/* Words that walk down the cut of a photo: each step starts where the edge has got
+   to at its height. Below xl they are a plain list under the photo */
+
+@utility descent {
+  --heading-top: 5rem;
+  --heading-height: 7rem;
+  --step-height: 8.5rem;
+  --steps-top: calc(var(--heading-top) + var(--heading-height));
+  --descent-height: calc(var(--steps-top) + 4 * var(--step-height) + 3rem);
+  --edge-top: calc(50vw - 12.5rem);
+  --words-start: calc(var(--edge-top) + 1.75rem);
+
+  position: relative;
+
+  @variant xl {
+    height: var(--descent-height);
+  }
+}
+
+@utility descent-photo {
+  height: min(18rem, 62vw);
+
+  @variant md {
+    height: 28rem;
+  }
+
+  @variant lg {
+    height: 34rem;
+  }
+
+  @variant xl {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: calc(
+      var(--edge-top) + var(--descent-height) / tan(var(--cut-angle))
+    );
+    height: auto;
+  }
+}
+
+@utility descent-heading {
+  @variant xl {
+    height: var(--heading-height);
+    margin-left: calc(
+      var(--words-start) + var(--steps-top) / tan(var(--cut-angle))
+    );
+  }
+}
+
+@utility descent-step {
+  @variant xl {
+    width: clamp(21.5rem, 50vw - 19rem, 25rem);
+    height: var(--step-height);
+    margin-left: calc(
+      var(--words-start) +
+        (var(--steps-top) + var(--step) * var(--step-height)) /
+        tan(var(--cut-angle)) - 1.5rem
+    );
+  }
+}
+
+/* Jointed figure: the chosen joint turns by its own angle */
+
+@utility figure-joint {
+  transform: rotate(0deg);
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* A link inside a sentence keeps the line height of the text and still gets a touch area of at least 48 px */
+
+@utility touch-area {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: -1rem;
+    inset-inline: -0.25rem;
+  }
 }
 
 /* Base styles */
 
 @layer base {
   body {
-    background-color: var(--color-background);
+    background-color: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   input,
@@ -115,18 +351,14 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-primary);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
-}
 
-/* Larger headings from tablet width up */
-
-@layer base {
-  @media (width >= 40rem) {
-    :root {
-      --text-display: 3rem;
-      --text-heading-1: 2.375rem;
+  @media (forced-colors: active) {
+    [aria-current='page'] {
+      text-decoration: underline 3px;
+      text-underline-offset: 6px;
     }
   }
 }

@@ -1,2 +1,2 @@
 export const choiceClasses =
-  'block min-h-12 rounded-card border border-border-strong bg-surface p-4 hover:border-primary hover:bg-primary-tint'
+  'block min-h-14 rounded-control border-2 border-border-strong bg-surface py-3 hover:field-accent hover:border-ink'

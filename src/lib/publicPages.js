@@ -7,7 +7,7 @@ export const sportsInjuriesPage = {
 
 export const chronicPainPage = { path: '/dor-cronica', label: 'Dor crónica' }
 
-export const joanaPage = { path: '/a-joana', label: 'A Joana' }
+export const clinicPage = { path: '/a-clinica', label: 'A clínica' }
 
 export const pricesContactPage = {
   path: '/precos-e-contactos',
@@ -17,7 +17,7 @@ export const pricesContactPage = {
 export const mainPages = [
   sportsInjuriesPage,
   chronicPainPage,
-  joanaPage,
+  clinicPage,
   pricesContactPage,
 ]
 

@@ -20,12 +20,17 @@ export function MobileMenu() {
       >
         Menu
       </Button>
-      <Dialog open={isOpen} onClose={closeMenu} title="Menu">
+      <Dialog
+        open={isOpen}
+        onClose={closeMenu}
+        title="Menu"
+        placement="fullScreen"
+      >
         <nav aria-label="Menu">
           <ul className="flex flex-col gap-1">
             {[homePage, ...mainPages].map((page) => (
               <li key={page.path}>
-                <PageNavLink page={page} />
+                <PageNavLink page={page} size="menu" />
               </li>
             ))}
           </ul>
