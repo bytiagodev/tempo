@@ -60,8 +60,17 @@ describe('PricesContactPage', () => {
       screen.getAllByRole('link', { name: 'Marcar consulta' })[0],
     ).toHaveAttribute('href', '/marcar')
     expect(
-      screen.getAllByRole('link', { name: '000 000 000' })[0],
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
     ).toHaveAttribute('href', 'tel:000000000')
+  })
+
+  it('shows the number once, on the call button', async () => {
+    await renderPage({ services })
+
+    expect(
+      screen.getByRole('link', { name: 'Ligar para o 000 000 000' }),
+    ).toHaveAttribute('href', 'tel:000000000')
+    expect(screen.getAllByText(/000 000 000/)).toHaveLength(1)
   })
 
   it('points to the phone when the prices could not be loaded', async () => {
@@ -71,7 +80,7 @@ describe('PricesContactPage', () => {
       screen.getByText(/Não foi possível carregar os preços/),
     ).toBeVisible()
     expect(
-      screen.getAllByRole('link', { name: '000 000 000' })[0],
+      screen.getAllByRole('link', { name: 'ligue para a clínica' })[0],
     ).toHaveAttribute('href', 'tel:000000000')
   })
 

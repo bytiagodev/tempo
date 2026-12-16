@@ -25,7 +25,7 @@ export function ContactDetails() {
       </h3>
       <div className="mb-8 flex flex-wrap items-center gap-4">
         <ButtonLink href={practice.phone.href}>
-          <span className="py-3 text-heading-3 tabular-nums">
+          <span className="tabular-nums">
             Ligar para o{' '}
             <span className="whitespace-nowrap">{practice.phone.label}</span>
           </span>

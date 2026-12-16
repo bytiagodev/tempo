@@ -43,7 +43,7 @@ export function EverydayPain() {
         ))}
       </dl>
       <p className="mt-12 text-lead">
-        O que se passa é diferente? Ligue para o <PhoneLink /> e pergunte.
+        O que se passa é diferente? <PhoneLink startsSentence /> e pergunte.
       </p>
     </Section>
   )

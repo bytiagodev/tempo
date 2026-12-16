@@ -38,16 +38,15 @@ function FailureMessage({ outcome, timeStepPath }) {
   if (outcome === 'too_many_bookings') {
     return (
       <>
-        Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas,
-        ligue para o <PhoneLink />.
+        Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas,{' '}
+        <PhoneLink />.
       </>
     )
   }
 
   return (
     <>
-      Não foi possível fazer a marcação. Tente de novo ou ligue para o{' '}
-      <PhoneLink />.
+      Não foi possível fazer a marcação. Tente de novo ou <PhoneLink />.
     </>
   )
 }

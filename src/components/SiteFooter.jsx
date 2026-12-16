@@ -15,7 +15,7 @@ export function SiteFooter() {
   return (
     <footer className="field-dark">
       <Container className="py-12 md:py-16">
-        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           <ContactDetails />
           <OpeningHours />
           <FooterPages />
@@ -36,7 +36,7 @@ export function SiteFooter() {
 function ContactDetails() {
   return (
     <div className="sm:col-span-2 lg:col-span-1">
-      <h2 className="mb-8 text-accent">
+      <h2 className="mb-4 text-accent">
         <Logo />
       </h2>
       <address className="not-italic">
@@ -44,12 +44,12 @@ function ContactDetails() {
           Telefone:{' '}
           <Link
             href={practice.phone.href}
-            className="block w-fit py-2 font-display text-heading-1 whitespace-nowrap tabular-nums decoration-2 underline-offset-8"
+            className="inline-block py-3 font-bold whitespace-nowrap tabular-nums"
           >
             {practice.phone.label}
           </Link>
         </p>
-        <p className="mt-2">{practice.address}</p>
+        <p>{practice.address}</p>
       </address>
     </div>
   )

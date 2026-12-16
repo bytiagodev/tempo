@@ -7,8 +7,7 @@ export function CallOrBook() {
     <div className="flex flex-wrap items-center gap-4">
       <ButtonLink href={practice.phone.href}>
         <span className="py-3 text-heading-3 tabular-nums">
-          Ligar para o{' '}
-          <span className="whitespace-nowrap">{practice.phone.label}</span>
+          Ligar para a clínica
         </span>
       </ButtonLink>
       <BookingLink variant="secondary" />
