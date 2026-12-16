@@ -17,7 +17,7 @@ export function SportsInjuriesHero({ firstVisit, isLoading }) {
         </p>
       </Container>
       <div className="lg:relative">
-        <Container className="pb-10 lg:flex lg:min-h-[clamp(30rem,31vw,42rem)] lg:items-center lg:justify-end lg:py-6">
+        <Container className="pb-10 lg:flex lg:min-h-[max(30rem,31vw)] lg:items-center lg:justify-end lg:py-6">
           <NextFreeTimes firstVisit={firstVisit} isLoading={isLoading} />
         </Container>
         <div className="angle-frame h-[min(18rem,62vw)] md:h-112 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[58%] xl:w-[calc(50vw+10rem)]">

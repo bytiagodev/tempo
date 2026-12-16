@@ -171,6 +171,20 @@
   );
 }
 
+/* A photo beside a column that starts at 56% of the content: it stops growing where that column does */
+
+@utility angle-photo-beside-text {
+  --content-width: min(100%, var(--container-content));
+
+  width: min(
+    56%,
+    calc(
+      (100% - var(--content-width)) / 2 + var(--spacing-gutter) +
+        (var(--content-width) - 2 * var(--spacing-gutter)) * 0.56 + 1rem
+    )
+  );
+}
+
 /* First screen: a plain angle as large as the page. Its flat side is the foot of
    the stage, its rising side is the edge of the photo */
 
