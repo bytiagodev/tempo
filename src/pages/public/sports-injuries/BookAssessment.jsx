@@ -12,7 +12,7 @@ export function BookAssessment() {
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
           <BookingLink />
           <p>
-            Ou ligue para o <PhoneLink className="font-bold" />
+            Ou <PhoneLink className="font-bold" />
           </p>
         </div>
       </div>

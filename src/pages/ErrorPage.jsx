@@ -23,7 +23,7 @@ export function ErrorPage() {
           <p className="mb-6 max-w-reading text-lead">
             A Tempo pode ter sido atualizada enquanto esta página estava aberta.
             Tente de novo para ver a versão mais recente. Se o problema
-            continuar, ligue para o <PhoneLink />.
+            continuar, ligue para o <PhoneLink showsNumber />.
           </p>
           <div className="flex flex-col gap-4 sm:flex-row">
             <Button onClick={reloadPage}>Tentar de novo</Button>

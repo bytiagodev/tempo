@@ -112,7 +112,7 @@ function FirstVisitBooking({ firstVisit: { service, freeTimes } }) {
         </Link>
       </p>
       <p>
-        É noutro sítio? Ligue para o <PhoneLink />.
+        É noutro sítio? <PhoneLink startsSentence />.
       </p>
     </div>
   )

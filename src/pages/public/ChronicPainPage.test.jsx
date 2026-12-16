@@ -12,6 +12,7 @@ describe('ChronicPainPage', () => {
     const lastPair = links.slice(-2)
 
     for (const [call, booking] of [firstPair, lastPair]) {
+      expect(call).toHaveAccessibleName('Ligar para a clínica')
       expect(call).toHaveAttribute('href', 'tel:000000000')
       expect(booking).toHaveAttribute('href', '/marcar')
     }

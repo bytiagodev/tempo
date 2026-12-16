@@ -9,7 +9,7 @@ export function ServiceStep({ services }) {
   if (services.length === 0) {
     return (
       <p className="text-lead">
-        De momento, não é possível marcar online. Para marcar, ligue para o{' '}
+        De momento, não é possível marcar online. Para marcar,{' '}
         <PhoneLink className="font-bold" />.
       </p>
     )

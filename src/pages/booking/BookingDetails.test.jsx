@@ -268,11 +268,11 @@ describe('booking details', () => {
   it.each([
     [
       'too_many_bookings',
-      /Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas, ligue para o 000 000 000\./,
+      /Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas, ligue para a clínica\./,
     ],
     [
       'failed',
-      /Não foi possível fazer a marcação. Tente de novo ou ligue para o 000 000 000\./,
+      /Não foi possível fazer a marcação. Tente de novo ou ligue para a clínica\./,
     ],
     ['service_unavailable', genericFailure],
     ['slot_unavailable', /Esta hora já não está livre\. Escolha outra\./],
@@ -473,12 +473,11 @@ describe('booking details', () => {
     expect(summary.queryByRole('link')).not.toBeInTheDocument()
     expect(screen.getByText('TP-AB12')).toHaveClass('select-all')
     expect(screen.getByText(/Guarde esta referência/)).toHaveTextContent(
-      'Guarde esta referência. Não enviamos email nem SMS. Para alterar ou cancelar, ligue para o 000 000 000.',
+      'Guarde esta referência. Não enviamos email nem SMS. Para alterar ou cancelar, ligue para a clínica.',
     )
-    expect(screen.getByRole('link', { name: '000 000 000' })).toHaveAttribute(
-      'href',
-      'tel:000000000',
-    )
+    expect(
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
+    ).toHaveAttribute('href', 'tel:000000000')
     expect(
       screen.getByText(
         'Esta clínica é fictícia: a consulta não vai acontecer.',

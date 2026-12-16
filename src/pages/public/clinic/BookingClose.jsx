@@ -15,7 +15,7 @@ export function BookingClose() {
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <BookingLink />
           <p className="text-lead">
-            Ou ligue para o <PhoneLink className="font-bold" />
+            Ou <PhoneLink className="font-bold" />
           </p>
         </div>
       </div>

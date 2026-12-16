@@ -2,7 +2,16 @@ import { Link } from '@/components/Link'
 import { classNames } from '@/lib/classNames'
 import { practice } from '@/lib/practice'
 
-export function PhoneLink({ className }) {
+function linkText({ startsSentence, showsNumber }) {
+  if (showsNumber) return practice.phone.label
+  return startsSentence ? 'Ligue para a clínica' : 'ligue para a clínica'
+}
+
+export function PhoneLink({
+  startsSentence = false,
+  showsNumber = false,
+  className,
+}) {
   return (
     <Link
       href={practice.phone.href}
@@ -11,7 +20,7 @@ export function PhoneLink({ className }) {
         className,
       )}
     >
-      {practice.phone.label}
+      {linkText({ startsSentence, showsNumber })}
     </Link>
   )
 }

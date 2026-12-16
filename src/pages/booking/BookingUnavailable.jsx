@@ -19,7 +19,7 @@ export function BookingUnavailable({ takesFocus }) {
         tabIndex={-1}
         className={classNames('mb-6 text-lead', dangerNoticeClasses)}
       >
-        Não foi possível carregar a marcação agora. Para marcar, ligue para o{' '}
+        Não foi possível carregar a marcação agora. Para marcar,{' '}
         <PhoneLink className="font-bold" />.
       </p>
       <Button

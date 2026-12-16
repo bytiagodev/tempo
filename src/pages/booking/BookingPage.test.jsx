@@ -210,10 +210,9 @@ describe('BookingPage', () => {
     await renderBooking('/marcar?servico=session', { openIntervals: [] })
 
     expect(screen.getByText(/nos próximos 28 dias/)).toBeVisible()
-    expect(screen.getByRole('link', { name: '000 000 000' })).toHaveAttribute(
-      'href',
-      'tel:000000000',
-    )
+    expect(
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
+    ).toHaveAttribute('href', 'tel:000000000')
   })
 
   it('points to the phone when nothing can be booked online', async () => {
@@ -221,7 +220,7 @@ describe('BookingPage', () => {
 
     expect(screen.getByText(/não é possível marcar online/)).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: '000 000 000' }),
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
     ).toBeInTheDocument()
   })
 
@@ -418,10 +417,9 @@ describe('BookingPage', () => {
     expect(
       screen.getByText(/Não foi possível carregar a marcação/),
     ).toBeVisible()
-    expect(screen.getByRole('link', { name: '000 000 000' })).toHaveAttribute(
-      'href',
-      'tel:000000000',
-    )
+    expect(
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
+    ).toHaveAttribute('href', 'tel:000000000')
   })
 
   it('leaves the focus alone when the first load fails', async () => {
