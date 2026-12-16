@@ -35,7 +35,7 @@ export function EverydayPain() {
         {everydayMoments.map(({ moment, description }) => (
           <div
             key={moment}
-            className="grid items-baseline gap-x-16 gap-y-1 md:grid-cols-[5fr_7fr]"
+            className="grid items-baseline gap-x-16 gap-y-1 md:grid-cols-[5fr_7fr] md:items-center"
           >
             <dt className="font-display text-heading-2">{moment}</dt>
             <dd className="text-lead">{description}</dd>
