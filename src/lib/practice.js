@@ -1,8 +1,15 @@
+import { formatTimeOfDay } from '@/lib/time'
+
 export const practice = {
   name: 'Tempo Fisioterapia',
+  wordmark: { brandName: 'Tempo', activity: 'Fisioterapia' },
   address: 'Carvalhos, Pedroso, Vila Nova de Gaia',
+  description:
+    'Clínica de fisioterapia nos Carvalhos, em Vila Nova de Gaia, com marcação online. Clínica fictícia de um projeto de portefólio.',
   locality: 'Vila Nova de Gaia',
   region: 'Porto',
+  gettingThere:
+    'Rés do chão, sem degraus, nos Carvalhos. Há estacionamento na rua e uma paragem de autocarro perto.',
   phone: { label: '000 000 000', href: 'tel:000000000' },
   siteUrl: 'https://tempo.bytiago.com/',
   areasServed: [
@@ -33,7 +40,12 @@ export const practice = {
 
 export function formatOpeningPeriods(periods) {
   if (periods.length === 0) return 'Encerrado'
-  return periods.map(({ opens, closes }) => `${opens}–${closes}`).join(' e ')
+  return periods
+    .map(
+      ({ opens, closes }) =>
+        `${formatTimeOfDay(opens)}–${formatTimeOfDay(closes)}`,
+    )
+    .join(' e ')
 }
 
 export function formatAreasServed(areas = practice.areasServed) {

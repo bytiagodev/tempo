@@ -4,8 +4,6 @@ import { Button } from '@/components/Button'
 import { PhoneLink } from '@/components/PhoneLink'
 import { bookingWindowDays } from '@/lib/bookingRules'
 import { bookingPath } from '@/lib/bookingSteps'
-import { choiceClasses } from '@/lib/choiceClasses'
-import { classNames } from '@/lib/classNames'
 import { formatFreeTimeCount } from '@/lib/freeTimeCount'
 import { formatLisbonDay } from '@/lib/time'
 
@@ -27,23 +25,20 @@ export function DayStep({ serviceId, freeDays }) {
 
   return (
     <>
-      <ul className="flex flex-col gap-3">
+      <ul className="divide-y divide-border border-y border-border">
         {shownDays.map(({ lisbonDay, slots }, position) => (
-          <li key={lisbonDay}>
+          <li key={lisbonDay} className="py-1">
             <Link
               ref={
                 position === initiallyShownDayCount ? firstRevealedDayRef : null
               }
               to={bookingPath({ serviceId, lisbonDay })}
-              className={classNames(
-                choiceClasses,
-                'flex flex-wrap items-center justify-between gap-x-4',
-              )}
+              className="flex min-h-14 flex-col justify-center rounded-control px-3 py-1 hover:field-accent sm:flex-row sm:items-center sm:justify-between sm:gap-x-4"
             >
-              <span className="font-bold text-primary first-letter:uppercase">
+              <span className="font-bold underline decoration-border-strong underline-offset-4 first-letter:uppercase">
                 {formatLisbonDay(lisbonDay)}
               </span>{' '}
-              <span className="text-ink-muted">
+              <span className="text-small text-ink-muted sm:text-body-ui">
                 {formatFreeTimeCount(slots.length)}
               </span>
             </Link>
@@ -65,10 +60,9 @@ export function DayStep({ serviceId, freeDays }) {
 
 function NoFreeDays() {
   return (
-    <p>
+    <p className="text-lead">
       Não há horas livres para marcar online nos próximos {bookingWindowDays}{' '}
-      dias. Para marcar, ligue para o{' '}
-      <PhoneLink className="inline-block py-2 font-bold" />.
+      dias. Para marcar, <PhoneLink className="font-bold" />.
     </p>
   )
 }

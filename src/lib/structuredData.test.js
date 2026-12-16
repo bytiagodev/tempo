@@ -79,6 +79,24 @@ describe('buildPhysiotherapyJsonLd', () => {
     ])
   })
 
+  it('says in its description that the clinic is fictitious', () => {
+    const { description } = buildPhysiotherapyJsonLd()
+
+    expect(description).toContain('Clínica fictícia')
+    expect(description).toContain('projeto de portefólio')
+  })
+
+  it('offers the online booking as the action, with the booking address', () => {
+    const { potentialAction } = JSON.parse(
+      JSON.stringify(buildPhysiotherapyJsonLd()),
+    )
+
+    expect(potentialAction['@type']).toBe('ReserveAction')
+    expect(potentialAction.target.urlTemplate).toBe(
+      'https://tempo.bytiago.com/marcar',
+    )
+  })
+
   it('has no person, image, rating, coordinates or insurer', () => {
     const keys = Object.keys(buildPhysiotherapyJsonLd())
 
@@ -86,11 +104,13 @@ describe('buildPhysiotherapyJsonLd', () => {
       '@context',
       '@type',
       'name',
+      'description',
       'url',
       'telephone',
       'address',
       'openingHoursSpecification',
       'areaServed',
+      'potentialAction',
     ])
   })
 })

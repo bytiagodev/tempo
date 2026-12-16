@@ -1,22 +1,33 @@
-export function SummaryList({ label, children }) {
+import { classNames } from '@/lib/classNames'
+
+export function SummaryList({ label, className, children }) {
   return (
-    <section
-      aria-label={label}
-      className="mb-8 rounded-card bg-background-alt px-4 py-2"
-    >
-      <dl className="divide-y divide-border">{children}</dl>
+    <section aria-label={label} className={className}>
+      <dl className="divide-y divide-border border-y border-border">
+        {children}
+      </dl>
     </section>
   )
 }
 
-export function SummaryRow({ term, value, action }) {
+export function SummaryRow({ term, value, action, large = false }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2">
-      <dt className="text-small text-ink-muted">{term}</dt>
-      <dd className="col-start-1 font-bold first-letter:uppercase">{value}</dd>
-      {action && (
-        <dd className="col-start-2 row-span-2 row-start-1">{action}</dd>
+    <div
+      className={classNames(
+        'grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-3',
+        large ? 'py-4' : 'min-h-12',
       )}
+    >
+      <dt className="text-small text-ink-muted">{term}</dt>
+      <dd
+        className={classNames(
+          'font-bold first-letter:uppercase',
+          large && 'text-lead',
+        )}
+      >
+        {value}
+      </dd>
+      {action && <dd>{action}</dd>}
     </div>
   )
 }

@@ -5,9 +5,9 @@ const baseClasses =
 
 const variantClasses = {
   primary:
-    'border-primary bg-primary text-surface not-disabled:not-aria-disabled:hover:border-primary-hover not-disabled:not-aria-disabled:hover:bg-primary-hover',
+    'border-action bg-action text-on-action not-disabled:not-aria-disabled:hover:border-action-hover not-disabled:not-aria-disabled:hover:bg-action-hover not-disabled:not-aria-disabled:hover:text-on-action-hover',
   secondary:
-    'border-primary bg-surface text-primary not-disabled:not-aria-disabled:hover:bg-primary-tint',
+    'border-ink text-ink not-disabled:not-aria-disabled:hover:bg-ink not-disabled:not-aria-disabled:hover:text-surface',
   danger:
     'border-danger bg-danger text-surface not-disabled:not-aria-disabled:hover:bg-surface not-disabled:not-aria-disabled:hover:text-danger not-disabled:not-aria-disabled:active:bg-danger-tint not-disabled:not-aria-disabled:active:text-danger',
 }

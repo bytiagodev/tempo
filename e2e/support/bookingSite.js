@@ -54,28 +54,45 @@ export async function openDetails(page, freeTime, patient) {
   await fillDetails(page, patient)
 }
 
-export async function findFreeTimes(page, serviceName, timeCount) {
-  const serviceId = findServiceId(serviceName)
-
+async function findLaterDays(page, serviceId) {
   await page.goto(bookingAddress({ serviceId }))
   await expect(stepHeading(page, 'Escolha o dia')).toBeVisible()
   const addresses = await dayLinks(page).evaluateAll((links) =>
     links.map((link) => link.getAttribute('href')),
   )
-  const laterDays = addresses
-    .slice(1, timeCount + 1)
+
+  return addresses
+    .slice(1)
     .map((address) =>
       new URL(address, 'http://site.invalid').searchParams.get('dia'),
     )
-  expect(laterDays).toHaveLength(timeCount)
+}
+
+export async function findFreeTimes(
+  page,
+  serviceName,
+  timeCount,
+  { minimumTimesPerDay = 1 } = {},
+) {
+  const serviceId = findServiceId(serviceName)
+  const laterDays = await findLaterDays(page, serviceId)
 
   const freeTimes = []
   for (const lisbonDay of laterDays) {
+    if (freeTimes.length === timeCount) break
+
     await page.goto(bookingAddress({ serviceId, lisbonDay }))
     await expect(stepHeading(page, 'Escolha a hora')).toBeVisible()
-    const time = await timeLinks(page).first().innerText()
-    freeTimes.push({ serviceId, lisbonDay, time })
+    const times = await timeLinks(page).allInnerTexts()
+    if (times.length >= minimumTimesPerDay) {
+      freeTimes.push({ serviceId, lisbonDay, time: times[0] })
+    }
   }
+
+  expect(
+    freeTimes,
+    `the stack offers fewer than ${timeCount} days with ${minimumTimesPerDay} or more free times`,
+  ).toHaveLength(timeCount)
 
   return freeTimes
 }

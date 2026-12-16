@@ -9,7 +9,7 @@ export function LoadingNotice() {
       className="pointer-events-none fixed inset-x-0 bottom-4 z-10 flex justify-center px-gutter"
     >
       {isLoading && (
-        <p className="rounded-pill border border-border-strong bg-surface px-4 py-2 font-bold shadow-overlay transition-opacity delay-300 starting:opacity-0">
+        <p className="rounded-control field-dark px-4 py-2 font-bold shadow-overlay transition-opacity delay-300 motion-reduce:transition-none starting:opacity-0">
           A carregar.
         </p>
       )}

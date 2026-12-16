@@ -268,11 +268,11 @@ describe('booking details', () => {
   it.each([
     [
       'too_many_bookings',
-      /Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas, ligue para o 000 000 000\./,
+      /Este telemóvel já tem 2 marcações futuras. Para marcar mais consultas, ligue para a clínica\./,
     ],
     [
       'failed',
-      /Não foi possível fazer a marcação. Tente de novo ou ligue para o 000 000 000\./,
+      /Não foi possível fazer a marcação. Tente de novo ou ligue para a clínica\./,
     ],
     ['service_unavailable', genericFailure],
     ['slot_unavailable', /Esta hora já não está livre\. Escolha outra\./],
@@ -350,6 +350,40 @@ describe('booking details', () => {
     expect(await screen.findByText(/nos próximos 28 dias/)).toBeInTheDocument()
   })
 
+  it('says the day is full when the refused time was the last one that day', async () => {
+    const nextMorning = {
+      starts_at: '2026-12-17T09:00:00+00:00',
+      ends_at: '2026-12-17T11:00:00+00:00',
+    }
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce({ booking: booking() })
+      .mockReturnValue({
+        booking: booking({
+          openIntervals: [openMorning, nextMorning],
+          busyIntervals: [openMorning],
+        }),
+      })
+    await renderPage({ loader, action: () => refused('slot_unavailable') })
+    await fillDetails()
+
+    await submit()
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Escolha o dia',
+    })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(heading).toHaveAccessibleDescription(
+      /Já não há horas livres nesse dia\. Escolha outro\./,
+    )
+    expect(
+      screen.getByRole('link', { name: /17 de dezembro/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: /16 de dezembro/ }),
+    ).not.toBeInTheDocument()
+  })
+
   it('goes where the new data says when the service is gone', async () => {
     const loader = vi
       .fn()
@@ -371,6 +405,7 @@ describe('booking details', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Alterar a hora' }))
     await userEvent.click(await screen.findByRole('link', { name: '09:30' }))
+    await screen.findByRole('heading', { name: 'Dados da marcação' })
 
     expect(nameInput()).toHaveValue('Ana Exemplo')
     expect(phoneInput()).toHaveValue('912345678')
@@ -438,12 +473,11 @@ describe('booking details', () => {
     expect(summary.queryByRole('link')).not.toBeInTheDocument()
     expect(screen.getByText('TP-AB12')).toHaveClass('select-all')
     expect(screen.getByText(/Guarde esta referência/)).toHaveTextContent(
-      'Guarde esta referência. Não enviamos email nem SMS. Para alterar ou cancelar, ligue para o 000 000 000.',
+      'Guarde esta referência. Não enviamos email nem SMS. Para alterar ou cancelar, ligue para a clínica.',
     )
-    expect(screen.getByRole('link', { name: '000 000 000' })).toHaveAttribute(
-      'href',
-      'tel:000000000',
-    )
+    expect(
+      screen.getByRole('link', { name: 'ligue para a clínica' }),
+    ).toHaveAttribute('href', 'tel:000000000')
     expect(
       screen.getByText(
         'Esta clínica é fictícia: a consulta não vai acontecer.',
@@ -611,6 +645,31 @@ describe('booking details', () => {
       ).toBeInTheDocument()
     },
   )
+
+  it('stays even when leaving is tried before the page shows the send', async () => {
+    let answer
+    let openRouter
+    const action = () => {
+      openRouter.navigate('/')
+      return new Promise((resolve) => {
+        answer = resolve
+      })
+    }
+    const { router } = await renderPage({
+      initialEntries: ['/', detailsPath],
+      action,
+    })
+    openRouter = router
+    await fillDetails()
+
+    await submit()
+    await waitFor(() => expect(submitButton()).toHaveTextContent('A enviar'))
+    await act(async () => answer(booked()))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Consulta marcada' }),
+    ).toBeInTheDocument()
+  })
 
   it('lets the visitor leave once a send has failed', async () => {
     const { router, answer } = await renderWhileSending()

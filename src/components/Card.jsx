@@ -14,7 +14,7 @@ export function Card({
   return (
     <div
       className={classNames(
-        'rounded-card border border-border bg-surface p-4 sm:p-6',
+        'rounded-card bg-background-alt p-4 sm:p-6',
         className,
       )}
       {...divProps}

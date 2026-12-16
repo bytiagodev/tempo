@@ -57,8 +57,27 @@ export function formatLisbonTime(instant) {
   return format(toLisbonDate(instant), 'HH:mm')
 }
 
-export function formatLisbonDay(lisbonDay) {
+export function formatTimeOfDay(timeOfDay) {
+  return timeOfDay.padStart(5, '0')
+}
+
+function formatDay(lisbonDay, pattern) {
   const midnight = toLisbonDate(lisbonMidnight(lisbonDay))
 
-  return format(midnight, "EEEE, d 'de' MMMM", { locale: pt })
+  return format(midnight, pattern, { locale: pt })
+}
+
+export function formatLisbonDay(lisbonDay) {
+  return formatDay(lisbonDay, "EEEE, d 'de' MMMM")
+}
+
+export function formatUpcomingLisbonDay(lisbonDay, now) {
+  const today = lisbonDayOf(now)
+
+  if (lisbonDay === today) return 'hoje'
+  if (lisbonDay === addDaysToLisbonDay(today, 1)) return 'amanhã'
+  if (lisbonDay < addDaysToLisbonDay(today, 7)) {
+    return formatDay(lisbonDay, 'EEEE').replace('-feira', '')
+  }
+  return formatDay(lisbonDay, "d 'de' MMMM")
 }
