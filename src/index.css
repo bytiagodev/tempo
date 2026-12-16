@@ -34,11 +34,11 @@
   --color-ink: #2e1428; /* on surface 16.84 */
   --color-ink-muted: #6a5265; /* on surface 6.98; on background-alt 6.26 */
 
-  --color-action: #f2542a; /* buttons only; white on it 3.45, never use; against surface 3.45 (non-text, 3:1) */
-  --color-on-action: #2e1428; /* on action 4.87 */
-  --color-action-hover: #2e1428;
-  --color-on-action-hover: #ffffff; /* on action-hover 16.84 */
-  --color-action-ink: #c8360f; /* links; on surface 5.26; on background-alt 4.72; on accent 2.81, never use */
+  --color-action: #2e1428; /* primary buttons; against surface 16.84 (non-text, 3:1) */
+  --color-on-action: #ffffff; /* on action 16.84 */
+  --color-action-hover: #f4a9b8;
+  --color-on-action-hover: #2e1428; /* on action-hover 8.99 */
+  --color-action-ink: #2e1428; /* links, always underlined; on surface 16.84; on background-alt 15.12 */
 
   --color-focus: #2e1428; /* on surface 16.84; on accent 8.99 */
   --color-border-strong: #8c7587; /* control edges; on surface 4.19; on background-alt 3.76 (non-text, 3:1) */
@@ -130,6 +130,8 @@
   --color-background-alt: #47263f; /* white on it 13.04 */
   --color-ink: #ffffff; /* on dark 16.84 */
   --color-ink-muted: #d9c3d2; /* on dark 10.17 */
+  --color-action: var(--color-accent); /* against dark 8.99 (non-text, 3:1) */
+  --color-on-action: var(--color-dark); /* on accent 8.99 */
   --color-action-hover: #ffffff;
   --color-on-action-hover: var(--color-dark);
   --color-action-ink: var(--color-accent); /* on dark 8.99 */
