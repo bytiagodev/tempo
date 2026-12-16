@@ -41,8 +41,11 @@ export function TreatedInjuries() {
         Lesões que tratamos
       </h2>
       <div className="grid gap-x-16 gap-y-12 md:grid-cols-[5fr_7fr]">
-        <InjuryGroup title="De repente" injuries={suddenInjuries} />
-        <InjuryGroup title="Aos poucos" injuries={gradualInjuries} />
+        <InjuryGroup title="Lesões súbitas" injuries={suddenInjuries} />
+        <InjuryGroup
+          title="Lesões por esforço repetido"
+          injuries={gradualInjuries}
+        />
       </div>
       <p className="mt-12">
         Não vê aqui a sua lesão? <PhoneLink startsSentence /> e pergunte.
