@@ -6,12 +6,12 @@ import { chronicPainPage, sportsInjuriesPage } from '@/lib/publicPages'
 
 export function TreatmentRoutes() {
   return (
-    <div className="grid gap-y-12 py-16 [--photo-height:16rem] [--photo-overlap:calc(var(--photo-height)/tan(var(--cut-angle))/2-0.5rem)] md:grid-cols-[7fr_5fr] md:py-24 md:[--photo-height:22rem] lg:[--photo-height:30rem]">
+    <div className="grid gap-y-12 py-16 [--photo-height:16rem] [--photo-overlap:calc(var(--photo-height)/tan(var(--cut-angle))/2-0.5rem)] md:grid-cols-[min(7/12*100%,50%+13rem-var(--spacing-gutter))_1fr] md:py-24 md:[--photo-height:22rem] lg:[--photo-height:max(30rem,24vw)]">
       <TreatmentRoute
         page={sportsInjuriesPage}
         photo={homePhotos.floorExercise}
         photoSizes="(min-width: 48rem) 68vw, 100vw"
-        photoClasses="angle-cut-right object-[50%_15%]"
+        photoClasses="angle-cut-right object-[50%_15%] min-[100rem]:object-[50%_10%]"
         frameClasses="md:-mr-(--photo-overlap)"
         textClasses="md:pr-12 md:pl-[max(var(--spacing-gutter),calc(50vw-40rem+var(--spacing-gutter)))]"
       >
@@ -22,7 +22,7 @@ export function TreatmentRoutes() {
         page={chronicPainPage}
         photo={homePhotos.backTreatment}
         photoSizes="(min-width: 48rem) 52vw, 100vw"
-        photoClasses="angle-cut-left object-[40%_50%]"
+        photoClasses="angle-cut-left object-[40%_50%] min-[100rem]:object-[40%_35%]"
         frameClasses="md:-ml-(--photo-overlap)"
         textClasses="md:pr-[max(var(--spacing-gutter),calc(50vw-40rem+var(--spacing-gutter)))] md:pl-30"
       >

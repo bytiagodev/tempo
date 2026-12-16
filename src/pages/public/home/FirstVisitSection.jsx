@@ -26,7 +26,7 @@ export function FirstVisitSection() {
       aria-labelledby="primeira-consulta"
       className="relative field-dark lg:min-h-170"
     >
-      <div className="angle-frame h-72 md:h-112 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[56%]">
+      <div className="angle-frame h-72 md:h-112 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:angle-photo-beside-text">
         <Photo
           photo={homePhotos.kneeHands}
           sizes="(min-width: 64rem) 56vw, 100vw"

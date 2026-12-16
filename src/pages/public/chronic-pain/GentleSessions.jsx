@@ -8,7 +8,7 @@ export function GentleSessions() {
       <Photo
         photo={chronicPainPhotos.backHands}
         sizes="100vw"
-        className="h-auto w-full object-cover xl:h-144"
+        className="h-auto w-full object-cover xl:h-[max(36rem,27vw)] min-[100rem]:object-[50%_10%]"
       />
       <Container className="py-16 md:py-24">
         <h2

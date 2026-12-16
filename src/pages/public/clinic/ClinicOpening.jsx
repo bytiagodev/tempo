@@ -19,7 +19,7 @@ export function ClinicOpening() {
         photo={clinicPhotos.roomTreatment}
         sizes="100vw"
         isFirstScreen
-        className="block h-[min(18rem,62vw)] w-full object-cover object-[50%_38%] md:h-112 lg:h-[min(45rem,50vw)]"
+        className="block h-[min(18rem,62vw)] w-full object-cover object-[50%_38%] md:h-112 lg:h-[max(min(45rem,50vw),44vw)] min-[100rem]:object-[50%_29%]"
       />
     </>
   )

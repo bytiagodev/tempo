@@ -34,7 +34,7 @@ function AngledStage({ children }) {
           photo={homePhotos.kneeAssessment}
           sizes="(min-width: 64rem) 62vw, 90vw"
           isFirstScreen
-          className="size-full object-cover object-[0%_50%] angle-cut-left lg:object-[60%_50%]"
+          className="size-full object-cover object-[0%_50%] angle-cut-left lg:object-[60%_50%] min-[100rem]:object-[60%_22%]"
         />
       </div>
       <div aria-hidden="true" className="angle-stage-rise bg-dark" />

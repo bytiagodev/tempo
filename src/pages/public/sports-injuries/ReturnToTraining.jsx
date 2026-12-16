@@ -34,7 +34,7 @@ export function ReturnToTraining() {
         <Photo
           photo={sportsInjuriesPhotos.shoulderMobility}
           sizes="(min-width: 80rem) 64vw, 100vw"
-          className="size-full object-cover object-[30%_30%] angle-cut-right"
+          className="size-full object-cover object-[30%_30%] angle-cut-right min-[100rem]:object-[30%_22%]"
         />
       </div>
       <div className="px-gutter py-12 xl:relative xl:px-0 xl:pt-20 xl:pb-0">
