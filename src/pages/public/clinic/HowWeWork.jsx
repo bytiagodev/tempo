@@ -9,7 +9,7 @@ const workingPrinciples = [
   {
     title: 'Um plano que se percebe',
     description:
-      'Dizemos o que encontrámos e o que propomos, em palavras de todos os dias. Os passos seguintes decidem-se em conjunto.',
+      'Dizemos o que encontrámos e o que propomos, em palavras do dia a dia. Os passos seguintes decidem-se em conjunto.',
   },
   {
     title: 'A mesma fisioterapeuta do início ao fim',
