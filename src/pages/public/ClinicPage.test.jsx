@@ -43,6 +43,26 @@ describe('ClinicPage', () => {
     ).toBeVisible()
   })
 
+  it('says what the physiotherapist has experience in', async () => {
+    renderAt(clinicPage.path)
+
+    expect(
+      await screen.findByText(
+        'Dez anos de experiência em lesões desportivas e dor crónica.',
+      ),
+    ).toBeVisible()
+  })
+
+  it('shows no licence number or register link while there is none', async () => {
+    renderAt(clinicPage.path)
+    await screen.findByRole('heading', { level: 1 })
+
+    expect(screen.queryByText(/Cédula profissional/)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: /registo da Ordem/ }),
+    ).not.toBeInTheDocument()
+  })
+
   it('sends the old address of the Joana page to the clinic page', async () => {
     const router = renderAt('/a-joana')
 
