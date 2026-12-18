@@ -58,6 +58,11 @@ test('reception cannot change the services or the working hours', async () => {
 
 test('a signed-out visitor reads no patients, appointments or staff', async () => {
   const visitor = createVisitorClient()
+  const { data: publicServices, error: servicesError } = await visitor
+    .from('services')
+    .select('id')
+  expect(servicesError).toBeNull()
+  expect(publicServices).not.toEqual([])
 
   for (const table of ['patients', 'appointments', 'staff']) {
     const { data } = await visitor.from(table).select('*')
