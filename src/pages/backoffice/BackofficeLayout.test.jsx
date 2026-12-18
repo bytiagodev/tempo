@@ -32,6 +32,8 @@ function succeed() {
   return replace('/gestao/entrar')
 }
 
+const emptyDashboardLoader = async () => ({ dashboard: null })
+
 function renderBackoffice({
   session,
   path = '/gestao',
@@ -40,7 +42,7 @@ function renderBackoffice({
   const readStaffSession = vi.fn(async () => session)
   const router = createMemoryRouter(
     [
-      createBackofficeRoutes(readStaffSession),
+      createBackofficeRoutes(readStaffSession, emptyDashboardLoader),
       { path: '/gestao/entrar', Component: () => <p>Página de entrada</p> },
       { path: '/gestao/sair', action: signOutAction },
     ],
@@ -188,7 +190,7 @@ describe('signing out', () => {
     const readStaffSession = vi.fn(async () => session)
     const router = createMemoryRouter(
       [
-        createBackofficeRoutes(readStaffSession),
+        createBackofficeRoutes(readStaffSession, emptyDashboardLoader),
         { path: '/gestao/entrar', Component: () => <p>Página de entrada</p> },
       ],
       { initialEntries: ['/gestao/agenda'] },
@@ -272,7 +274,7 @@ describe('refusals inside the layout', () => {
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValue(admin)
     const router = createMemoryRouter(
-      [createBackofficeRoutes(readStaffSession)],
+      [createBackofficeRoutes(readStaffSession, emptyDashboardLoader)],
       { initialEntries: ['/gestao/agenda'] },
     )
     render(<RouterProvider router={router} />)

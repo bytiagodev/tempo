@@ -3,6 +3,8 @@ import { HomePage } from '@/pages/public/HomePage'
 import { PublicLayout } from '@/pages/public/PublicLayout'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
 import { ClinicPage } from '@/pages/public/ClinicPage'
+import { fetchDashboardRows } from '@/lib/dashboardData'
+import { createDashboardLoader } from '@/lib/dashboardLoader'
 import { fetchHomeData } from '@/lib/homeData'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { redirectToClinicPage } from '@/lib/legacyRedirects'
@@ -96,7 +98,10 @@ export const router = createBrowserRouter([
           { path: '*', Component: NotFoundPage },
         ],
       },
-      createBackofficeRoutes(readStaffSession),
+      createBackofficeRoutes(
+        readStaffSession,
+        createDashboardLoader(fetchDashboardRows),
+      ),
       {
         path: '/gestao/entrar',
         HydrateFallback: BackofficeFallback,

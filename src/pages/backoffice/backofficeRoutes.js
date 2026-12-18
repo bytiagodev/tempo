@@ -43,8 +43,11 @@ async function loadNotFoundPage() {
     .BackofficeNotFoundPage
 }
 
-function pageRoute(route, loadComponent) {
-  return { ...route, lazy: { Component: loadComponent } }
+function pageRoute(route, loadComponent, loader) {
+  const lazy = { Component: loadComponent }
+  if (loader) lazy.loader = async () => loader
+
+  return { ...route, lazy }
 }
 
 function adminOnlyRoute(path, page, loadComponent) {
@@ -54,7 +57,7 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
-export function createBackofficeRoutes(readStaffSession) {
+export function createBackofficeRoutes(readStaffSession, loadDashboard) {
   return {
     path: '/gestao',
     middleware: [createBackofficeGuard(readStaffSession)],
@@ -63,7 +66,7 @@ export function createBackofficeRoutes(readStaffSession) {
     HydrateFallback: BackofficeFallback,
     lazy: { Component: loadLayout, ErrorBoundary: loadAccessError },
     children: [
-      pageRoute({ index: true }, loadDashboardPage),
+      pageRoute({ index: true }, loadDashboardPage, loadDashboard),
       pageRoute({ path: 'agenda' }, loadAgendaPage),
       pageRoute({ path: 'pacientes' }, loadPatientPage),
       pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
