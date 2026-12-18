@@ -39,6 +39,60 @@ describe('createSignInAction', () => {
     expect(response.headers.get('Location')).toBe('/gestao')
   })
 
+  it('replaces the history entry instead of adding one', async () => {
+    signInWithPassword.mockResolvedValue('signed_in')
+
+    const response = await createSignInAction()(
+      requestWith({ email: 'a@example.com', password: 'x' }),
+    )
+
+    expect(response.headers.get('X-Remix-Replace')).toBe('true')
+  })
+
+  it('returns to the page asked for, with its query string', async () => {
+    signInWithPassword.mockResolvedValue('signed_in')
+
+    const response = await createSignInAction()(
+      requestWith({
+        email: 'a@example.com',
+        password: 'x',
+        volta: '/gestao/agenda?dia=2026-12-21',
+      }),
+    )
+
+    expect(response.headers.get('Location')).toBe(
+      '/gestao/agenda?dia=2026-12-21',
+    )
+  })
+
+  it.each([
+    ['//evil.example'],
+    ['https://evil.example/gestao'],
+    ['/\\evil.example'],
+    ['%2F%2Fevil.example'],
+    ['/gestao/../evil'],
+    ['/gestao/entrar'],
+    [''],
+  ])('ignores the hostile return address %j', async (volta) => {
+    signInWithPassword.mockResolvedValue('signed_in')
+
+    const response = await createSignInAction()(
+      requestWith({ email: 'a@example.com', password: 'x', volta }),
+    )
+
+    expect(response.headers.get('Location')).toBe('/gestao')
+  })
+
+  it('sends a profile button to the backoffice home whatever the address', async () => {
+    signInWithPassword.mockResolvedValue('signed_in')
+
+    const response = await createSignInAction(profiles)(
+      requestWith({ profile: 'admin', volta: '/gestao/agenda' }),
+    )
+
+    expect(response.headers.get('Location')).toBe('/gestao')
+  })
+
   it('returns the outcome when the sign-in fails', async () => {
     signInWithPassword.mockResolvedValue('wrong_details')
 

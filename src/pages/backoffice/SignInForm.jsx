@@ -3,9 +3,10 @@ import { useForm } from 'react-hook-form'
 import { Button } from '@/components/Button'
 import { Field } from '@/components/Field'
 import { Input } from '@/components/Input'
+import { returnQueryName } from '@/lib/returnAddress'
 import { signInSchema } from '@/lib/signInValidation'
 
-export function SignInForm({ signIn }) {
+export function SignInForm({ signIn, returnAddress = null }) {
   const { register, handleSubmit, formState } = useForm({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: '', password: '' },
@@ -15,7 +16,13 @@ export function SignInForm({ signIn }) {
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(signIn.send)}
+      onSubmit={handleSubmit((fields) =>
+        signIn.send(
+          returnAddress === null
+            ? fields
+            : { ...fields, [returnQueryName]: returnAddress },
+        ),
+      )}
       className="flex flex-col gap-4"
     >
       <Field label="Email" error={errors.email?.message}>

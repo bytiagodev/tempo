@@ -83,6 +83,37 @@ describe('/gestao/entrar', () => {
     ])
   })
 
+  it('sends the address asked for from the query string with the details', async () => {
+    const received = []
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/gestao/entrar',
+          Component: SignInPage,
+          action: async ({ request }) => {
+            received.push(await readFields(request))
+            return null
+          },
+        },
+      ],
+      { initialEntries: ['/gestao/entrar?volta=%2Fgestao%2Fagenda%3Fdia%3D1'] },
+    )
+    render(<RouterProvider router={router} />)
+    const user = userEvent.setup()
+
+    await fillAndSubmit(user, { email: 'ana@example.com', password: 'segredo' })
+
+    await waitFor(() =>
+      expect(received).toEqual([
+        {
+          email: 'ana@example.com',
+          password: 'segredo',
+          volta: '/gestao/agenda?dia=1',
+        },
+      ]),
+    )
+  })
+
   it('shows the wrong details message and keeps the email', async () => {
     renderSignIn(() => ({ outcome: 'wrong_details' }))
     const user = userEvent.setup()
