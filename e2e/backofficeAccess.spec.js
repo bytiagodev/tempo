@@ -10,6 +10,7 @@ import {
   wrongDetailsMessage,
 } from './support/backofficeSignIn.js'
 
+const defaultReturnAddress = '/gestao'
 const backofficeAddresses = [
   '/gestao',
   '/gestao/agenda?dia=2030-01-07',
@@ -59,7 +60,8 @@ test('a signed-out visitor lands on the sign-in page from every backoffice addre
 
     const signInUrl = new URL(page.url())
     expect(signInUrl.pathname).toBe('/gestao/entrar')
-    expect(signInUrl.searchParams.get('volta')).toBe(address)
+    const returnAddress = address === defaultReturnAddress ? null : address
+    expect(signInUrl.searchParams.get('volta')).toBe(returnAddress)
     await expect(sidebarMenu(page)).toHaveCount(0)
     await expect(page.getByRole('navigation', { name: 'Menu' })).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
