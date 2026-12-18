@@ -195,7 +195,7 @@ describe('signing out', () => {
       ],
       { initialEntries: ['/gestao/agenda'] },
     )
-    render(<RouterProvider router={router} />)
+    await act(async () => render(<RouterProvider router={router} />))
     await findPageHeading('Agenda')
 
     session = signedOut
@@ -210,10 +210,9 @@ describe('signing out', () => {
   })
 
   it('leaves the page alone when it is shown for the first time', async () => {
-    const { readStaffSession } = renderBackoffice({
-      session: admin,
-      path: '/gestao/agenda',
-    })
+    const { readStaffSession } = await act(async () =>
+      renderBackoffice({ session: admin, path: '/gestao/agenda' }),
+    )
     await findPageHeading('Agenda')
     const readsBefore = readStaffSession.mock.calls.length
 
