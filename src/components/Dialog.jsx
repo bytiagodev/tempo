@@ -8,6 +8,8 @@ const placementClasses = {
     'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg bg-surface p-4 text-ink shadow-overlay sm:p-6',
   fullScreen:
     'field-accent m-0 h-dvh max-h-none w-full max-w-none px-gutter py-3',
+  sheet:
+    'm-0 ml-auto h-dvh max-h-none w-[min(22rem,100%)] max-w-none border-l-2 border-ink bg-surface p-4 text-ink',
 }
 
 export function Dialog({

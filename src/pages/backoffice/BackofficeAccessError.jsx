@@ -6,22 +6,22 @@ import {
 } from 'react-router'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
-import { Container } from '@/components/Container'
 import { PageMetadata } from '@/components/PageMetadata'
 import { refusalReasons } from '@/lib/backofficeGuard'
 import { buildPageTitle } from '@/lib/pageTitle'
+import { backofficePath } from '@/lib/returnAddress'
+import { BackofficeFrame } from '@/pages/backoffice/BackofficeFrame'
+import { PageHeading } from '@/pages/backoffice/PageHeading'
 import { ErrorPage } from '@/pages/ErrorPage'
 
 function AccessMessage({ title, children, actions }) {
   return (
-    <main>
+    <>
       <PageMetadata title={buildPageTitle(title)} />
-      <Container className="pt-6 pb-16 sm:py-16">
-        <h1 className="mb-4 font-display text-heading-1">{title}</h1>
-        <p className="mb-6 max-w-reading text-lead">{children}</p>
-        {actions}
-      </Container>
-    </main>
+      <PageHeading>{title}</PageHeading>
+      <p className="mb-6 max-w-reading">{children}</p>
+      {actions}
+    </>
   )
 }
 
@@ -43,30 +43,43 @@ function RetryAccessCheck() {
   )
 }
 
+function AdminOnlyMessage() {
+  return (
+    <AccessMessage
+      title="Sem acesso a esta página"
+      actions={<ButtonLink to={backofficePath}>Voltar ao Painel</ButtonLink>}
+    >
+      Só a Joana pode abrir esta página.
+    </AccessMessage>
+  )
+}
+
+function NotStaffMessage() {
+  return (
+    <AccessMessage title="Sem acesso à gestão">
+      Esta conta não tem acesso à gestão.
+    </AccessMessage>
+  )
+}
+
+const refusalPages = {
+  [refusalReasons.adminOnly]: AdminOnlyMessage,
+  [refusalReasons.notStaff]: NotStaffMessage,
+  [refusalReasons.checkFailed]: RetryAccessCheck,
+}
+
 export function BackofficeAccessError() {
   const error = useRouteError()
-  const reason = isRouteErrorResponse(error) ? error.data?.reason : undefined
+  const refusal = isRouteErrorResponse(error) ? error.data : undefined
+  const RefusalPage = Object.hasOwn(refusalPages, refusal?.reason)
+    ? refusalPages[refusal.reason]
+    : null
 
-  if (reason === refusalReasons.adminOnly) {
-    return (
-      <AccessMessage
-        title="Sem acesso a esta página"
-        actions={<ButtonLink to="/gestao">Voltar ao Painel</ButtonLink>}
-      >
-        Só a Joana pode abrir esta página.
-      </AccessMessage>
-    )
-  }
+  if (!RefusalPage) return <ErrorPage />
 
-  if (reason === refusalReasons.notStaff) {
-    return (
-      <AccessMessage title="Sem acesso à gestão">
-        Esta conta não tem acesso à gestão.
-      </AccessMessage>
-    )
-  }
-
-  if (reason === refusalReasons.checkFailed) return <RetryAccessCheck />
-
-  return <ErrorPage />
+  return (
+    <BackofficeFrame staff={refusal.staff ?? null}>
+      <RefusalPage />
+    </BackofficeFrame>
+  )
 }

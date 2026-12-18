@@ -98,7 +98,7 @@ describe('requirePageAccess', () => {
     }
 
     expect(thrown.init.status).toBe(403)
-    expect(thrown.data).toEqual({ reason: 'admin_only' })
+    expect(thrown.data).toEqual({ reason: 'admin_only', staff: reception })
   })
 
   it('lets reception through on a shared page', () => {

@@ -10,8 +10,8 @@ export const refusalReasons = {
   checkFailed: 'check_failed',
 }
 
-function refuse(reason, status) {
-  return data({ reason }, { status })
+function refuse(reason, status, details) {
+  return data({ reason, ...details }, { status })
 }
 
 async function readSessionOrRefuse(readStaffSession) {
@@ -42,7 +42,7 @@ export function requirePageAccess(page) {
     const staff = context.get(staffContext)
 
     if (!canOpenPage(staff.role, page)) {
-      throw refuse(refusalReasons.adminOnly, 403)
+      throw refuse(refusalReasons.adminOnly, 403, { staff })
     }
   }
 }
