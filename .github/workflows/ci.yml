@@ -98,7 +98,7 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: supabase/setup-cli@v3
-      - run: supabase start -x studio,imgproxy,mailpit,realtime,storage-api,postgres-meta,edge-runtime,logflare,vector,supavisor
+      - run: supabase start -x studio,imgproxy,realtime,storage-api,postgres-meta,edge-runtime,logflare,vector,supavisor
       - name: Create the demo users twice and check the staff rows
         run: |
           supabase status -o env > "$RUNNER_TEMP/local.env"
@@ -113,4 +113,14 @@ jobs:
           echo "$second_run"
           test "$(echo "$second_run" | grep -c 'already there')" = 2
           test "$(psql "$DB_URL" -tA -c 'select string_agg(role::text, $$,$$ order by role) from public.staff')" = 'admin,rececao'
+          test "$(psql "$DB_URL" -tA -c 'select count(*) from auth.users')" = 2
+      - name: Check that a visitor cannot change the demo accounts
+        run: |
+          set -a
+          . "$RUNNER_TEMP/local.env"
+          set +a
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          export SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          npm run --silent check-demo-accounts
           test "$(psql "$DB_URL" -tA -c 'select count(*) from auth.users')" = 2
