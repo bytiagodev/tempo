@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
+import { createMemoryRouter, redirect } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it, vi } from 'vitest'
 import { DemoSignInPage } from '@/pages/backoffice/DemoSignInPage'
@@ -71,17 +71,16 @@ describe('/gestao/entrar', () => {
     const received = []
     renderSignIn(async ({ request }) => {
       received.push(await readFields(request))
-      return { redirect: true }
+      return redirect('/gestao')
     })
     const user = userEvent.setup()
 
     await fillAndSubmit(user, { email: 'ana@example.com', password: 'segredo' })
 
-    await waitFor(() => expect(received).toHaveLength(1))
-    expect(received[0]).toEqual({
-      email: 'ana@example.com',
-      password: 'segredo',
-    })
+    expect(await screen.findByText('Painel')).toBeInTheDocument()
+    expect(received).toEqual([
+      { email: 'ana@example.com', password: 'segredo' },
+    ])
   })
 
   it('shows the wrong details message and keeps the email', async () => {
