@@ -4,8 +4,8 @@ export const backofficePages = [
   'painel',
   'agenda',
   'pacientes',
-  'horario',
   'ausencias',
+  'horario',
   'servicos',
 ]
 
