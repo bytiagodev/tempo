@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "demo-users": "node scripts/create-demo-users.js"
+    "demo-users": "node scripts/create-demo-users.js",
+    "check-demo-accounts": "node scripts/check-demo-accounts.js"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
