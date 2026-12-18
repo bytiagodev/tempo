@@ -224,14 +224,14 @@ describe('when loading fails', () => {
 })
 
 describe('staying correct while open', () => {
-  function loaderWithCalls() {
+  async function openPage() {
     const loader = vi.fn(async () => ({ dashboard: dashboardFor({}) }))
-    renderPage(loader)
+    await act(async () => renderPage(loader))
     return loader
   }
 
   it('loads again when the window is looked at again', async () => {
-    const loader = loaderWithCalls()
+    const loader = await openPage()
     await screen.findByText('Sem consultas hoje.')
     const loadsBefore = loader.mock.calls.length
 
@@ -244,7 +244,7 @@ describe('staying correct while open', () => {
 
   it('loads again every five minutes while it stays open', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
-    const loader = loaderWithCalls()
+    const loader = await openPage()
     await screen.findByText('Sem consultas hoje.')
     const loadsBefore = loader.mock.calls.length
 
