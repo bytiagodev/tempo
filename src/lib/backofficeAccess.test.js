@@ -39,8 +39,8 @@ describe('pagesForRole', () => {
       'painel',
       'agenda',
       'pacientes',
-      'horario',
       'ausencias',
+      'horario',
       'servicos',
     ])
   })
