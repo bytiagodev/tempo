@@ -3,6 +3,8 @@ import { readLocalStack } from './e2e/support/localStack.js'
 
 readLocalStack()
 
+const desktopOnlySpecs = ['backofficeAccess.spec.js', 'backofficeData.spec.js']
+
 const host = '127.0.0.1'
 const port = 4173
 const siteUrl = `http://${host}:${port}`
@@ -18,11 +20,20 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'phone-chromium', use: devices['Pixel 7'] },
+    {
+      name: 'phone-chromium',
+      use: devices['Pixel 7'],
+      testIgnore: desktopOnlySpecs,
+    },
     {
       name: 'phone-webkit',
       use: devices['iPhone 15'],
       testMatch: 'booking.spec.js',
+    },
+    {
+      name: 'desktop-chromium',
+      use: devices['Desktop Chrome'],
+      testMatch: desktopOnlySpecs,
     },
   ],
   webServer: {
