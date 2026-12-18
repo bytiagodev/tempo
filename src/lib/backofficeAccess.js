@@ -9,7 +9,7 @@ export const backofficePages = [
   'servicos',
 ]
 
-const adminOnlyPages = ['horario', 'servicos']
+const adminOnlyPages = ['horario']
 
 export function isStaffRole(role) {
   return Object.values(staffRoles).includes(role)
