@@ -3,22 +3,55 @@ import {
   loadStaff,
   requirePageAccess,
 } from '@/lib/backofficeGuard'
-import { AgendaPage } from '@/pages/backoffice/AgendaPage'
-import { BackofficeAccessError } from '@/pages/backoffice/BackofficeAccessError'
-import { BackofficeLayout } from '@/pages/backoffice/BackofficeLayout'
-import { DashboardPage } from '@/pages/backoffice/DashboardPage'
-import { PatientPage } from '@/pages/backoffice/PatientPage'
-import { ServicesPage } from '@/pages/backoffice/ServicesPage'
-import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
-import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
+import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 
-function adminOnlyRoute(path, page, Component) {
-  return {
-    path,
-    middleware: [requirePageAccess(page)],
-    ErrorBoundary: BackofficeAccessError,
-    Component,
-  }
+async function loadLayout() {
+  return (await import('@/pages/backoffice/BackofficeLayout')).BackofficeLayout
+}
+
+async function loadAccessError() {
+  return (await import('@/pages/backoffice/BackofficeAccessError'))
+    .BackofficeAccessError
+}
+
+async function loadDashboardPage() {
+  return (await import('@/pages/backoffice/DashboardPage')).DashboardPage
+}
+
+async function loadAgendaPage() {
+  return (await import('@/pages/backoffice/AgendaPage')).AgendaPage
+}
+
+async function loadPatientPage() {
+  return (await import('@/pages/backoffice/PatientPage')).PatientPage
+}
+
+async function loadTimeOffPage() {
+  return (await import('@/pages/backoffice/TimeOffPage')).TimeOffPage
+}
+
+async function loadWorkingHoursPage() {
+  return (await import('@/pages/backoffice/WorkingHoursPage')).WorkingHoursPage
+}
+
+async function loadServicesPage() {
+  return (await import('@/pages/backoffice/ServicesPage')).ServicesPage
+}
+
+async function loadNotFoundPage() {
+  return (await import('@/pages/backoffice/BackofficeNotFoundPage'))
+    .BackofficeNotFoundPage
+}
+
+function pageRoute(route, loadComponent) {
+  return { ...route, lazy: { Component: loadComponent } }
+}
+
+function adminOnlyRoute(path, page, loadComponent) {
+  return pageRoute(
+    { path, middleware: [requirePageAccess(page)] },
+    loadComponent,
+  )
 }
 
 export function createBackofficeRoutes(readStaffSession) {
@@ -27,16 +60,17 @@ export function createBackofficeRoutes(readStaffSession) {
     middleware: [createBackofficeGuard(readStaffSession)],
     loader: loadStaff,
     shouldRevalidate: () => true,
-    ErrorBoundary: BackofficeAccessError,
-    Component: BackofficeLayout,
+    HydrateFallback: BackofficeFallback,
+    lazy: { Component: loadLayout, ErrorBoundary: loadAccessError },
     children: [
-      { index: true, Component: DashboardPage },
-      { path: 'agenda', Component: AgendaPage },
-      { path: 'pacientes', Component: PatientPage },
-      { path: 'pacientes/:id', Component: PatientPage },
-      adminOnlyRoute('horario', 'horario', WorkingHoursPage),
-      { path: 'ausencias', Component: TimeOffPage },
-      adminOnlyRoute('servicos', 'servicos', ServicesPage),
+      pageRoute({ index: true }, loadDashboardPage),
+      pageRoute({ path: 'agenda' }, loadAgendaPage),
+      pageRoute({ path: 'pacientes' }, loadPatientPage),
+      pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
+      adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),
+      pageRoute({ path: 'ausencias' }, loadTimeOffPage),
+      adminOnlyRoute('servicos', 'servicos', loadServicesPage),
+      pageRoute({ path: '*' }, loadNotFoundPage),
     ],
   }
 }

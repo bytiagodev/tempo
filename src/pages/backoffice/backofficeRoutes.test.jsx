@@ -2,8 +2,19 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { createBackofficeRoutes } from '@/pages/backoffice/backofficeRoutes'
+
+beforeAll(async () => {
+  await Promise.all([
+    import('@/pages/backoffice/BackofficeLayout'),
+    import('@/pages/backoffice/BackofficeAccessError'),
+    import('@/pages/backoffice/AgendaPage'),
+    import('@/pages/backoffice/TimeOffPage'),
+    import('@/pages/backoffice/WorkingHoursPage'),
+    import('@/pages/backoffice/ServicesPage'),
+  ])
+}, 30000)
 
 const admin = {
   status: 'staff',

@@ -14,7 +14,9 @@ import {
 import { SportsInjuriesPage } from '@/pages/public/SportsInjuriesPage'
 import { BookingFallback } from '@/pages/booking/BookingFallback'
 import { createBackofficeRoutes } from '@/pages/backoffice/backofficeRoutes'
+import { signOutPath } from '@/lib/signOutAction'
 import { readStaffSession } from '@/lib/staffSession'
+import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { RootLayout } from '@/pages/RootLayout'
@@ -56,6 +58,10 @@ function loadDemoSignInRoute() {
   return import('@/pages/backoffice/demoSignInRoute')
 }
 
+function loadSignOutRoute() {
+  return import('@/pages/backoffice/signOutRoute')
+}
+
 giveCurrentHistoryEntryAKey()
 
 export const router = createBrowserRouter([
@@ -91,8 +97,21 @@ export const router = createBrowserRouter([
         ],
       },
       createBackofficeRoutes(readStaffSession),
-      { path: '/gestao/entrar', lazy: loadSignInRoute },
-      { path: '/demo', lazy: loadDemoSignInRoute },
+      {
+        path: '/gestao/entrar',
+        HydrateFallback: BackofficeFallback,
+        lazy: loadSignInRoute,
+      },
+      {
+        path: '/demo',
+        HydrateFallback: BackofficeFallback,
+        lazy: loadDemoSignInRoute,
+      },
+      {
+        path: signOutPath,
+        HydrateFallback: BackofficeFallback,
+        lazy: loadSignOutRoute,
+      },
       { path: '/design-system', lazy: loadDesignSystemPage },
     ],
   },
