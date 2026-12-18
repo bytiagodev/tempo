@@ -13,13 +13,8 @@ import {
 } from '@/pages/public/PricesContactPage'
 import { SportsInjuriesPage } from '@/pages/public/SportsInjuriesPage'
 import { BookingFallback } from '@/pages/booking/BookingFallback'
-import { BackofficeLayout } from '@/pages/backoffice/BackofficeLayout'
-import { DashboardPage } from '@/pages/backoffice/DashboardPage'
-import { AgendaPage } from '@/pages/backoffice/AgendaPage'
-import { PatientPage } from '@/pages/backoffice/PatientPage'
-import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
-import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
-import { ServicesPage } from '@/pages/backoffice/ServicesPage'
+import { createBackofficeRoutes } from '@/pages/backoffice/backofficeRoutes'
+import { readStaffSession } from '@/lib/staffSession'
 import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { RootLayout } from '@/pages/RootLayout'
@@ -95,19 +90,7 @@ export const router = createBrowserRouter([
           { path: '*', Component: NotFoundPage },
         ],
       },
-      {
-        path: '/gestao',
-        Component: BackofficeLayout,
-        children: [
-          { index: true, Component: DashboardPage },
-          { path: 'agenda', Component: AgendaPage },
-          { path: 'pacientes', Component: PatientPage },
-          { path: 'pacientes/:id', Component: PatientPage },
-          { path: 'horario', Component: WorkingHoursPage },
-          { path: 'ausencias', Component: TimeOffPage },
-          { path: 'servicos', Component: ServicesPage },
-        ],
-      },
+      createBackofficeRoutes(readStaffSession),
       { path: '/gestao/entrar', lazy: loadSignInRoute },
       { path: '/demo', lazy: loadDemoSignInRoute },
       { path: '/design-system', lazy: loadDesignSystemPage },
