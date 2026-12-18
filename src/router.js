@@ -3,6 +3,8 @@ import { HomePage } from '@/pages/public/HomePage'
 import { PublicLayout } from '@/pages/public/PublicLayout'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
 import { ClinicPage } from '@/pages/public/ClinicPage'
+import { fetchDashboardRows } from '@/lib/dashboardData'
+import { createDashboardLoader } from '@/lib/dashboardLoader'
 import { fetchHomeData } from '@/lib/homeData'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { redirectToClinicPage } from '@/lib/legacyRedirects'
@@ -13,14 +15,10 @@ import {
 } from '@/pages/public/PricesContactPage'
 import { SportsInjuriesPage } from '@/pages/public/SportsInjuriesPage'
 import { BookingFallback } from '@/pages/booking/BookingFallback'
-import { BackofficeLayout } from '@/pages/backoffice/BackofficeLayout'
-import { DashboardPage } from '@/pages/backoffice/DashboardPage'
-import { AgendaPage } from '@/pages/backoffice/AgendaPage'
-import { PatientPage } from '@/pages/backoffice/PatientPage'
-import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
-import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
-import { ServicesPage } from '@/pages/backoffice/ServicesPage'
-import { SignInPage } from '@/pages/backoffice/SignInPage'
+import { createBackofficeRoutes } from '@/pages/backoffice/backofficeRoutes'
+import { signOutPath } from '@/lib/signOutAction'
+import { readStaffSession } from '@/lib/staffSession'
+import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { RootLayout } from '@/pages/RootLayout'
@@ -52,6 +50,18 @@ function loadBookingRoute() {
 
 function loadConfirmationRoute() {
   return import('@/pages/booking/confirmationRoute')
+}
+
+function loadSignInRoute() {
+  return import('@/pages/backoffice/signInRoute')
+}
+
+function loadDemoSignInRoute() {
+  return import('@/pages/backoffice/demoSignInRoute')
+}
+
+function loadSignOutRoute() {
+  return import('@/pages/backoffice/signOutRoute')
 }
 
 giveCurrentHistoryEntryAKey()
@@ -88,20 +98,25 @@ export const router = createBrowserRouter([
           { path: '*', Component: NotFoundPage },
         ],
       },
+      createBackofficeRoutes(
+        readStaffSession,
+        createDashboardLoader(fetchDashboardRows),
+      ),
       {
-        path: '/gestao',
-        Component: BackofficeLayout,
-        children: [
-          { index: true, Component: DashboardPage },
-          { path: 'agenda', Component: AgendaPage },
-          { path: 'pacientes', Component: PatientPage },
-          { path: 'pacientes/:id', Component: PatientPage },
-          { path: 'horario', Component: WorkingHoursPage },
-          { path: 'ausencias', Component: TimeOffPage },
-          { path: 'servicos', Component: ServicesPage },
-        ],
+        path: '/gestao/entrar',
+        HydrateFallback: BackofficeFallback,
+        lazy: loadSignInRoute,
       },
-      { path: '/gestao/entrar', Component: SignInPage },
+      {
+        path: '/demo',
+        HydrateFallback: BackofficeFallback,
+        lazy: loadDemoSignInRoute,
+      },
+      {
+        path: signOutPath,
+        HydrateFallback: BackofficeFallback,
+        lazy: loadSignOutRoute,
+      },
       { path: '/design-system', lazy: loadDesignSystemPage },
     ],
   },
