@@ -12,6 +12,25 @@ import {
 import { findAppointmentsByPhone } from './support/database.js'
 
 const serviceName = 'Sessão de fisioterapia'
+const freeTimesThatOutlastOneBooking = 3
+
+function readFreeTimeCount(dayLabel) {
+  return Number(dayLabel.match(/(\d+)\s+horas?\s+livres?\s*$/)[1])
+}
+
+async function findLaterDay(page, minimumFreeTimes) {
+  const dayLabels = await dayLinks(page).allInnerTexts()
+  const position = dayLabels.findIndex(
+    (dayLabel, index) =>
+      index > 0 && readFreeTimeCount(dayLabel) >= minimumFreeTimes,
+  )
+  expect(
+    position,
+    `no day after the first one has ${minimumFreeTimes} or more free times`,
+  ).toBeGreaterThan(0)
+
+  return dayLinks(page).nth(position)
+}
 
 test('a visitor books a consultation from the home page', async ({ page }) => {
   const patient = inventPatient()
@@ -25,7 +44,7 @@ test('a visitor books a consultation from the home page', async ({ page }) => {
   await page.getByRole('link', { name: new RegExp(serviceName) }).click()
 
   await expect(stepHeading(page, 'Escolha o dia')).toBeVisible()
-  const laterDay = dayLinks(page).nth(1)
+  const laterDay = await findLaterDay(page, freeTimesThatOutlastOneBooking)
   const dayAddress = await laterDay.getAttribute('href')
   const lisbonDay = new URL(dayAddress, page.url()).searchParams.get('dia')
   await laterDay.click()
