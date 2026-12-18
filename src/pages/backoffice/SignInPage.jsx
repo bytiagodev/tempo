@@ -1,11 +1,13 @@
-import { PageMetadata } from '@/components/PageMetadata'
-import { buildPageTitle } from '@/lib/pageTitle'
+import { useSignIn } from '@/hooks/useSignIn'
+import { SignInForm } from '@/pages/backoffice/SignInForm'
+import { SignInScreen } from '@/pages/backoffice/SignInScreen'
 
 export function SignInPage() {
+  const signIn = useSignIn()
+
   return (
-    <>
-      <PageMetadata title={buildPageTitle('Entrar')} />
-      <h1>Entrar</h1>
-    </>
+    <SignInScreen outcome={signIn.outcome}>
+      <SignInForm signIn={signIn} />
+    </SignInScreen>
   )
 }

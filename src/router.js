@@ -20,7 +20,6 @@ import { PatientPage } from '@/pages/backoffice/PatientPage'
 import { WorkingHoursPage } from '@/pages/backoffice/WorkingHoursPage'
 import { TimeOffPage } from '@/pages/backoffice/TimeOffPage'
 import { ServicesPage } from '@/pages/backoffice/ServicesPage'
-import { SignInPage } from '@/pages/backoffice/SignInPage'
 import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { RootLayout } from '@/pages/RootLayout'
@@ -52,6 +51,14 @@ function loadBookingRoute() {
 
 function loadConfirmationRoute() {
   return import('@/pages/booking/confirmationRoute')
+}
+
+function loadSignInRoute() {
+  return import('@/pages/backoffice/signInRoute')
+}
+
+function loadDemoSignInRoute() {
+  return import('@/pages/backoffice/demoSignInRoute')
 }
 
 giveCurrentHistoryEntryAKey()
@@ -101,7 +108,8 @@ export const router = createBrowserRouter([
           { path: 'servicos', Component: ServicesPage },
         ],
       },
-      { path: '/gestao/entrar', Component: SignInPage },
+      { path: '/gestao/entrar', lazy: loadSignInRoute },
+      { path: '/demo', lazy: loadDemoSignInRoute },
       { path: '/design-system', lazy: loadDesignSystemPage },
     ],
   },
