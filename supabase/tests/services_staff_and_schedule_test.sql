@@ -2,7 +2,16 @@ begin;
 
 select plan(26);
 
-truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
+truncate
+  public.physiotherapists,
+  public.appointments,
+  public.patients,
+  public.services,
+  public.working_hours,
+  public.time_off;
+
+insert into public.physiotherapists (id, full_name)
+values ('00000000-0000-0000-0000-000000000701', 'Fisioterapeuta de Teste');
 
 select has_table('public', 'services', 'services exists');
 select has_table('public', 'staff', 'staff exists');
@@ -81,8 +90,8 @@ select throws_ok(
 
 select throws_ok(
   $$
-    insert into public.working_hours (weekday, starts_at, ends_at)
-    values (0, '09:00', '13:00')
+    insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+    values ('00000000-0000-0000-0000-000000000701', 0, '09:00', '13:00')
   $$,
   '23514',
   'new row for relation "working_hours" violates check constraint "working_hours_weekday_is_iso"',
@@ -90,8 +99,8 @@ select throws_ok(
 );
 select throws_ok(
   $$
-    insert into public.working_hours (weekday, starts_at, ends_at)
-    values (8, '09:00', '13:00')
+    insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+    values ('00000000-0000-0000-0000-000000000701', 8, '09:00', '13:00')
   $$,
   '23514',
   'new row for relation "working_hours" violates check constraint "working_hours_weekday_is_iso"',
@@ -99,8 +108,8 @@ select throws_ok(
 );
 select throws_ok(
   $$
-    insert into public.working_hours (weekday, starts_at, ends_at)
-    values (1, '13:00', '13:00')
+    insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+    values ('00000000-0000-0000-0000-000000000701', 1, '13:00', '13:00')
   $$,
   '23514',
   'new row for relation "working_hours" violates check constraint "working_hours_ends_after_start"',
