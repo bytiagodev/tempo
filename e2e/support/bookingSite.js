@@ -65,9 +65,15 @@ export async function openDetails(page, freeTime, patient) {
   await fillDetails(page, patient)
 }
 
+async function showAllDays(page) {
+  const moreDaysButton = page.getByRole('button', { name: 'Ver mais dias' })
+  if (await moreDaysButton.isVisible()) await moreDaysButton.click()
+}
+
 async function findLaterDays(page, choices) {
   await page.goto(bookingAddress(choices))
   await expect(stepHeading(page, 'Escolha o dia')).toBeVisible()
+  await showAllDays(page)
   const addresses = await dayLinks(page).evaluateAll((links) =>
     links.map((link) => link.getAttribute('href')),
   )
