@@ -2,7 +2,16 @@ begin;
 
 select plan(39);
 
-truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
+truncate
+  public.physiotherapists,
+  public.appointments,
+  public.patients,
+  public.services,
+  public.working_hours,
+  public.time_off;
+
+insert into public.physiotherapists (id, full_name)
+values ('00000000-0000-0000-0000-000000000701', 'Fisioterapeuta de Teste');
 
 insert into public.services (id, name, duration_minutes, price_cents)
 values ('00000000-0000-0000-0000-000000000201', 'Sessão de teste', 45, 3500);
@@ -10,8 +19,10 @@ values ('00000000-0000-0000-0000-000000000201', 'Sessão de teste', 45, 3500);
 insert into public.patients (id, full_name, phone)
 values ('00000000-0000-0000-0000-000000000501', 'Ana Teste', '912000001');
 
-insert into public.appointments (patient_id, service_id, starts_at, ends_at, status, source)
+insert into public.appointments
+  (physiotherapist_id, patient_id, service_id, starts_at, ends_at, status, source)
 select
+  '00000000-0000-0000-0000-000000000701',
   '00000000-0000-0000-0000-000000000501',
   '00000000-0000-0000-0000-000000000201',
   appointment.starts_at,
@@ -30,10 +41,12 @@ from (
 insert into public.time_off (starts_at, ends_at, reason)
 values ('2030-05-06 13:00+00', '2030-05-06 14:00+00', 'Formação');
 
-insert into public.working_hours (weekday, starts_at, ends_at)
-select weekday, '09:00'::time, '13:00'::time from generate_series(1, 6) as weekday
+insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+select '00000000-0000-0000-0000-000000000701'::uuid, weekday, '09:00'::time, '13:00'::time
+from generate_series(1, 6) as weekday
 union all
-select weekday, '14:30'::time, '19:30'::time from generate_series(1, 5) as weekday;
+select '00000000-0000-0000-0000-000000000701'::uuid, weekday, '14:30'::time, '19:30'::time
+from generate_series(1, 5) as weekday;
 
 select is_definer('public', 'open_intervals', array['date', 'date'], 'open_intervals is security definer');
 select is_definer(
@@ -94,8 +107,16 @@ select results_eq(
     where role_name = 'anon'
     order by 1
   $$,
-  $$ values ('book_appointment'), ('busy_intervals'), ('open_intervals') $$,
-  'anon executes no function in public but the two interval functions and book_appointment'
+  $$
+    values
+      ('book_appointment'),
+      ('book_with_physiotherapist'),
+      ('busy_intervals'),
+      ('open_intervals'),
+      ('physiotherapist_busy_intervals'),
+      ('physiotherapist_open_intervals')
+  $$,
+  'anon executes no function in public but the four interval functions and the two that book'
 );
 select results_eq(
   $$
@@ -107,11 +128,14 @@ select results_eq(
   $$
     values
       ('book_appointment'),
+      ('book_with_physiotherapist'),
       ('busy_intervals'),
       ('current_staff_role'),
       ('generate_appointment_reference'),
       ('normalize_patient_name'),
-      ('open_intervals')
+      ('open_intervals'),
+      ('physiotherapist_busy_intervals'),
+      ('physiotherapist_open_intervals')
   $$,
   'signed-in users execute the functions anon has and the three their policies need'
 );
@@ -283,8 +307,8 @@ select throws_ok(
 
 reset role;
 
-insert into public.working_hours (weekday, starts_at, ends_at)
-values (7, '10:00', '12:00');
+insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+values ('00000000-0000-0000-0000-000000000701', 7, '10:00', '12:00');
 
 set local role anon;
 set local request.jwt.claims = '{"role": "anon"}';

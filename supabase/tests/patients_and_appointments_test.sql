@@ -2,7 +2,16 @@ begin;
 
 select plan(40);
 
-truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
+truncate
+  public.physiotherapists,
+  public.appointments,
+  public.patients,
+  public.services,
+  public.working_hours,
+  public.time_off;
+
+insert into public.physiotherapists (id, full_name)
+values ('00000000-0000-0000-0000-000000000701', 'Fisioterapeuta de Teste');
 
 select has_table('public', 'patients', 'patients exists');
 select has_table('public', 'appointments', 'appointments exists');
@@ -133,9 +142,11 @@ select throws_ok(
 insert into public.services (id, name, duration_minutes, price_cents)
 values ('00000000-0000-0000-0000-000000000021', 'Sessão de teste', 45, 3500);
 
-insert into public.appointments (id, patient_id, service_id, starts_at, ends_at, source)
+insert into public.appointments
+  (id, physiotherapist_id, patient_id, service_id, starts_at, ends_at, source)
 values (
   '00000000-0000-0000-0000-000000000031',
+  '00000000-0000-0000-0000-000000000701',
   '00000000-0000-0000-0000-000000000011',
   '00000000-0000-0000-0000-000000000021',
   '2030-05-06 10:00+00',
@@ -163,8 +174,10 @@ select is(
 );
 
 prepare book(timestamptz, timestamptz, public.appointment_status) as
-  insert into public.appointments (patient_id, service_id, starts_at, ends_at, status, source)
+  insert into public.appointments
+    (physiotherapist_id, patient_id, service_id, starts_at, ends_at, status, source)
   values (
+    '00000000-0000-0000-0000-000000000701',
     '00000000-0000-0000-0000-000000000011',
     '00000000-0000-0000-0000-000000000021',
     $1,
@@ -238,8 +251,10 @@ select throws_ok(
 
 select throws_ok(
   $$
-    insert into public.appointments (reference, patient_id, service_id, starts_at, ends_at, source)
-    select reference, patient_id, service_id, '2030-05-08 10:00+00', '2030-05-08 10:45+00', source
+    insert into public.appointments
+      (reference, physiotherapist_id, patient_id, service_id, starts_at, ends_at, source)
+    select
+      reference, physiotherapist_id, patient_id, service_id, '2030-05-08 10:00+00', '2030-05-08 10:45+00', source
     from public.appointments
     where id = '00000000-0000-0000-0000-000000000031'
   $$,

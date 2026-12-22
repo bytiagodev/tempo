@@ -2,7 +2,16 @@ begin;
 
 select plan(132);
 
-truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
+truncate
+  public.physiotherapists,
+  public.appointments,
+  public.patients,
+  public.services,
+  public.working_hours,
+  public.time_off;
+
+insert into public.physiotherapists (id, full_name)
+values ('00000000-0000-0000-0000-000000000701', 'Fisioterapeuta de Teste');
 
 insert into public.services (id, name, duration_minutes, price_cents, bookable_online, active)
 values
@@ -12,10 +21,12 @@ values
   ('00000000-0000-0000-0000-000000000204', 'Pack de teste', 45, 32000, false, true),
   ('00000000-0000-0000-0000-000000000205', 'Sessão curta', 30, 2000, true, true);
 
-insert into public.working_hours (weekday, starts_at, ends_at)
-select weekday, '09:00'::time, '13:00'::time from generate_series(1, 6) as weekday
+insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+select '00000000-0000-0000-0000-000000000701'::uuid, weekday, '09:00'::time, '13:00'::time
+from generate_series(1, 6) as weekday
 union all
-select weekday, '14:30'::time, '19:30'::time from generate_series(1, 5) as weekday;
+select '00000000-0000-0000-0000-000000000701'::uuid, weekday, '14:30'::time, '19:30'::time
+from generate_series(1, 5) as weekday;
 
 select is_definer(
   'public',
@@ -52,6 +63,7 @@ select is(
 -- June is summer time, so Lisbon is one hour ahead of UTC: 08:00+00 is the 09:00 opening.
 select is(
   public.is_bookable_start(
+    '00000000-0000-0000-0000-000000000701',
     candidate.appointment_start::timestamptz,
     candidate.duration_minutes,
     candidate.current_instant::timestamptz
@@ -107,11 +119,16 @@ from (
     ('294276-12-31 23:59:59+00', 45, '2026-06-10 08:00+00', false, 'the last instant the database can store is refused')
 ) as candidate (appointment_start, duration_minutes, current_instant, expected, description);
 
-insert into public.working_hours (weekday, starts_at, ends_at)
-values (7, '09:10', '12:00');
+insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+values ('00000000-0000-0000-0000-000000000701', 7, '09:10', '12:00');
 
 select is(
-  public.is_bookable_start(candidate.appointment_start::timestamptz, 45, candidate.current_instant::timestamptz),
+  public.is_bookable_start(
+    '00000000-0000-0000-0000-000000000701',
+    candidate.appointment_start::timestamptz,
+    45,
+    candidate.current_instant::timestamptz
+  ),
   candidate.expected,
   candidate.description
 )
@@ -129,8 +146,10 @@ from (
 insert into public.patients (id, full_name, phone)
 values ('00000000-0000-0000-0000-000000000501', 'Ocupa Agenda', '936000001');
 
-insert into public.appointments (patient_id, service_id, starts_at, ends_at, status, source)
+insert into public.appointments
+  (physiotherapist_id, patient_id, service_id, starts_at, ends_at, status, source)
 select
+  '00000000-0000-0000-0000-000000000701',
   '00000000-0000-0000-0000-000000000501',
   '00000000-0000-0000-0000-000000000201',
   appointment.starts_at,
@@ -148,7 +167,12 @@ insert into public.time_off (starts_at, ends_at)
 values ('2026-06-15 08:00+00', '2026-06-15 12:00+00');
 
 select is(
-  public.is_bookable_start(candidate.appointment_start::timestamptz, candidate.duration_minutes, '2026-06-10 08:00+00'),
+  public.is_bookable_start(
+    '00000000-0000-0000-0000-000000000701',
+    candidate.appointment_start::timestamptz,
+    candidate.duration_minutes,
+    '2026-06-10 08:00+00'
+  ),
   candidate.expected,
   candidate.description
 )
@@ -170,10 +194,12 @@ from (
 truncate public.appointments, public.patients, public.working_hours;
 delete from public.time_off;
 
-insert into public.working_hours (weekday, starts_at, ends_at)
-select weekday, '09:00'::time, '13:00'::time from generate_series(1, 7) as weekday
+insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+select '00000000-0000-0000-0000-000000000701'::uuid, weekday, '09:00'::time, '13:00'::time
+from generate_series(1, 7) as weekday
 union all
-select weekday, '14:30'::time, '19:30'::time from generate_series(1, 7) as weekday;
+select '00000000-0000-0000-0000-000000000701'::uuid, weekday, '14:30'::time, '19:30'::time
+from generate_series(1, 7) as weekday;
 
 create function pg_temp.lisbon_start(days_from_today int, local_time time)
 returns timestamptz
@@ -471,8 +497,10 @@ reset role;
 insert into public.patients (id, full_name, phone)
 values ('00000000-0000-0000-0000-000000000502', 'Paciente Antigo', '913000002');
 
-insert into public.appointments (patient_id, service_id, starts_at, ends_at, status, source)
+insert into public.appointments
+  (physiotherapist_id, patient_id, service_id, starts_at, ends_at, status, source)
 select
+  '00000000-0000-0000-0000-000000000701',
   '00000000-0000-0000-0000-000000000502',
   '00000000-0000-0000-0000-000000000205',
   pg_temp.lisbon_start(appointment.days_from_today, appointment.local_time),
@@ -549,8 +577,9 @@ select is(
 
 -- Open all day, so the half hours around now are on the grid and only the notice can refuse them.
 truncate public.working_hours;
-insert into public.working_hours (weekday, starts_at, ends_at)
-select weekday, '00:00'::time, '24:00'::time from generate_series(1, 7) as weekday;
+insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+select '00000000-0000-0000-0000-000000000701', weekday, '00:00'::time, '24:00'::time
+from generate_series(1, 7) as weekday;
 
 set local role anon;
 
@@ -586,7 +615,7 @@ select throws_ok(
   'anon still cannot read appointments'
 );
 select throws_ok(
-  $$ select public.is_bookable_start(now(), 45, now()) $$,
+  $$ select public.is_bookable_start('00000000-0000-0000-0000-000000000701', now(), 45, now()) $$,
   '42501',
   'permission denied for function is_bookable_start',
   'anon cannot execute is_bookable_start'
@@ -596,7 +625,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-000000000103", "role": "authenticated"}';
 
 select throws_ok(
-  $$ select public.is_bookable_start(now(), 45, now()) $$,
+  $$ select public.is_bookable_start('00000000-0000-0000-0000-000000000701', now(), 45, now()) $$,
   '42501',
   'permission denied for function is_bookable_start',
   'a signed-in user cannot execute is_bookable_start'
@@ -649,6 +678,7 @@ reset role;
 
 -- Replaced for this transaction only, to stand for a lost race: the check passes, the insert conflicts.
 create or replace function public.is_bookable_start(
+  requested_physiotherapist_id uuid,
   appointment_start timestamptz,
   duration_minutes int,
   current_instant timestamptz
