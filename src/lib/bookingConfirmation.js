@@ -7,11 +7,19 @@ function isInstant(value) {
 }
 
 export function readConfirmation(state) {
-  const { reference, service, appointmentStart } = state ?? {}
+  const { reference, service, physiotherapistName, appointmentStart } =
+    state ?? {}
   const isComplete =
     isText(reference) && isText(service?.name) && isInstant(appointmentStart)
 
   if (!isComplete) return null
 
-  return { reference, serviceName: service.name, appointmentStart }
+  return {
+    reference,
+    serviceName: service.name,
+    physiotherapistName: isText(physiotherapistName)
+      ? physiotherapistName
+      : undefined,
+    appointmentStart,
+  }
 }
