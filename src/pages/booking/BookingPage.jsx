@@ -25,7 +25,7 @@ export function BookingPage() {
     <>
       <PageMetadata
         title={buildPageTitle(pageName)}
-        description="Marque online uma consulta na Tempo Fisioterapia, nos Carvalhos, em quatro passos: o serviço, o dia, a hora e os seus dados."
+        description="Marque online uma consulta na Tempo Fisioterapia, nos Carvalhos: escolha o serviço, o dia e a hora e deixe os seus dados."
         path={bookingPage.path}
       />
       {booking ? (

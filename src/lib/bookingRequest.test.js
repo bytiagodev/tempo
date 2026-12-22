@@ -9,14 +9,20 @@ const service = { id: 'session', name: 'Sessão de fisioterapia' }
 const appointmentStart = '2026-12-16T09:00:00.000Z'
 const request = {
   service,
+  physiotherapistId: 'joana',
   appointmentStart,
   fullName: 'Ana Exemplo',
   phone: '912345678',
   honeypot: '',
 }
 
+function answerWith(result) {
+  const single = vi.fn().mockResolvedValue(result)
+  supabase.rpc.mockReturnValue({ single })
+}
+
 function refuseWith(message) {
-  supabase.rpc.mockResolvedValue({ data: null, error: { message } })
+  answerWith({ data: null, error: { message } })
 }
 
 describe('bookAppointment', () => {
@@ -24,27 +30,56 @@ describe('bookAppointment', () => {
     vi.clearAllMocks()
   })
 
-  it('books once and returns the reference', async () => {
-    supabase.rpc.mockResolvedValue({ data: 'TP-AB12', error: null })
+  it('books once and returns the reference and the name', async () => {
+    answerWith({
+      data: { reference: 'TP-AB12', physiotherapist_name: 'Joana Sarmento' },
+      error: null,
+    })
 
     await expect(bookAppointment(request)).resolves.toEqual({
       outcome: 'booked',
       reference: 'TP-AB12',
+      physiotherapistName: 'Joana Sarmento',
       service,
+      physiotherapistId: 'joana',
       appointmentStart,
     })
-    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('book_appointment', {
-      requested_service_id: 'session',
-      appointment_start: appointmentStart,
-      patient_full_name: 'Ana Exemplo',
-      patient_phone: '912345678',
-      honeypot: '',
+    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith(
+      'book_with_physiotherapist',
+      {
+        requested_service_id: 'session',
+        requested_physiotherapist_id: 'joana',
+        appointment_start: appointmentStart,
+        patient_full_name: 'Ana Exemplo',
+        patient_phone: '912345678',
+        honeypot: '',
+      },
+    )
+  })
+
+  it('asks for no one in particular without a preference', async () => {
+    answerWith({
+      data: { reference: 'TP-AB12', physiotherapist_name: 'Duarte Meireles' },
+      error: null,
     })
+
+    const result = await bookAppointment({
+      ...request,
+      physiotherapistId: 'qualquer',
+    })
+
+    expect(result.physiotherapistId).toBe('qualquer')
+    expect(result.physiotherapistName).toBe('Duarte Meireles')
+    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith(
+      'book_with_physiotherapist',
+      expect.objectContaining({ requested_physiotherapist_id: null }),
+    )
   })
 
   it.each([
     ['slot_unavailable', 'slot_unavailable'],
     ['service_unavailable', 'service_unavailable'],
+    ['physiotherapist_unavailable', 'physiotherapist_unavailable'],
     ['too_many_bookings', 'too_many_bookings'],
     ['invalid_details', 'failed'],
     ['booking_refused', 'failed'],
@@ -56,6 +91,7 @@ describe('bookAppointment', () => {
     await expect(bookAppointment(request)).resolves.toEqual({
       outcome,
       service,
+      physiotherapistId: 'joana',
       appointmentStart,
     })
   })
@@ -68,6 +104,7 @@ describe('shouldReloadBooking', () => {
     ['failed', false],
     ['slot_unavailable', true],
     ['service_unavailable', true],
+    ['physiotherapist_unavailable', true],
   ])('after %s is %s', (outcome, expected) => {
     expect(
       shouldReloadBooking({

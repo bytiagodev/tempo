@@ -19,7 +19,7 @@ const availableData = {
         slot: '2026-12-15T10:30:00.000Z',
         dayLabel: 'terça',
         time: '10:30',
-        path: '/marcar?servico=assessment&dia=2026-12-15&hora=10%3A30',
+        path: '/marcar?servico=assessment&fisioterapeuta=qualquer&dia=2026-12-15&hora=10%3A30',
       },
     ],
   },

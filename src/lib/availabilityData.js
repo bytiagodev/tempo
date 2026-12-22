@@ -1,3 +1,4 @@
+import { fetchActivePhysiotherapists } from '@/lib/physiotherapistsData'
 import { bookingWindow } from '@/lib/slots'
 import { supabase } from '@/lib/supabase'
 
@@ -11,16 +12,17 @@ async function callIntervalFunction(functionName, range) {
 export async function fetchAvailability(now) {
   const { firstDay, lastDay, rangeStart, rangeEnd } = bookingWindow(now)
 
-  const [openIntervals, busyIntervals] = await Promise.all([
-    callIntervalFunction('open_intervals', {
+  const [physiotherapists, openIntervals, busyIntervals] = await Promise.all([
+    fetchActivePhysiotherapists(),
+    callIntervalFunction('physiotherapist_open_intervals', {
       first_day: firstDay,
       last_day: lastDay,
     }),
-    callIntervalFunction('busy_intervals', {
+    callIntervalFunction('physiotherapist_busy_intervals', {
       range_start: rangeStart.toISOString(),
       range_end: rangeEnd.toISOString(),
     }),
   ])
 
-  return { openIntervals, busyIntervals }
+  return { physiotherapists, openIntervals, busyIntervals }
 }

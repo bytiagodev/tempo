@@ -17,8 +17,13 @@ describe('fetchHomeData', () => {
   beforeEach(() => {
     fetchBookableServices.mockResolvedValue([assessment])
     fetchAvailability.mockResolvedValue({
+      physiotherapists: [{ id: 'joana', full_name: 'Joana Sarmento' }],
       openIntervals: [
-        { starts_at: '2026-12-15T09:00:00Z', ends_at: '2026-12-15T10:00:00Z' },
+        {
+          physiotherapist_id: 'joana',
+          starts_at: '2026-12-15T09:00:00Z',
+          ends_at: '2026-12-15T10:00:00Z',
+        },
       ],
       busyIntervals: [],
     })

@@ -12,7 +12,7 @@ const dayPeriodTitles = {
   afternoon: 'Tarde',
 }
 
-export function TimeStep({ serviceId, day }) {
+export function TimeStep({ serviceId, physiotherapistId, day }) {
   return (
     <div className="flex flex-col gap-8">
       {groupSlotsByDayPeriod(day.slots).map(({ period, slots }) => (
@@ -20,6 +20,7 @@ export function TimeStep({ serviceId, day }) {
           key={period}
           title={dayPeriodTitles[period]}
           serviceId={serviceId}
+          physiotherapistId={physiotherapistId}
           lisbonDay={day.lisbonDay}
           slots={slots}
         />
@@ -28,7 +29,13 @@ export function TimeStep({ serviceId, day }) {
   )
 }
 
-function DayPeriodTimes({ title, serviceId, lisbonDay, slots }) {
+function DayPeriodTimes({
+  title,
+  serviceId,
+  physiotherapistId,
+  lisbonDay,
+  slots,
+}) {
   const headingId = useId()
 
   return (
@@ -49,7 +56,12 @@ function DayPeriodTimes({ title, serviceId, lisbonDay, slots }) {
           return (
             <li key={slot}>
               <Link
-                to={bookingPath({ serviceId, lisbonDay, time })}
+                to={bookingPath({
+                  serviceId,
+                  physiotherapistId,
+                  lisbonDay,
+                  time,
+                })}
                 className={classNames(
                   choiceClasses,
                   'px-2 text-center text-lead font-bold tabular-nums',
