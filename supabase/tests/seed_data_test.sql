@@ -2,6 +2,11 @@ begin;
 
 select plan(14);
 
+-- The seed splits past from future at the instant it ran, which can be minutes before this test.
+create temporary view seed_run as
+select min(created_at) as instant
+from public.patients;
+
 select results_eq(
   $$
     select name, duration_minutes, price_cents, session_count, bookable_online, active
@@ -72,13 +77,13 @@ select is(
 );
 
 select ok(
-  (select count(*) from public.appointments where starts_at < now()) > 0,
-  'there are appointments before now'
+  (select count(*) from public.appointments where starts_at < (select instant from seed_run)) > 0,
+  'there are appointments before the seed ran'
 );
 
 select ok(
-  (select count(*) from public.appointments where starts_at > now()) > 0,
-  'there are appointments after now'
+  (select count(*) from public.appointments where starts_at >= (select instant from seed_run)) > 0,
+  'there are appointments after the seed ran'
 );
 
 select is(
@@ -136,7 +141,7 @@ select is(
   (
     select count(*)::int
     from public.appointments
-    where starts_at > now() and status in ('concluida', 'faltou')
+    where starts_at >= (select instant from seed_run) and status in ('concluida', 'faltou')
   ),
   0,
   'no future appointment is done or missed'
@@ -146,7 +151,7 @@ select is(
   (
     select count(distinct status)::int
     from public.appointments
-    where starts_at < now()
+    where starts_at < (select instant from seed_run)
   ),
   3,
   'past appointments are done, missed or cancelled'
@@ -156,7 +161,7 @@ select is(
   (
     select count(*)::int
     from public.appointments
-    where starts_at > now() and status = 'cancelada'
+    where starts_at >= (select instant from seed_run) and status = 'cancelada'
   ),
   2,
   'two future appointments are cancelled'
