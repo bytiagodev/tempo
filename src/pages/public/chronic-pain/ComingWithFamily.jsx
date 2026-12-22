@@ -14,8 +14,8 @@ export function ComingWithFamily() {
           <MainAnswer title="Pode acompanhar a sessão">
             Basta que a sua mãe ou o seu pai queira.
           </MainAnswer>
-          <MainAnswer title="É sempre a Joana">
-            A mesma fisioterapeuta do início ao fim, a par do que já foi feito.
+          <MainAnswer title="Pode ser sempre a mesma pessoa">
+            Ao marcar, escolha quem já acompanha a sua mãe ou o seu pai.
           </MainAnswer>
         </div>
         <div className="flex flex-col gap-8">
