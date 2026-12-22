@@ -60,13 +60,19 @@ export function findAppointmentsByPhone(phone) {
   )
 }
 
-export function countAppointmentsAt({ lisbonDay, time }) {
+export function countAppointmentsAt(
+  { lisbonDay, time },
+  { physiotherapistName },
+) {
   const [{ total }] = selectRows(
     `select count(*) as total
      from public.appointments
-     where status <> 'cancelada'
-       and starts_at = public.lisbon_timestamp(:'day', :'time')`,
-    { day: lisbonDay, time },
+     join public.physiotherapists
+       on physiotherapists.id = appointments.physiotherapist_id
+     where physiotherapists.full_name = :'physiotherapist_name'
+       and appointments.status <> 'cancelada'
+       and appointments.starts_at = public.lisbon_timestamp(:'day', :'time')`,
+    { day: lisbonDay, time, physiotherapist_name: physiotherapistName },
   )
   return total
 }

@@ -10,7 +10,11 @@ import {
   takenTimeMessage,
   timeLinks,
 } from './support/bookingSite.js'
-import { collideBookings, countAppointmentsAt } from './support/database.js'
+import {
+  collideBookings,
+  countAppointmentsAt,
+  findAppointmentsByPhone,
+} from './support/database.js'
 
 const bookingRequests = '**/rest/v1/rpc/book_appointment'
 const rounds = 3
@@ -64,7 +68,12 @@ test('two visitors sending the same time at once get one booking', async ({
       ),
     )
     expect(endings.toSorted()).toEqual(['Consulta marcada', 'Escolha a hora'])
-    expect(countAppointmentsAt(freeTime)).toBe(1)
+    expect(
+      countAppointmentsAt(freeTime, { physiotherapistName: 'Joana Sarmento' }),
+    ).toBe(1)
+    expect(
+      patients.flatMap(({ phone }) => findAppointmentsByPhone(phone)),
+    ).toHaveLength(1)
 
     const loser = endings.indexOf('Escolha a hora')
     const loserPage = visitors[loser].page
