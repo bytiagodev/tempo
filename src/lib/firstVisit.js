@@ -1,5 +1,6 @@
 import { bookingPath } from '@/lib/bookingSteps'
-import { findFreeSlots, groupSlotsByLisbonDay } from '@/lib/slots'
+import { noPreference } from '@/lib/physiotherapistChoice'
+import { findFreeSlotsOfAll, groupSlotsByLisbonDay } from '@/lib/slots'
 import { formatLisbonTime, formatUpcomingLisbonDay } from '@/lib/time'
 
 const firstVisitServiceId = '00000000-0000-4000-8000-000000000001'
@@ -17,12 +18,17 @@ function describeFreeTime({ service, lisbonDay, slot, now }) {
     slot,
     dayLabel: formatUpcomingLisbonDay(lisbonDay, now),
     time,
-    path: bookingPath({ serviceId: service.id, lisbonDay, time }),
+    path: bookingPath({
+      serviceId: service.id,
+      physiotherapistId: noPreference.id,
+      lisbonDay,
+      time,
+    }),
   }
 }
 
 export function findFirstVisitTimes({ service, availability, now }) {
-  const freeSlots = findFreeSlots({
+  const freeSlots = findFreeSlotsOfAll({
     ...availability,
     durationMinutes: service.duration_minutes,
     now,

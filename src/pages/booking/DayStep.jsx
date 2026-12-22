@@ -9,7 +9,7 @@ import { formatLisbonDay } from '@/lib/time'
 
 const initiallyShownDayCount = 8
 
-export function DayStep({ serviceId, freeDays }) {
+export function DayStep({ serviceId, physiotherapistId, freeDays }) {
   const [showsAllDays, setShowsAllDays] = useState(false)
   const firstRevealedDayRef = useRef(null)
 
@@ -32,7 +32,7 @@ export function DayStep({ serviceId, freeDays }) {
               ref={
                 position === initiallyShownDayCount ? firstRevealedDayRef : null
               }
-              to={bookingPath({ serviceId, lisbonDay })}
+              to={bookingPath({ serviceId, physiotherapistId, lisbonDay })}
               className="flex min-h-14 flex-col justify-center rounded-control px-3 py-1 hover:field-accent sm:flex-row sm:items-center sm:justify-between sm:gap-x-4"
             >
               <span className="font-bold underline decoration-border-strong underline-offset-4 first-letter:uppercase">

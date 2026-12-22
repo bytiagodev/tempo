@@ -4,6 +4,7 @@ import { readConfirmation } from '@/lib/bookingConfirmation'
 const state = {
   reference: 'TP-AB12',
   service: { name: 'Sessão de fisioterapia' },
+  physiotherapistName: 'Duarte Meireles',
   appointmentStart: '2026-12-16T09:00:00.000Z',
 }
 
@@ -12,9 +13,22 @@ describe('readConfirmation', () => {
     expect(readConfirmation(state)).toEqual({
       reference: 'TP-AB12',
       serviceName: 'Sessão de fisioterapia',
+      physiotherapistName: 'Duarte Meireles',
       appointmentStart: '2026-12-16T09:00:00.000Z',
     })
   })
+
+  it.each([undefined, '', {}])(
+    'keeps the rest when the physiotherapist is %j',
+    (physiotherapistName) => {
+      expect(readConfirmation({ ...state, physiotherapistName })).toEqual({
+        reference: 'TP-AB12',
+        serviceName: 'Sessão de fisioterapia',
+        physiotherapistName: undefined,
+        appointmentStart: '2026-12-16T09:00:00.000Z',
+      })
+    },
+  )
 
   it.each([
     ['no state', null],

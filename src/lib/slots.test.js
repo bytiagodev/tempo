@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   bookingWindow,
   findFreeSlots,
+  findFreeSlotsOfAll,
   groupSlotsByDayPeriod,
   groupSlotsByLisbonDay,
 } from '@/lib/slots'
@@ -373,6 +374,142 @@ describe('findFreeSlots around the clock changes', () => {
       '01:30',
       '02:00',
       '02:30',
+    ])
+  })
+})
+
+describe('findFreeSlotsOfAll', () => {
+  const joana = { id: 'joana' }
+  const duarte = { id: 'duarte' }
+
+  function of({ id }, interval) {
+    return { physiotherapist_id: id, ...interval }
+  }
+
+  function freeSlotsOf(physiotherapists, options) {
+    return findFreeSlotsOfAll({
+      physiotherapists,
+      busyIntervals: [],
+      durationMinutes: 60,
+      now: fridayBefore,
+      ...options,
+    })
+  }
+
+  function freeTimesOf(physiotherapists, options) {
+    return freeSlotsOf(physiotherapists, options).map(formatLisbonTime)
+  }
+
+  const bothOpen = [
+    of(joana, winterInterval(monday, '09:00', '11:00')),
+    of(duarte, winterInterval(monday, '10:00', '12:00')),
+  ]
+
+  it('gives only the times of the physiotherapists it is asked about', () => {
+    expect(freeTimesOf([joana], { openIntervals: bothOpen })).toEqual([
+      '09:00',
+      '09:30',
+      '10:00',
+    ])
+    expect(freeTimesOf([duarte], { openIntervals: bothOpen })).toEqual([
+      '10:00',
+      '10:30',
+      '11:00',
+    ])
+    expect(freeTimesOf([], { openIntervals: bothOpen })).toEqual([])
+  })
+
+  it('joins the times of all, each once and in time order', () => {
+    const openIntervals = bothOpen
+
+    expect(freeTimesOf([duarte, joana], { openIntervals })).toEqual([
+      '09:00',
+      '09:30',
+      '10:00',
+      '10:30',
+      '11:00',
+    ])
+  })
+
+  it('never lets the busy time of one take a time from another', () => {
+    const openIntervals = [joana, duarte].map((physiotherapist) =>
+      of(physiotherapist, winterInterval(monday, '09:00', '10:00')),
+    )
+    const joanaBusy = of(joana, winterInterval(monday, '09:00', '10:00'))
+    const duarteBusy = of(duarte, winterInterval(monday, '09:30', '10:00'))
+
+    expect(
+      freeTimesOf([joana, duarte], {
+        openIntervals,
+        busyIntervals: [joanaBusy],
+      }),
+    ).toEqual(['09:00'])
+    expect(
+      freeTimesOf([joana, duarte], {
+        openIntervals,
+        busyIntervals: [joanaBusy, duarteBusy],
+      }),
+    ).toEqual([])
+  })
+
+  it('never builds an appointment out of the hours of two people', () => {
+    const openIntervals = [
+      of(joana, winterInterval(monday, '09:00', '09:30')),
+      of(duarte, winterInterval(monday, '09:30', '10:00')),
+    ]
+
+    expect(freeTimesOf([joana, duarte], { openIntervals })).toEqual([])
+  })
+
+  it('skips the missing hour on the day the clocks go forward', () => {
+    const openIntervals = [
+      of(
+        joana,
+        between('2026-03-29T00:00:00+00:00', '2026-03-29T01:00:00+00:00'),
+      ),
+      of(
+        duarte,
+        between('2026-03-29T00:30:00+00:00', '2026-03-29T02:00:00+00:00'),
+      ),
+    ]
+
+    expect(
+      freeTimesOf([joana, duarte], {
+        openIntervals,
+        durationMinutes: 30,
+        now: '2026-03-27T10:00:00Z',
+      }),
+    ).toEqual(['00:00', '00:30', '02:00', '02:30'])
+  })
+
+  it('keeps both passes through the hour repeated when the clocks go back', () => {
+    const openIntervals = [
+      of(
+        duarte,
+        between('2026-10-25T01:00:00+00:00', '2026-10-25T02:00:00+00:00'),
+      ),
+      of(
+        joana,
+        between('2026-10-25T00:00:00+00:00', '2026-10-25T01:30:00+00:00'),
+      ),
+    ]
+    const slots = freeSlotsOf([joana, duarte], {
+      openIntervals,
+      durationMinutes: 30,
+      now: '2026-10-23T10:00:00Z',
+    })
+
+    expect(slots).toEqual([
+      '2026-10-25T00:00:00.000Z',
+      '2026-10-25T00:30:00.000Z',
+      '2026-10-25T01:00:00.000Z',
+      '2026-10-25T01:30:00.000Z',
+    ])
+    expect(slots.map(formatLisbonTime)).toEqual([
+      '01:00',
+      '01:30',
+      '01:00',
+      '01:30',
     ])
   })
 })

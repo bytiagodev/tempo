@@ -27,11 +27,15 @@ const otherService = {
   name: 'Avaliação inicial',
 }
 
+const joana = { id: 'joana', full_name: 'Joana Sarmento' }
+
 const openMorning = {
+  physiotherapist_id: joana.id,
   starts_at: '2026-12-16T09:00:00+00:00',
   ends_at: '2026-12-16T11:00:00+00:00',
 }
 const nineTaken = {
+  physiotherapist_id: joana.id,
   starts_at: '2026-12-16T09:00:00+00:00',
   ends_at: '2026-12-16T09:30:00+00:00',
 }
@@ -45,6 +49,7 @@ function booking(overrides) {
   return {
     now: new Date('2026-12-14T08:00:00Z'),
     services: [otherService, service],
+    physiotherapists: [joana],
     openIntervals: [openMorning],
     busyIntervals: [],
     ...overrides,
@@ -56,12 +61,14 @@ function booked() {
     outcome: 'booked',
     reference: 'TP-AB12',
     service,
+    physiotherapistId: joana.id,
+    physiotherapistName: joana.full_name,
     appointmentStart,
   }
 }
 
 function refused(outcome) {
-  return { outcome, service, appointmentStart }
+  return { outcome, service, physiotherapistId: joana.id, appointmentStart }
 }
 
 async function renderPage({
@@ -189,6 +196,7 @@ describe('booking details', () => {
         phone: '912345678',
         honeypot: '',
         service,
+        physiotherapistId: joana.id,
         appointmentStart,
       },
     ])
@@ -261,6 +269,7 @@ describe('booking details', () => {
     expect(router.state.location.state).toEqual({
       reference: 'TP-AB12',
       service,
+      physiotherapistName: joana.full_name,
       appointmentStart,
     })
   })
@@ -352,6 +361,7 @@ describe('booking details', () => {
 
   it('says the day is full when the refused time was the last one that day', async () => {
     const nextMorning = {
+      physiotherapist_id: joana.id,
       starts_at: '2026-12-17T09:00:00+00:00',
       ends_at: '2026-12-17T11:00:00+00:00',
     }
@@ -466,6 +476,7 @@ describe('booking details', () => {
       screen.getByRole('region', { name: 'A sua consulta' }),
     )
     expect(summary.getByText('Sessão de fisioterapia')).toBeInTheDocument()
+    expect(summary.getByText('Joana Sarmento')).toBeInTheDocument()
     expect(
       summary.getByText('quarta-feira, 16 de dezembro'),
     ).toBeInTheDocument()

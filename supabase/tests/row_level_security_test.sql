@@ -2,7 +2,16 @@ begin;
 
 select plan(76);
 
-truncate public.appointments, public.patients, public.services, public.working_hours, public.time_off;
+truncate
+  public.physiotherapists,
+  public.appointments,
+  public.patients,
+  public.services,
+  public.working_hours,
+  public.time_off;
+
+insert into public.physiotherapists (id, full_name)
+values ('00000000-0000-0000-0000-000000000701', 'Fisioterapeuta de Teste');
 
 insert into auth.users (id)
 values
@@ -20,8 +29,14 @@ values
   ('00000000-0000-0000-0000-000000000201', 'Sessão ativa', 45, 3500, true),
   ('00000000-0000-0000-0000-000000000202', 'Serviço antigo', 30, 2000, false);
 
-insert into public.working_hours (id, weekday, starts_at, ends_at)
-values ('00000000-0000-0000-0000-000000000301', 1, '09:00', '13:00');
+insert into public.working_hours (id, physiotherapist_id, weekday, starts_at, ends_at)
+values (
+  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000701',
+  1,
+  '09:00',
+  '13:00'
+);
 
 insert into public.time_off (id, starts_at, ends_at, reason)
 values ('00000000-0000-0000-0000-000000000401', '2030-08-10 08:00+00', '2030-08-10 12:00+00', 'Formação');
@@ -29,9 +44,11 @@ values ('00000000-0000-0000-0000-000000000401', '2030-08-10 08:00+00', '2030-08-
 insert into public.patients (id, full_name, phone)
 values ('00000000-0000-0000-0000-000000000501', 'Ana Teste', '912000001');
 
-insert into public.appointments (id, patient_id, service_id, starts_at, ends_at, source)
+insert into public.appointments
+  (id, physiotherapist_id, patient_id, service_id, starts_at, ends_at, source)
 values (
   '00000000-0000-0000-0000-000000000601',
+  '00000000-0000-0000-0000-000000000701',
   '00000000-0000-0000-0000-000000000501',
   '00000000-0000-0000-0000-000000000201',
   '2030-05-06 10:00+00',
@@ -43,7 +60,14 @@ create temporary view table_privileges_by_role as
   select grantee.role_name, tables.table_name, privileges.privilege
   from (values ('anon'), ('authenticated')) as grantee (role_name)
   cross join (
-    values ('services'), ('staff'), ('working_hours'), ('time_off'), ('patients'), ('appointments')
+    values
+      ('physiotherapists'),
+      ('services'),
+      ('staff'),
+      ('working_hours'),
+      ('time_off'),
+      ('patients'),
+      ('appointments')
   ) as tables (table_name)
   cross join unnest(
     array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']
@@ -57,8 +81,8 @@ select results_eq(
     where role_name = 'anon'
     order by 1, 2
   $$,
-  $$ values ('services', 'SELECT') $$,
-  'anon holds no table privilege but reading services'
+  $$ values ('physiotherapists', 'SELECT'), ('services', 'SELECT') $$,
+  'anon holds no table privilege but reading physiotherapists and services'
 );
 select results_eq(
   $$
@@ -75,6 +99,7 @@ select results_eq(
       ('patients', 'INSERT'),
       ('patients', 'SELECT'),
       ('patients', 'UPDATE'),
+      ('physiotherapists', 'SELECT'),
       ('services', 'INSERT'),
       ('services', 'SELECT'),
       ('services', 'UPDATE'),
@@ -375,8 +400,10 @@ select results_eq(
 );
 select results_eq(
   $$
-    insert into public.appointments (patient_id, service_id, starts_at, ends_at, source)
+    insert into public.appointments
+      (physiotherapist_id, patient_id, service_id, starts_at, ends_at, source)
     values (
+      '00000000-0000-0000-0000-000000000701',
       '00000000-0000-0000-0000-000000000502',
       '00000000-0000-0000-0000-000000000201',
       '2030-05-07 10:00+00',
@@ -490,8 +517,8 @@ select throws_ok(
 
 select results_eq(
   $$
-    insert into public.working_hours (weekday, starts_at, ends_at)
-    values (6, '09:00', '13:00')
+    insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+    values ('00000000-0000-0000-0000-000000000701', 6, '09:00', '13:00')
     returning weekday
   $$,
   $$ values (6::smallint) $$,

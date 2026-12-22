@@ -95,6 +95,29 @@ export function findFreeSlots({
   )
 }
 
+export function findFreeSlotsOfAll({
+  physiotherapists,
+  openIntervals,
+  busyIntervals,
+  durationMinutes,
+  now,
+}) {
+  const freeSlots = physiotherapists.flatMap(({ id }) => {
+    function isTheirs({ physiotherapist_id }) {
+      return physiotherapist_id === id
+    }
+
+    return findFreeSlots({
+      openIntervals: openIntervals.filter(isTheirs),
+      busyIntervals: busyIntervals.filter(isTheirs),
+      durationMinutes,
+      now,
+    })
+  })
+
+  return [...new Set(freeSlots)].sort()
+}
+
 export function groupSlotsByDayPeriod(slots) {
   function isInTheMorning(slot) {
     return formatLisbonTime(slot) < afternoonStart

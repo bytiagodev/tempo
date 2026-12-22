@@ -7,6 +7,7 @@ import { BookingLayout, splitClasses } from '@/pages/booking/BookingLayout'
 import { ChoiceSummary } from '@/pages/booking/ChoiceSummary'
 import { DayStep } from '@/pages/booking/DayStep'
 import { DetailsStep } from '@/pages/booking/DetailsStep'
+import { PhysiotherapistStep } from '@/pages/booking/PhysiotherapistStep'
 import { ServiceStep } from '@/pages/booking/ServiceStep'
 import { StepHeading } from '@/pages/booking/StepHeading'
 import { StepProgress } from '@/pages/booking/StepProgress'
@@ -14,10 +15,11 @@ import { TimeStep } from '@/pages/booking/TimeStep'
 import { UnavailableNotice } from '@/pages/booking/UnavailableNotice'
 
 const stepTitles = {
-  1: 'Escolha o serviço',
-  2: 'Escolha o dia',
-  3: 'Escolha a hora',
-  4: 'Dados da marcação',
+  service: 'Escolha o serviço',
+  physiotherapist: 'Com quem quer marcar?',
+  day: 'Escolha o dia',
+  time: 'Escolha a hora',
+  details: 'Dados da marcação',
 }
 
 export function BookingSteps({
@@ -27,19 +29,38 @@ export function BookingSteps({
   focusesOnLoad,
 }) {
   const [searchParams] = useSearchParams()
-  const { step, service, freeDays, day, slot, unavailableChoice } =
-    resolveBookingStep({ searchParams, ...booking })
+  const {
+    stepName,
+    step,
+    stepCount,
+    service,
+    physiotherapist,
+    chosenPhysiotherapist,
+    requestedDay,
+    requestedTime,
+    freeDays,
+    day,
+    slot,
+    unavailableChoice,
+  } = resolveBookingStep({ searchParams, ...booking })
   const noticeId = useId()
-  const hasNotice = Boolean(unavailableChoice) && freeDays.length > 0
+  const hasNotice = Boolean(unavailableChoice) && freeDays?.length !== 0
   const headingRef = useFocusOnStepChange({
-    shownView: unavailableChoice ? `${step}?${searchParams}` : step,
+    shownView: unavailableChoice ? `${stepName}?${searchParams}` : stepName,
     focusesOnLoad: focusesOnLoad || Boolean(unavailableChoice),
   })
 
   const tracker = (
     <>
-      <StepProgress step={step} />
-      {service && <ChoiceSummary service={service} day={day} slot={slot} />}
+      <StepProgress step={step} stepCount={stepCount} />
+      {service && (
+        <ChoiceSummary
+          service={service}
+          physiotherapist={chosenPhysiotherapist}
+          day={day}
+          slot={slot}
+        />
+      )}
     </>
   )
 
@@ -50,7 +71,8 @@ export function BookingSteps({
           <StepHeading
             ref={headingRef}
             step={step}
-            title={stepTitles[step]}
+            stepCount={stepCount}
+            title={stepTitles[stepName]}
             noticeId={hasNotice ? noticeId : undefined}
           />
           {hasNotice && (
@@ -61,20 +83,39 @@ export function BookingSteps({
           )}
         </div>
         <div>
-          {step === 1 && <ServiceStep services={booking.services} />}
-          {step === 2 && (
-            <DayStep
-              key={service.id}
+          {stepName === 'service' && (
+            <ServiceStep services={booking.services} />
+          )}
+          {stepName === 'physiotherapist' && (
+            <PhysiotherapistStep
               serviceId={service.id}
+              physiotherapists={booking.physiotherapists}
+              requestedDay={requestedDay}
+              requestedTime={requestedTime}
+            />
+          )}
+          {stepName === 'day' && (
+            <DayStep
+              key={`${service.id} ${physiotherapist.id}`}
+              serviceId={service.id}
+              physiotherapistId={chosenPhysiotherapist?.id}
               freeDays={freeDays}
             />
           )}
-          {step === 3 && <TimeStep serviceId={service.id} day={day} />}
-          {step === 4 && (
+          {stepName === 'time' && (
+            <TimeStep
+              serviceId={service.id}
+              physiotherapistId={chosenPhysiotherapist?.id}
+              day={day}
+            />
+          )}
+          {stepName === 'details' && (
             <DetailsStep
               form={detailsForm}
               request={bookingRequest}
               service={service}
+              physiotherapist={physiotherapist}
+              chosenPhysiotherapist={chosenPhysiotherapist}
               lisbonDay={day.lisbonDay}
               slot={slot}
             />

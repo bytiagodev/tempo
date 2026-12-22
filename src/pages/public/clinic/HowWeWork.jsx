@@ -12,9 +12,9 @@ const workingPrinciples = [
       'Dizemos o que encontrámos e o que propomos, em palavras do dia a dia. Os passos seguintes decidem-se em conjunto.',
   },
   {
-    title: 'A mesma fisioterapeuta do início ao fim',
+    title: 'A mesma pessoa do início ao fim',
     description:
-      'As dúvidas que surgem pelo caminho vão para quem conhece o caso desde a avaliação.',
+      'Ao marcar, pode escolher quem fez a avaliação. As dúvidas que surgem pelo caminho vão para quem já conhece o caso.',
   },
   {
     title: 'Quando é caso para um médico',

@@ -3,12 +3,16 @@ import { bookingPath, resolveBookingStep } from '@/lib/bookingSteps'
 
 const assessment = { id: 'assessment', duration_minutes: 60 }
 const session = { id: 'session', duration_minutes: 45 }
+const joana = { id: 'joana', full_name: 'Joana Sarmento' }
+const duarte = { id: 'duarte', full_name: 'Duarte Meireles' }
 
 const shortDay = {
+  physiotherapist_id: 'joana',
   starts_at: '2026-12-15T09:00:00+00:00',
   ends_at: '2026-12-15T09:45:00+00:00',
 }
 const longDay = {
+  physiotherapist_id: 'joana',
   starts_at: '2026-12-16T09:00:00+00:00',
   ends_at: '2026-12-16T11:00:00+00:00',
 }
@@ -17,6 +21,7 @@ function resolve(query, overrides) {
   return resolveBookingStep({
     searchParams: new URLSearchParams(query),
     services: [assessment, session],
+    physiotherapists: [joana],
     openIntervals: [shortDay, longDay],
     busyIntervals: [],
     now: new Date('2026-12-14T08:00:00Z'),
@@ -36,7 +41,11 @@ describe('resolveBookingStep', () => {
     ['only a day and a time are given', 'dia=2026-12-16&hora=09:00'],
     ['the service is unknown', 'servico=x&dia=2026-12-16&hora=09:00'],
   ])('asks for the service when %s', (_case, query) => {
-    expect(resolve(query)).toEqual({ step: 1 })
+    expect(resolve(query)).toEqual({
+      stepName: 'service',
+      step: 1,
+      stepCount: 4,
+    })
   })
 
   it.each([
@@ -132,6 +141,7 @@ describe('resolveBookingStep', () => {
     const resolved = resolve('servico=session&dia=2026-07-07&hora=09:00', {
       openIntervals: [
         {
+          physiotherapist_id: 'joana',
           starts_at: '2026-07-07T08:00:00+00:00',
           ends_at: '2026-07-07T09:00:00+00:00',
         },
@@ -140,6 +150,148 @@ describe('resolveBookingStep', () => {
     })
 
     expect(resolved.slot).toBe('2026-07-07T08:00:00.000Z')
+  })
+})
+
+describe('resolveBookingStep with one physiotherapist', () => {
+  it.each([
+    ['servico=session', 'day', 2],
+    ['servico=session&dia=2026-12-16', 'time', 3],
+    ['servico=session&dia=2026-12-16&hora=09:30', 'details', 4],
+    [
+      'servico=session&fisioterapeuta=qualquer&dia=2026-12-16&hora=09:30',
+      'details',
+      4,
+    ],
+    [
+      'servico=session&fisioterapeuta=joana&dia=2026-12-16&hora=09:30',
+      'details',
+      4,
+    ],
+  ])(
+    'has four steps and books with that one for %s',
+    (query, stepName, step) => {
+      const resolved = resolve(query)
+
+      expect(resolved).toMatchObject({
+        stepName,
+        step,
+        stepCount: 4,
+        physiotherapist: joana,
+      })
+      expect(resolved.chosenPhysiotherapist).toBeUndefined()
+      expect(resolved.unavailableChoice).toBeUndefined()
+    },
+  )
+
+  it('never swaps the person who was chosen without saying so', () => {
+    const resolved = resolve(
+      'servico=session&fisioterapeuta=duarte&dia=2026-12-16&hora=09:30',
+    )
+
+    expect(resolved).toMatchObject({
+      stepName: 'day',
+      physiotherapist: joana,
+      unavailableChoice: 'formerPhysiotherapist',
+    })
+  })
+
+  it('has no free days when nobody takes bookings', () => {
+    const resolved = resolve('servico=session', { physiotherapists: [] })
+
+    expect(resolved).toMatchObject({ stepName: 'day', stepCount: 4 })
+    expect(resolved.freeDays).toEqual([])
+  })
+})
+
+describe('resolveBookingStep with several physiotherapists', () => {
+  const duarteOnlyDay = {
+    physiotherapist_id: 'duarte',
+    starts_at: '2026-12-17T09:00:00+00:00',
+    ends_at: '2026-12-17T11:00:00+00:00',
+  }
+  const duarteLateMorning = {
+    physiotherapist_id: 'duarte',
+    starts_at: '2026-12-16T10:00:00+00:00',
+    ends_at: '2026-12-16T12:00:00+00:00',
+  }
+
+  function resolveSeveral(query, overrides) {
+    return resolve(query, {
+      physiotherapists: [joana, duarte],
+      openIntervals: [shortDay, longDay, duarteLateMorning, duarteOnlyDay],
+      ...overrides,
+    })
+  }
+
+  it('counts five steps from the first one', () => {
+    expect(resolveSeveral('')).toEqual({
+      stepName: 'service',
+      step: 1,
+      stepCount: 5,
+    })
+  })
+
+  it.each([
+    ['is missing', 'servico=session'],
+    ['is empty', 'servico=session&fisioterapeuta='],
+  ])('asks who with no message when the choice %s', (_case, query) => {
+    expect(resolveSeveral(query)).toMatchObject({
+      stepName: 'physiotherapist',
+      step: 2,
+      stepCount: 5,
+      service: session,
+      unavailableChoice: undefined,
+    })
+  })
+
+  it('asks who again, with a message, when the choice is not in the list', () => {
+    expect(
+      resolveSeveral(
+        'servico=session&fisioterapeuta=former&dia=2026-12-16&hora=09:30',
+      ),
+    ).toMatchObject({
+      stepName: 'physiotherapist',
+      unavailableChoice: 'physiotherapist',
+      requestedDay: '2026-12-16',
+      requestedTime: '09:30',
+    })
+  })
+
+  it.each([
+    ['joana', ['2026-12-15', '2026-12-16']],
+    ['duarte', ['2026-12-16', '2026-12-17']],
+    ['qualquer', ['2026-12-15', '2026-12-16', '2026-12-17']],
+  ])('lists the free days for %s', (choice, days) => {
+    const resolved = resolveSeveral(`servico=session&fisioterapeuta=${choice}`)
+
+    expect(resolved).toMatchObject({ stepName: 'day', step: 3, stepCount: 5 })
+    expect(listDays(resolved)).toEqual(days)
+  })
+
+  it.each([
+    ['joana', joana],
+    ['duarte', duarte],
+    ['qualquer', { id: 'qualquer', full_name: 'Sem preferência' }],
+  ])('keeps the choice of %s up to the details', (choice, physiotherapist) => {
+    expect(
+      resolveSeveral(
+        `servico=session&fisioterapeuta=${choice}&dia=2026-12-16&hora=10:00`,
+      ),
+    ).toMatchObject({
+      stepName: 'details',
+      step: 5,
+      physiotherapist,
+      chosenPhysiotherapist: physiotherapist,
+    })
+  })
+
+  it('refuses a time only another physiotherapist has free', () => {
+    expect(
+      resolveSeveral(
+        'servico=session&fisioterapeuta=duarte&dia=2026-12-16&hora=09:00',
+      ),
+    ).toMatchObject({ stepName: 'time', step: 4, unavailableChoice: 'time' })
   })
 })
 
@@ -155,9 +307,12 @@ describe('bookingPath', () => {
     expect(
       bookingPath({
         serviceId: 'session',
+        physiotherapistId: 'joana',
         lisbonDay: '2026-12-16',
         time: '09:30',
       }),
-    ).toBe('/marcar?servico=session&dia=2026-12-16&hora=09%3A30')
+    ).toBe(
+      '/marcar?servico=session&fisioterapeuta=joana&dia=2026-12-16&hora=09%3A30',
+    )
   })
 })

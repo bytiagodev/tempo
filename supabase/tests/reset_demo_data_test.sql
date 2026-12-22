@@ -1,6 +1,6 @@
 begin;
 
-select plan(43);
+select plan(45);
 
 select is(
   public.easter_sunday(known.easter_year),
@@ -105,15 +105,19 @@ select results_eq(
     values
       ('2026-12-01 00:00+00'::timestamptz, '2026-12-02 00:00+00'::timestamptz, 'Feriado: Restauração da Independência'),
       ('2026-12-08 00:00+00', '2026-12-09 00:00+00', 'Feriado: Imaculada Conceição'),
+      ('2026-12-09 14:30+00', '2026-12-09 19:30+00', 'Formação'),
       ('2026-12-25 00:00+00', '2026-12-26 00:00+00', 'Feriado: Natal'),
       ('2027-01-01 00:00+00', '2027-01-02 00:00+00', 'Feriado: Ano Novo')
   $$,
-  'the holidays around the turn of the year cover whole Lisbon days'
+  'the holidays around the turn of the year cover whole Lisbon days, and one afternoon is taken'
 );
 
 select is(
   public.is_bookable_start(
-    public.lisbon_timestamp('2026-12-24', '10:00'), 45, '2026-12-01 12:00+00'
+    '00000000-0000-4000-8000-000000000101',
+    public.lisbon_timestamp('2026-12-24', '10:00'),
+    45,
+    '2026-12-01 12:00+00'
   ),
   true,
   '24 December can be booked'
@@ -121,7 +125,10 @@ select is(
 
 select is(
   public.is_bookable_start(
-    public.lisbon_timestamp('2026-12-25', '10:00'), 45, '2026-12-01 12:00+00'
+    '00000000-0000-4000-8000-000000000101',
+    public.lisbon_timestamp('2026-12-25', '10:00'),
+    45,
+    '2026-12-01 12:00+00'
   ),
   false,
   '25 December cannot be booked'
@@ -129,6 +136,8 @@ select is(
 
 create temporary view demo_state as
   select 'services' as source_table, to_jsonb(services) as contents from public.services
+  union all
+  select 'physiotherapists', to_jsonb(physiotherapists) from public.physiotherapists
   union all
   select 'working_hours', to_jsonb(working_hours) - 'id' from public.working_hours
   union all
@@ -151,15 +160,24 @@ values ('00000000-0000-0000-0000-000000000901', 'Conta de Teste', 'admin');
 
 update public.services set price_cents = 1, active = false;
 insert into public.services (name, duration_minutes, price_cents) values ('Serviço a mais', 30, 100);
+update public.physiotherapists set full_name = 'Nome Trocado', active = false, sort_order = 9;
+insert into public.physiotherapists (id, full_name)
+values ('00000000-0000-0000-0000-000000000903', 'Fisioterapeuta a Mais');
 delete from public.working_hours where weekday = 1;
+insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
+values ('00000000-0000-0000-0000-000000000903', 7, '09:00', '13:00');
+delete from public.working_hours where weekday = 5;
+update public.appointments set status = 'cancelada';
 delete from public.time_off;
-insert into public.time_off (starts_at, ends_at, reason)
-values ('2030-05-07 00:00+00', '2030-05-08 00:00+00', 'Formação');
+insert into public.time_off (physiotherapist_id, starts_at, ends_at, reason)
+values ('00000000-0000-0000-0000-000000000903', '2030-05-07 00:00+00', '2030-05-08 00:00+00', 'Formação');
 update public.patients set internal_note = 'Alterada';
 insert into public.patients (id, full_name, phone)
 values ('00000000-0000-0000-0000-000000000902', 'Visitante de Teste', '960000000');
-insert into public.appointments (patient_id, service_id, starts_at, ends_at, source)
+insert into public.appointments
+  (physiotherapist_id, patient_id, service_id, starts_at, ends_at, source)
 values (
+  '00000000-0000-0000-0000-000000000903',
   '00000000-0000-0000-0000-000000000902',
   '00000000-0000-4000-8000-000000000001',
   '2030-05-06 09:00+00',
@@ -200,6 +218,26 @@ select results_eq(
   'the services keep their ids across resets'
 );
 
+select results_eq(
+  $$ select id, full_name, active, sort_order from public.physiotherapists order by sort_order $$,
+  $$
+    values
+      ('00000000-0000-4000-8000-000000000101'::uuid, 'Joana Sarmento', true, 1),
+      ('00000000-0000-4000-8000-000000000102', 'Duarte Meireles', true, 2)
+  $$,
+  'the reset leaves Joana and Duarte as the only physiotherapists, with fixed ids'
+);
+
+select is(
+  (
+    select count(*)::int
+    from public.time_off
+    where reason like 'Feriado: %' and physiotherapist_id is not null
+  ),
+  0,
+  'the holidays close the whole clinic'
+);
+
 select is(
   (select count(*)::int from public.staff where id = '00000000-0000-0000-0000-000000000901'),
   1,
@@ -222,6 +260,7 @@ select results_eq(
   $$
     values
       ('2026-06-03 23:00+00'::timestamptz, '2026-06-04 23:00+00'::timestamptz, 'Feriado: Corpo de Deus'),
+      ('2026-06-09 13:30+00', '2026-06-09 18:30+00', 'Formação'),
       ('2026-06-09 23:00+00', '2026-06-10 23:00+00', 'Feriado: Dia de Portugal')
   $$,
   'a holiday in summer time runs from Lisbon midnight to Lisbon midnight'
@@ -232,7 +271,9 @@ select is_empty(
     select appointments.starts_at
     from public.appointments
     join public.time_off
-      on appointments.starts_at < time_off.ends_at
+      on (time_off.physiotherapist_id is null
+        or time_off.physiotherapist_id = appointments.physiotherapist_id)
+      and appointments.starts_at < time_off.ends_at
       and appointments.ends_at > time_off.starts_at
   $$,
   'no appointment falls on a summer holiday'
@@ -248,7 +289,9 @@ select is_empty(
     select appointments.starts_at
     from public.appointments
     join public.time_off
-      on appointments.starts_at < time_off.ends_at
+      on (time_off.physiotherapist_id is null
+        or time_off.physiotherapist_id = appointments.physiotherapist_id)
+      and appointments.starts_at < time_off.ends_at
       and appointments.ends_at > time_off.starts_at
   $$,
   'no appointment falls on Christmas, New Year or the December holidays'
