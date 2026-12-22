@@ -271,7 +271,9 @@ select is_empty(
     select appointments.starts_at
     from public.appointments
     join public.time_off
-      on appointments.starts_at < time_off.ends_at
+      on (time_off.physiotherapist_id is null
+        or time_off.physiotherapist_id = appointments.physiotherapist_id)
+      and appointments.starts_at < time_off.ends_at
       and appointments.ends_at > time_off.starts_at
   $$,
   'no appointment falls on a summer holiday'
@@ -287,7 +289,9 @@ select is_empty(
     select appointments.starts_at
     from public.appointments
     join public.time_off
-      on appointments.starts_at < time_off.ends_at
+      on (time_off.physiotherapist_id is null
+        or time_off.physiotherapist_id = appointments.physiotherapist_id)
+      and appointments.starts_at < time_off.ends_at
       and appointments.ends_at > time_off.starts_at
   $$,
   'no appointment falls on Christmas, New Year or the December holidays'

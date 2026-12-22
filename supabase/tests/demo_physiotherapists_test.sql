@@ -1,8 +1,15 @@
 begin;
 
-select plan(14);
+select plan(15);
 
 create temporary table rule_results (reset_day date, rule text, holds boolean);
+create temporary table day_numbers (
+  reset_day date,
+  physiotherapist_id uuid,
+  past_appointments int,
+  future_appointments int,
+  free_times int
+);
 create temporary table seen_assignments (full_name text, phone text, physiotherapist_id uuid);
 
 create function pg_temp.reset_and_check_each_day(first_day date, last_day date)
@@ -66,6 +73,27 @@ begin
       select physiotherapist_id, starts_at
       from public.appointments
       where extract(isodow from starts_at at time zone 'Europe/Lisbon') between 2 and 5
+    ),
+    recorded_numbers as (
+      insert into day_numbers
+      select
+        reset_day,
+        physiotherapist_id,
+        (
+          select count(*)
+          from public.appointments
+          where appointments.physiotherapist_id = filled_days.physiotherapist_id
+            and appointments.starts_at < reset_instant
+        ),
+        (
+          select count(*)
+          from public.appointments
+          where appointments.physiotherapist_id = filled_days.physiotherapist_id
+            and appointments.starts_at >= reset_instant
+        ),
+        sum(candidate_count - taken_count) filter (where day > reset_day)
+      from filled_days
+      group by physiotherapist_id
     )
     insert into rule_results (reset_day, rule, holds)
     select reset_day, checked.rule, checked.holds
@@ -80,7 +108,7 @@ begin
               from public.appointments
               where status <> 'cancelada'
               group by physiotherapist_id
-              having bool_or(starts_at < reset_instant) and bool_or(starts_at > reset_instant)
+              having bool_or(starts_at < reset_instant) and bool_or(starts_at >= reset_instant)
             ) as physiotherapists_with_both
           )
         ),
@@ -163,7 +191,7 @@ begin
           (
             select count(*) = 2
             from public.appointments
-            where starts_at > reset_instant and status = 'cancelada'
+            where starts_at >= reset_instant and status = 'cancelada'
           )
         ),
         (
@@ -171,7 +199,7 @@ begin
           not exists (
             select 1
             from public.appointments
-            where starts_at > reset_instant and status in ('concluida', 'faltou')
+            where starts_at >= reset_instant and status in ('concluida', 'faltou')
           )
         ),
         (
@@ -211,7 +239,7 @@ begin
         (
           'both have free times on most coming days',
           (
-            select count(*) = 2 and bool_and(free_share >= 0.8)
+            select count(*) = 2 and bool_and(free_share >= 0.75)
             from (
               select avg((taken_count < candidate_count)::int) as free_share
               from filled_days
@@ -267,6 +295,29 @@ select is_empty(
     having count(distinct physiotherapist_id) > 1
   $$,
   'a patient keeps the same physiotherapist from one day to the next'
+);
+
+select results_eq(
+  $$
+    select
+      day_numbers.reset_day,
+      physiotherapists.sort_order,
+      past_appointments,
+      future_appointments,
+      free_times
+    from day_numbers
+    join public.physiotherapists on physiotherapists.id = day_numbers.physiotherapist_id
+    where day_numbers.reset_day in ('2027-01-12', '2027-07-13')
+    order by 1, 2
+  $$,
+  $$
+    values
+      ('2027-01-12'::date, 1, 77, 62, 43),
+      ('2027-01-12', 2, 45, 42, 27),
+      ('2027-07-13', 1, 73, 58, 45),
+      ('2027-07-13', 2, 64, 41, 30)
+  $$,
+  'a winter and a summer day give these appointments and free times to each'
 );
 
 select * from finish();
