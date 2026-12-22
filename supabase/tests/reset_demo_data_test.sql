@@ -105,10 +105,11 @@ select results_eq(
     values
       ('2026-12-01 00:00+00'::timestamptz, '2026-12-02 00:00+00'::timestamptz, 'Feriado: Restauração da Independência'),
       ('2026-12-08 00:00+00', '2026-12-09 00:00+00', 'Feriado: Imaculada Conceição'),
+      ('2026-12-09 14:30+00', '2026-12-09 19:30+00', 'Formação'),
       ('2026-12-25 00:00+00', '2026-12-26 00:00+00', 'Feriado: Natal'),
       ('2027-01-01 00:00+00', '2027-01-02 00:00+00', 'Feriado: Ano Novo')
   $$,
-  'the holidays around the turn of the year cover whole Lisbon days'
+  'the holidays around the turn of the year cover whole Lisbon days, and one afternoon is taken'
 );
 
 select is(
@@ -165,6 +166,8 @@ values ('00000000-0000-0000-0000-000000000903', 'Fisioterapeuta a Mais');
 delete from public.working_hours where weekday = 1;
 insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
 values ('00000000-0000-0000-0000-000000000903', 7, '09:00', '13:00');
+delete from public.working_hours where weekday = 5;
+update public.appointments set status = 'cancelada';
 delete from public.time_off;
 insert into public.time_off (physiotherapist_id, starts_at, ends_at, reason)
 values ('00000000-0000-0000-0000-000000000903', '2030-05-07 00:00+00', '2030-05-08 00:00+00', 'Formação');
@@ -216,13 +219,21 @@ select results_eq(
 );
 
 select results_eq(
-  $$ select id, full_name, active, sort_order from public.physiotherapists $$,
-  $$ values ('00000000-0000-4000-8000-000000000101'::uuid, 'Joana Sarmento', true, 1) $$,
-  'the reset leaves Joana as the only physiotherapist, with a fixed id'
+  $$ select id, full_name, active, sort_order from public.physiotherapists order by sort_order $$,
+  $$
+    values
+      ('00000000-0000-4000-8000-000000000101'::uuid, 'Joana Sarmento', true, 1),
+      ('00000000-0000-4000-8000-000000000102', 'Duarte Meireles', true, 2)
+  $$,
+  'the reset leaves Joana and Duarte as the only physiotherapists, with fixed ids'
 );
 
 select is(
-  (select count(*)::int from public.time_off where physiotherapist_id is not null),
+  (
+    select count(*)::int
+    from public.time_off
+    where reason like 'Feriado: %' and physiotherapist_id is not null
+  ),
   0,
   'the holidays close the whole clinic'
 );
@@ -249,6 +260,7 @@ select results_eq(
   $$
     values
       ('2026-06-03 23:00+00'::timestamptz, '2026-06-04 23:00+00'::timestamptz, 'Feriado: Corpo de Deus'),
+      ('2026-06-09 13:30+00', '2026-06-09 18:30+00', 'Formação'),
       ('2026-06-09 23:00+00', '2026-06-10 23:00+00', 'Feriado: Dia de Portugal')
   $$,
   'a holiday in summer time runs from Lisbon midnight to Lisbon midnight'
