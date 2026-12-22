@@ -42,6 +42,23 @@ export function findServiceId(serviceName) {
   return id
 }
 
+export function findPhysiotherapistId(physiotherapistName) {
+  const [{ id }] = selectRows(
+    `select id from public.physiotherapists where full_name = :'physiotherapist_name'`,
+    { physiotherapist_name: physiotherapistName },
+  )
+  return id
+}
+
+export function setPhysiotherapistActive(physiotherapistName, isActive) {
+  runSql(
+    `update public.physiotherapists
+     set active = :'is_active'::boolean
+     where full_name = :'physiotherapist_name';`,
+    { physiotherapist_name: physiotherapistName, is_active: isActive },
+  )
+}
+
 export function findAppointmentsByPhone(phone) {
   return selectRows(
     `select
@@ -50,11 +67,14 @@ export function findAppointmentsByPhone(phone) {
        appointments.source,
        patients.full_name,
        services.name as service_name,
+       physiotherapists.full_name as physiotherapist_name,
        to_char(appointments.starts_at at time zone 'Europe/Lisbon', 'YYYY-MM-DD HH24:MI') as lisbon_start,
        extract(epoch from appointments.ends_at - appointments.starts_at)::int / 60 as duration_minutes
      from public.appointments
      join public.patients on patients.id = appointments.patient_id
      join public.services on services.id = appointments.service_id
+     join public.physiotherapists
+       on physiotherapists.id = appointments.physiotherapist_id
      where patients.phone = :'phone'`,
     { phone },
   )

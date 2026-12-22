@@ -2,10 +2,16 @@ import { expect, test } from '@playwright/test'
 import {
   bookingAddress,
   inventPatient,
+  noPreferenceChoice,
   stepHeading,
   timeLinks,
 } from './support/bookingSite.js'
-import { findServiceId, runSql, selectRows } from './support/database.js'
+import {
+  findPhysiotherapistId,
+  findServiceId,
+  runSql,
+  selectRows,
+} from './support/database.js'
 
 const everyQuarterHourOfTheDays = `
   unnest(:'days'::date[]) as day,
@@ -37,12 +43,15 @@ function findNoticeBoundaryTimes(lisbonDays) {
   return new Set(boundary.map(({ lisbon_start }) => lisbon_start))
 }
 
-function askDatabaseAboutEveryQuarterHour(serviceId, lisbonDays) {
+function askDatabaseAboutEveryQuarterHour(
+  { serviceId, physiotherapistId },
+  lisbonDays,
+) {
   const answers = runSql(
-    `create function pg_temp.try_booking(service_id uuid, appointment_start timestamptz, phone text)
+    `create function pg_temp.try_booking(service_id uuid, physiotherapist_id uuid, appointment_start timestamptz, phone text)
      returns text language plpgsql as $$
      begin
-       perform public.book_appointment(service_id, appointment_start, 'Teste Regras', phone, '');
+       perform public.book_with_physiotherapist(service_id, physiotherapist_id, appointment_start, 'Teste Regras', phone, '');
        raise exception 'undone';
      exception when others then
        return case sqlerrm when 'undone' then 'accepted' else sqlerrm end;
@@ -52,12 +61,13 @@ function askDatabaseAboutEveryQuarterHour(serviceId, lisbonDays) {
      select json_agg(json_build_object(
        'lisbonStart', to_char(candidate, 'YYYY-MM-DD HH24:MI'),
        'answer', pg_temp.try_booking(
-         :'service_id', public.lisbon_timestamp(candidate::date, candidate::time), :'phone'
+         :'service_id', nullif(:'physiotherapist_id', '')::uuid, public.lisbon_timestamp(candidate::date, candidate::time), :'phone'
        )
      ) order by candidate)
      from ${everyQuarterHourOfTheDays};`,
     {
       service_id: serviceId,
+      physiotherapist_id: physiotherapistId ?? '',
       phone: inventPatient().phone,
       days: `{${lisbonDays.join(',')}}`,
     },
@@ -65,11 +75,11 @@ function askDatabaseAboutEveryQuarterHour(serviceId, lisbonDays) {
   return JSON.parse(answers)
 }
 
-async function readOfferedTimes(page, serviceId, lisbonDays) {
+async function readOfferedTimes(page, choices, lisbonDays) {
   const offered = []
 
   for (const lisbonDay of lisbonDays) {
-    await page.goto(bookingAddress({ serviceId, lisbonDay }))
+    await page.goto(bookingAddress({ ...choices, lisbonDay }))
     const heading = stepHeading(page, /^Escolha (a hora|o dia)$/)
     if ((await heading.innerText()) === 'Escolha a hora') {
       const times = await timeLinks(page).allInnerTexts()
@@ -81,27 +91,45 @@ async function readOfferedTimes(page, serviceId, lisbonDays) {
 }
 
 for (const serviceName of ['Avaliação inicial', 'Sessão de fisioterapia']) {
-  test(`the database accepts exactly the times offered for ${serviceName}`, async ({
-    page,
-  }) => {
-    test.setTimeout(60_000)
-    const serviceId = findServiceId(serviceName)
-    const lisbonDays = pickDaysToCompare()
+  for (const physiotherapistName of [
+    'Joana Sarmento',
+    'Duarte Meireles',
+    undefined,
+  ]) {
+    test(`the database accepts exactly the times offered for ${serviceName} with ${physiotherapistName ?? 'no preference'}`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000)
+      const serviceId = findServiceId(serviceName)
+      const physiotherapistId =
+        physiotherapistName && findPhysiotherapistId(physiotherapistName)
+      const lisbonDays = pickDaysToCompare()
 
-    const offered = await readOfferedTimes(page, serviceId, lisbonDays)
-    const answers = askDatabaseAboutEveryQuarterHour(serviceId, lisbonDays)
+      const offered = await readOfferedTimes(
+        page,
+        {
+          serviceId,
+          physiotherapistChoice: physiotherapistId ?? noPreferenceChoice,
+        },
+        lisbonDays,
+      )
+      const answers = askDatabaseAboutEveryQuarterHour(
+        { serviceId, physiotherapistId },
+        lisbonDays,
+      )
 
-    const tooCloseToCall = findNoticeBoundaryTimes(lisbonDays)
-    const isClearCut = (lisbonStart) => !tooCloseToCall.has(lisbonStart)
-    const accepted = answers
-      .filter(({ answer }) => answer === 'accepted')
-      .map(({ lisbonStart }) => lisbonStart)
-    const refusals = answers
-      .filter(({ answer }) => answer !== 'accepted')
-      .map(({ answer }) => answer)
+      const tooCloseToCall = findNoticeBoundaryTimes(lisbonDays)
+      const isClearCut = (lisbonStart) => !tooCloseToCall.has(lisbonStart)
+      const accepted = answers
+        .filter(({ answer }) => answer === 'accepted')
+        .map(({ lisbonStart }) => lisbonStart)
+      const refusals = answers
+        .filter(({ answer }) => answer !== 'accepted')
+        .map(({ answer }) => answer)
 
-    expect(offered.length).toBeGreaterThan(0)
-    expect(offered.filter(isClearCut)).toEqual(accepted.filter(isClearCut))
-    expect(new Set(refusals)).toEqual(new Set(['slot_unavailable']))
-  })
+      expect(offered.length).toBeGreaterThan(0)
+      expect(offered.filter(isClearCut)).toEqual(accepted.filter(isClearCut))
+      expect(new Set(refusals)).toEqual(new Set(['slot_unavailable']))
+    })
+  }
 }
