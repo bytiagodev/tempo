@@ -23,7 +23,12 @@ export function BookingConfirmationPage() {
   return <Confirmation {...confirmation} />
 }
 
-function Confirmation({ reference, serviceName, appointmentStart }) {
+function Confirmation({
+  reference,
+  serviceName,
+  physiotherapistName,
+  appointmentStart,
+}) {
   const headingRef = useRef(null)
   const lisbonDay = lisbonDayOf(appointmentStart)
 
@@ -72,6 +77,13 @@ function Confirmation({ reference, serviceName, appointmentStart }) {
           className="lg:col-start-2 lg:row-start-1"
         >
           <SummaryRow term="Serviço" value={serviceName} large />
+          {physiotherapistName && (
+            <SummaryRow
+              term="Fisioterapeuta"
+              value={physiotherapistName}
+              large
+            />
+          )}
           <SummaryRow term="Dia" value={formatLisbonDay(lisbonDay)} large />
           <SummaryRow
             term="Hora"

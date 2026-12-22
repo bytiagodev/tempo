@@ -1,5 +1,6 @@
 const outcomesThatChangeAvailability = [
   'slot_unavailable',
+  'physiotherapist_unavailable',
   'service_unavailable',
 ]
 

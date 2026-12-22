@@ -3,7 +3,9 @@ import { bookingPath } from '@/lib/bookingSteps'
 import { formatLisbonDay, formatLisbonTime } from '@/lib/time'
 import { SummaryList, SummaryRow } from '@/pages/booking/SummaryList'
 
-function listChoices({ service, day, slot }) {
+function listChoices({ service, physiotherapist, day, slot }) {
+  const lisbonDay = day?.lisbonDay
+  const time = slot && formatLisbonTime(slot)
   const choices = [
     {
       term: 'Serviço',
@@ -13,23 +15,36 @@ function listChoices({ service, day, slot }) {
     },
   ]
 
+  if (physiotherapist) {
+    choices.push({
+      term: 'Fisioterapeuta',
+      value: physiotherapist.full_name,
+      changeTarget: 'a escolha de fisioterapeuta',
+      changePath: bookingPath({ serviceId: service.id, lisbonDay, time }),
+    })
+  }
+
   if (day) {
     choices.push({
       term: 'Dia',
-      value: formatLisbonDay(day.lisbonDay),
+      value: formatLisbonDay(lisbonDay),
       changeTarget: 'o dia',
-      changePath: bookingPath({ serviceId: service.id }),
+      changePath: bookingPath({
+        serviceId: service.id,
+        physiotherapistId: physiotherapist?.id,
+      }),
     })
   }
 
   if (slot) {
     choices.push({
       term: 'Hora',
-      value: formatLisbonTime(slot),
+      value: time,
       changeTarget: 'a hora',
       changePath: bookingPath({
         serviceId: service.id,
-        lisbonDay: day.lisbonDay,
+        physiotherapistId: physiotherapist?.id,
+        lisbonDay,
       }),
     })
   }
@@ -37,10 +52,10 @@ function listChoices({ service, day, slot }) {
   return choices
 }
 
-export function ChoiceSummary({ service, day, slot }) {
+export function ChoiceSummary({ service, physiotherapist, day, slot }) {
   return (
     <SummaryList label="As suas escolhas">
-      {listChoices({ service, day, slot }).map(
+      {listChoices({ service, physiotherapist, day, slot }).map(
         ({ term, value, changeTarget, changePath }) => (
           <SummaryRow
             key={term}

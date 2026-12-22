@@ -8,7 +8,11 @@ function bringIntoView(element) {
   element?.scrollIntoView({ block: 'nearest' })
 }
 
-export function BookingFailure({ outcome, timeStepPath }) {
+export function BookingFailure({
+  outcome,
+  physiotherapistStepPath,
+  timeStepPath,
+}) {
   return (
     <div role="alert">
       {outcome && outcome !== 'booked' && (
@@ -16,14 +20,29 @@ export function BookingFailure({ outcome, timeStepPath }) {
           ref={bringIntoView}
           className={classNames('mb-4 scroll-my-4', dangerNoticeClasses)}
         >
-          <FailureMessage outcome={outcome} timeStepPath={timeStepPath} />
+          <FailureMessage
+            outcome={outcome}
+            physiotherapistStepPath={physiotherapistStepPath}
+            timeStepPath={timeStepPath}
+          />
         </p>
       )}
     </div>
   )
 }
 
-function FailureMessage({ outcome, timeStepPath }) {
+function FailureMessage({ outcome, physiotherapistStepPath, timeStepPath }) {
+  if (outcome === 'physiotherapist_unavailable' && physiotherapistStepPath) {
+    return (
+      <>
+        {unavailableChoiceMessages.physiotherapist}{' '}
+        <Link to={physiotherapistStepPath} className="touch-area">
+          Ver opções
+        </Link>
+      </>
+    )
+  }
+
   if (outcome === 'slot_unavailable') {
     return (
       <>

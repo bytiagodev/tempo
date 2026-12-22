@@ -2,6 +2,11 @@ begin;
 
 select plan(14);
 
+-- The seed splits past from future at the instant it ran, which can be minutes before this test.
+create temporary view seed_run as
+select min(created_at) as instant
+from public.patients;
+
 select results_eq(
   $$
     select name, duration_minutes, price_cents, session_count, bookable_online, active
@@ -18,22 +23,35 @@ select results_eq(
 );
 
 select results_eq(
-  $$ select weekday, starts_at, ends_at from public.working_hours order by weekday, starts_at $$,
+  $$
+    select physiotherapists.full_name, weekday, starts_at, ends_at
+    from public.working_hours
+    join public.physiotherapists on physiotherapists.id = working_hours.physiotherapist_id
+    order by physiotherapists.sort_order, weekday, starts_at
+  $$,
   $$
     values
-      (1::smallint, '09:00'::time, '13:00'::time),
-      (1::smallint, '14:30'::time, '19:30'::time),
-      (2::smallint, '09:00'::time, '13:00'::time),
-      (2::smallint, '14:30'::time, '19:30'::time),
-      (3::smallint, '09:00'::time, '13:00'::time),
-      (3::smallint, '14:30'::time, '19:30'::time),
-      (4::smallint, '09:00'::time, '13:00'::time),
-      (4::smallint, '14:30'::time, '19:30'::time),
-      (5::smallint, '09:00'::time, '13:00'::time),
-      (5::smallint, '14:30'::time, '19:30'::time),
-      (6::smallint, '09:00'::time, '13:00'::time)
+      ('Joana Sarmento', 1::smallint, '09:00'::time, '13:00'::time),
+      ('Joana Sarmento', 1::smallint, '14:30'::time, '19:30'::time),
+      ('Joana Sarmento', 2::smallint, '09:00'::time, '13:00'::time),
+      ('Joana Sarmento', 2::smallint, '14:30'::time, '19:30'::time),
+      ('Joana Sarmento', 3::smallint, '09:00'::time, '13:00'::time),
+      ('Joana Sarmento', 3::smallint, '14:30'::time, '19:30'::time),
+      ('Joana Sarmento', 4::smallint, '09:00'::time, '13:00'::time),
+      ('Joana Sarmento', 4::smallint, '14:30'::time, '19:30'::time),
+      ('Joana Sarmento', 5::smallint, '09:00'::time, '13:00'::time),
+      ('Joana Sarmento', 5::smallint, '14:30'::time, '19:30'::time),
+      ('Joana Sarmento', 6::smallint, '09:00'::time, '13:00'::time),
+      ('Duarte Meireles', 2::smallint, '09:00'::time, '13:00'::time),
+      ('Duarte Meireles', 2::smallint, '14:30'::time, '19:30'::time),
+      ('Duarte Meireles', 3::smallint, '09:00'::time, '13:00'::time),
+      ('Duarte Meireles', 3::smallint, '14:30'::time, '19:30'::time),
+      ('Duarte Meireles', 4::smallint, '09:00'::time, '13:00'::time),
+      ('Duarte Meireles', 4::smallint, '14:30'::time, '19:30'::time),
+      ('Duarte Meireles', 5::smallint, '09:00'::time, '13:00'::time),
+      ('Duarte Meireles', 5::smallint, '14:30'::time, '19:30'::time)
   $$,
-  'the seed has the practice hours and none on Sunday'
+  'the seed has the hours of each physiotherapist and none on Sunday'
 );
 
 select ok(
@@ -59,13 +77,13 @@ select is(
 );
 
 select ok(
-  (select count(*) from public.appointments where starts_at < now()) > 0,
-  'there are appointments before now'
+  (select count(*) from public.appointments where starts_at < (select instant from seed_run)) > 0,
+  'there are appointments before the seed ran'
 );
 
 select ok(
-  (select count(*) from public.appointments where starts_at > now()) > 0,
-  'there are appointments after now'
+  (select count(*) from public.appointments where starts_at >= (select instant from seed_run)) > 0,
+  'there are appointments after the seed ran'
 );
 
 select is(
@@ -87,21 +105,24 @@ select is(
       from public.appointments
     ),
     open_slots as (
-      select open_interval.starts_at, open_interval.ends_at
+      select open_interval.physiotherapist_id, open_interval.starts_at, open_interval.ends_at
       from appointment_days
-      cross join public.open_intervals(appointment_days.first_day, appointment_days.last_day) as open_interval
+      cross join public.physiotherapist_open_intervals(
+        appointment_days.first_day, appointment_days.last_day
+      ) as open_interval
     )
     select count(*)::int
     from public.appointments
     where not exists (
       select 1
       from open_slots
-      where appointments.starts_at >= open_slots.starts_at
+      where open_slots.physiotherapist_id = appointments.physiotherapist_id
+        and appointments.starts_at >= open_slots.starts_at
         and appointments.ends_at <= open_slots.ends_at
     )
   ),
   0,
-  'every appointment lies inside the open intervals of its day'
+  'every appointment lies inside the open intervals of its physiotherapist'
 );
 
 select is(
@@ -120,7 +141,7 @@ select is(
   (
     select count(*)::int
     from public.appointments
-    where starts_at > now() and status in ('concluida', 'faltou')
+    where starts_at >= (select instant from seed_run) and status in ('concluida', 'faltou')
   ),
   0,
   'no future appointment is done or missed'
@@ -130,7 +151,7 @@ select is(
   (
     select count(distinct status)::int
     from public.appointments
-    where starts_at < now()
+    where starts_at < (select instant from seed_run)
   ),
   3,
   'past appointments are done, missed or cancelled'
@@ -140,7 +161,7 @@ select is(
   (
     select count(*)::int
     from public.appointments
-    where starts_at > now() and status = 'cancelada'
+    where starts_at >= (select instant from seed_run) and status = 'cancelada'
   ),
   2,
   'two future appointments are cancelled'

@@ -36,6 +36,12 @@ async function fillAndSubmit(user, { email, password }) {
   await user.click(screen.getByRole('button', { name: 'Entrar' }))
 }
 
+async function expectAnnounced(message) {
+  await waitFor(() =>
+    expect(screen.getByRole('alert')).toHaveTextContent(message),
+  )
+}
+
 async function readFields(request) {
   return Object.fromEntries(await request.formData())
 }
@@ -120,7 +126,7 @@ describe('/gestao/entrar', () => {
 
     await fillAndSubmit(user, { email: 'ana@example.com', password: 'errada' })
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(wrongDetails)
+    await expectAnnounced(wrongDetails)
     expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com')
   })
 
@@ -130,7 +136,7 @@ describe('/gestao/entrar', () => {
 
     await fillAndSubmit(user, { email: 'ana@example.com', password: 'segredo' })
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(otherFailure)
+    await expectAnnounced(otherFailure)
   })
 
   it('does not send empty fields and points at the first one', async () => {
@@ -209,7 +215,7 @@ describe('/demo', () => {
 
     await user.click(screen.getByRole('button', { name: 'Entrar como Joana' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(otherFailure)
+    await expectAnnounced(otherFailure)
   })
 
   it('ignores a second click while the first is waiting', async () => {

@@ -29,8 +29,11 @@ const services = [
   },
 ]
 
+const joana = { id: 'joana', full_name: 'Joana Sarmento' }
+
 function openInterval(dayOfMonth, endTime = '11:00') {
   return {
+    physiotherapist_id: joana.id,
     starts_at: `2026-12-${dayOfMonth}T09:00:00+00:00`,
     ends_at: `2026-12-${dayOfMonth}T${endTime}:00+00:00`,
   }
@@ -44,6 +47,7 @@ function booking(overrides) {
   return {
     now: new Date('2026-12-14T08:00:00Z'),
     services,
+    physiotherapists: [joana],
     openIntervals: tenDays,
     busyIntervals: [],
     ...overrides,
@@ -229,6 +233,7 @@ describe('BookingPage', () => {
       openIntervals: [
         openInterval(16, '10:15'),
         {
+          physiotherapist_id: joana.id,
           starts_at: '2026-12-16T14:30:00+00:00',
           ends_at: '2026-12-16T16:00:00+00:00',
         },

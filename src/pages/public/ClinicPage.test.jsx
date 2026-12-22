@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it } from 'vitest'
@@ -26,29 +26,49 @@ describe('ClinicPage', () => {
     expect(await screen.findByText(practice.gettingThere)).toBeVisible()
   })
 
-  it('never presents the model in the photograph as Joana', async () => {
+  it('never presents the models in the photographs as Joana or Duarte', async () => {
     renderAt(clinicPage.path)
     await screen.findByRole('heading', { level: 1 })
 
     for (const image of screen.getAllByRole('img')) {
-      expect(image.getAttribute('alt')).not.toMatch(/joana/i)
+      expect(image.getAttribute('alt')).not.toMatch(/joana|duarte/i)
     }
   })
 
-  it('names the physiotherapist in the team', async () => {
+  it.each([
+    [
+      'Joana Sarmento',
+      'Dez anos de experiência em lesões desportivas e dor crónica.',
+    ],
+    [
+      'Duarte Meireles',
+      'Seis anos de experiência em lesões de corrida, dor lombar e dor cervical.',
+    ],
+  ])(
+    'names %s in the team, with their experience',
+    async (name, background) => {
+      renderAt(clinicPage.path)
+
+      const heading = await screen.findByRole('heading', { name })
+      const member = within(heading.closest('li'))
+
+      expect(heading).toBeVisible()
+      expect(member.getByText('Fisioterapeuta')).toBeVisible()
+      expect(member.getByText(background)).toBeVisible()
+    },
+  )
+
+  it('says the patient can keep the same person from start to finish', async () => {
     renderAt(clinicPage.path)
 
     expect(
-      await screen.findByRole('heading', { name: 'Joana Sarmento' }),
+      await screen.findByRole('heading', {
+        name: 'A mesma pessoa do início ao fim',
+      }),
     ).toBeVisible()
-  })
-
-  it('says what the physiotherapist has experience in', async () => {
-    renderAt(clinicPage.path)
-
     expect(
-      await screen.findByText(
-        'Dez anos de experiência em lesões desportivas e dor crónica.',
+      screen.getByText(
+        'Ao marcar, pode escolher quem fez a avaliação. As dúvidas que surgem pelo caminho vão para quem já conhece o caso.',
       ),
     ).toBeVisible()
   })

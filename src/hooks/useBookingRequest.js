@@ -25,10 +25,10 @@ export function useBookingRequest() {
   useEffect(() => {
     if (result?.outcome !== 'booked') return
 
-    const { reference, service, appointmentStart } = result
+    const { reference, service, physiotherapistName, appointmentStart } = result
     navigate(bookingConfirmationPath, {
       replace: true,
-      state: { reference, service, appointmentStart },
+      state: { reference, service, physiotherapistName, appointmentStart },
     })
   }, [result, navigate])
 

@@ -33,6 +33,44 @@ jobs:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
       - run: supabase db start
+      - name: Check that existing rows move to the first physiotherapist
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          PREVIOUS_VERSION: '20261218150000'
+          MIGRATION: supabase/migrations/20261222120000_support_several_physiotherapists.sql
+        run: |
+          query() {
+            psql "$DB_URL" --no-align --tuples-only --set ON_ERROR_STOP=1 --command "$1"
+          }
+          migrate() {
+            psql "$DB_URL" --quiet --set ON_ERROR_STOP=1 --single-transaction --file "$MIGRATION"
+          }
+          snapshot() {
+            query "select 'working_hours', to_jsonb(working_hours) - 'physiotherapist_id' from public.working_hours
+              union all select 'appointments', to_jsonb(appointments) - 'physiotherapist_id' from public.appointments
+              union all select 'time_off', to_jsonb(time_off) - 'physiotherapist_id' from public.time_off
+              union all select 'patients', to_jsonb(patients) from public.patients
+              order by 1, 2"
+          }
+
+          supabase db reset --version "$PREVIOUS_VERSION" --no-seed
+          migrate
+          test "$(query 'select count(*) from public.physiotherapists')" = 0
+
+          supabase db reset --version "$PREVIOUS_VERSION" --no-seed
+          query 'select public.reset_demo_data()'
+          snapshot > "$RUNNER_TEMP/before.txt"
+          wc -l "$RUNNER_TEMP/before.txt"
+          grep -q '^appointments|' "$RUNNER_TEMP/before.txt"
+          migrate
+          snapshot > "$RUNNER_TEMP/after.txt"
+          diff "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"
+
+          joana='00000000-0000-4000-8000-000000000101'
+          test "$(query 'select id, full_name, active, sort_order from public.physiotherapists')" = "$joana|Joana Sarmento|t|1"
+          test "$(query 'select distinct physiotherapist_id from public.working_hours')" = "$joana"
+          test "$(query 'select distinct physiotherapist_id from public.appointments')" = "$joana"
+          test "$(query 'select count(*) from public.time_off where physiotherapist_id is not null')" = 0
       - run: supabase db reset
       - run: supabase test db
       - name: Check that pg_cron runs the nightly reset

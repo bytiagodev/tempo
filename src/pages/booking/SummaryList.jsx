@@ -3,7 +3,7 @@ import { classNames } from '@/lib/classNames'
 export function SummaryList({ label, className, children }) {
   return (
     <section aria-label={label} className={className}>
-      <dl className="divide-y divide-border border-y border-border">
+      <dl className="grid grid-cols-[minmax(4.5rem,auto)_1fr_auto] gap-x-3 divide-y divide-border border-y border-border">
         {children}
       </dl>
     </section>
@@ -14,7 +14,7 @@ export function SummaryRow({ term, value, action, large = false }) {
   return (
     <div
       className={classNames(
-        'grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-3',
+        'col-span-full grid grid-cols-subgrid items-center',
         large ? 'py-4' : 'min-h-12',
       )}
     >
