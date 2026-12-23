@@ -23,7 +23,7 @@ export function removeAgendaData() {
   )
 }
 
-function addAppointment({
+export function addAppointment({
   patientName,
   phone,
   physiotherapistName,
@@ -83,7 +83,7 @@ function addAbsence({ physiotherapistName, lisbonDay, startTime, endTime }) {
   )
 }
 
-function lisbonToday() {
+export function lisbonToday() {
   return runSql("select (now() at time zone 'Europe/Lisbon')::date;")
 }
 

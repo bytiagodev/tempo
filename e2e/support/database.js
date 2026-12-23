@@ -80,6 +80,28 @@ export function findAppointmentsByPhone(phone) {
   )
 }
 
+export function findAppointmentOf(patientName) {
+  const [appointment] = selectRows(
+    `select appointments.id, appointments.status
+     from public.appointments
+     join public.patients on patients.id = appointments.patient_id
+     where patients.full_name = :'patient_name'`,
+    { patient_name: patientName },
+  )
+  return appointment
+}
+
+export function setAppointmentStatus(patientName, status) {
+  runSql(
+    `update public.appointments
+     set status = :'status'::public.appointment_status
+     from public.patients
+     where patients.id = appointments.patient_id
+       and patients.full_name = :'patient_name';`,
+    { patient_name: patientName, status },
+  )
+}
+
 export function countAppointmentsAt(
   { lisbonDay, time },
   { physiotherapistName },

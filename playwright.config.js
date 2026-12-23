@@ -3,7 +3,11 @@ import { readLocalStack } from './e2e/support/localStack.js'
 
 readLocalStack()
 
-const desktopOnlySpecs = ['backofficeAccess.spec.js', 'backofficeData.spec.js']
+const desktopOnlySpecs = [
+  'appointmentStatusRules.spec.js',
+  'backofficeAccess.spec.js',
+  'backofficeData.spec.js',
+]
 
 const host = '127.0.0.1'
 const port = 4173
@@ -33,7 +37,11 @@ export default defineConfig({
     {
       name: 'desktop-chromium',
       use: devices['Desktop Chrome'],
-      testMatch: [...desktopOnlySpecs, 'agenda.spec.js'],
+      testMatch: [
+        ...desktopOnlySpecs,
+        'agenda.spec.js',
+        'appointmentPanel.spec.js',
+      ],
     },
   ],
   webServer: {
