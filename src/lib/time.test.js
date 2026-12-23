@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   addDaysToLisbonDay,
   formatLisbonDay,
+  formatLisbonDayWithYear,
   formatLisbonTime,
   formatTimeOfDay,
   formatUpcomingLisbonDay,
@@ -9,6 +10,8 @@ import {
   isTimeOfDay,
   lisbonDayOf,
   lisbonDayRange,
+  lisbonInstant,
+  lisbonWeekday,
 } from '@/lib/time'
 
 const millisecondsPerHour = 60 * 60 * 1000
@@ -224,5 +227,34 @@ describe('formatUpcomingLisbonDay', () => {
     expect(
       formatUpcomingLisbonDay('2026-07-15', justAfterMidnightInLisbon),
     ).toBe('hoje')
+  })
+})
+
+describe('lisbonWeekday', () => {
+  it('numbers Monday 1 and Sunday 7', () => {
+    expect(lisbonWeekday('2026-12-21')).toBe(1)
+    expect(lisbonWeekday('2026-12-27')).toBe(7)
+  })
+})
+
+describe('lisbonInstant', () => {
+  it.each([
+    ['2026-12-18', '09:00:00', '2026-12-18T09:00:00.000Z'],
+    ['2026-07-14', '09:00:00', '2026-07-14T08:00:00.000Z'],
+    ['2026-03-29', '09:00:00', '2026-03-29T08:00:00.000Z'],
+    ['2026-03-28', '09:00:00', '2026-03-28T09:00:00.000Z'],
+    ['2026-10-25', '09:00:00', '2026-10-25T09:00:00.000Z'],
+    ['2026-10-24', '09:00:00', '2026-10-24T08:00:00.000Z'],
+    ['2026-12-18', '24:00:00', '2026-12-19T00:00:00.000Z'],
+  ])('reads %s %s as Lisbon wall clock time', (day, timeOfDay, expected) => {
+    expect(lisbonInstant(day, timeOfDay).toISOString()).toBe(expected)
+  })
+})
+
+describe('formatLisbonDayWithYear', () => {
+  it('adds the year', () => {
+    expect(formatLisbonDayWithYear('2027-01-01')).toBe(
+      'sexta-feira, 1 de janeiro de 2027',
+    )
   })
 })

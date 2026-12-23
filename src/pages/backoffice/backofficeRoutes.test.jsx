@@ -28,7 +28,12 @@ const signedOut = { status: 'signed_out' }
 const notStaff = { status: 'no_staff' }
 
 function renderBackoffice(readStaffSession, path) {
-  const pageLoader = vi.fn(() => ({ dashboard: null }))
+  const pageLoader = vi.fn(() => ({
+    dashboard: null,
+    agenda: null,
+    lisbonDay: '2026-12-18',
+    today: '2026-12-18',
+  }))
   const backoffice = createBackofficeRoutes(readStaffSession)
   backoffice.children = backoffice.children.map((child) => ({
     ...child,
