@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -87,6 +87,12 @@ function appointmentTexts() {
   )
 }
 
+async function shownDay(lisbonDay) {
+  await waitFor(() =>
+    expect(screen.getByLabelText('Ir para o dia')).toHaveValue(lisbonDay),
+  )
+}
+
 function address(router) {
   const { pathname, search } = router.state.location
 
@@ -135,8 +141,10 @@ describe('the day in the address', () => {
     expect(address(router)).toBe(
       '/gestao/agenda?dia=2026-12-17&fisioterapeuta=duarte',
     )
+    await shownDay('2026-12-17')
 
     await userEvent.click(screen.getByRole('link', { name: 'Dia seguinte' }))
+    await shownDay('2026-12-18')
     await userEvent.click(screen.getByRole('link', { name: 'Dia seguinte' }))
     expect(address(router)).toBe(
       '/gestao/agenda?dia=2026-12-19&fisioterapeuta=duarte',

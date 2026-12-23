@@ -1,10 +1,28 @@
 import { personSummary } from '@/lib/agendaTexts'
+import { classNames } from '@/lib/classNames'
+
+const timeRange = /(\d{2}:\d{2}–\d{2}:\d{2})/
+
+function keepTimeRangesWhole(line) {
+  return line.split(timeRange).map((part, index) =>
+    timeRange.test(part) ? (
+      <span key={index} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+}
 
 export function PeopleHeader({ columns }) {
   return (
     <ul
       aria-label="Horários do dia"
-      className="flex flex-col gap-2 md:grid md:[grid-template-columns:var(--columns)] md:items-start md:gap-0"
+      className={classNames(
+        'grid items-start gap-x-3 gap-y-2 md:[grid-template-columns:var(--columns)] md:gap-0',
+        columns.length > 1 && 'max-md:grid-cols-2',
+      )}
     >
       {columns.map(({ person, columnLines }) => (
         <li
@@ -18,7 +36,7 @@ export function PeopleHeader({ columns }) {
               key={index}
               className="text-small wrap-anywhere text-ink-muted tabular-nums"
             >
-              {line}
+              {keepTimeRangesWhole(line)}
             </p>
           ))}
         </li>

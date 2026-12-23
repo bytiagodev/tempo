@@ -1,3 +1,9 @@
-export function PageHeading({ children }) {
-  return <h1 className="mb-4 font-display text-heading-3">{children}</h1>
+import { classNames } from '@/lib/classNames'
+
+export function PageHeading({ children, className = 'mb-4' }) {
+  return (
+    <h1 className={classNames('font-display text-heading-3', className)}>
+      {children}
+    </h1>
+  )
 }

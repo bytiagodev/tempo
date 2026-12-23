@@ -67,7 +67,7 @@ function DayContent({ agenda, shownPeople }) {
         <div
           style={{ '--columns': columnTemplate(layout.columns) }}
           className={classNames(
-            'flex flex-col gap-4 md:gap-2',
+            'flex flex-col gap-2',
             shownPeople.length === 1 && 'max-w-3xl',
           )}
         >
@@ -100,15 +100,18 @@ export function AgendaPage() {
   return (
     <div className="max-w-content">
       <PageMetadata title={buildPageTitle('Agenda')} />
-      <PageHeading>Agenda</PageHeading>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 max-md:-mt-2 max-md:flex-row max-md:flex-wrap max-md:items-baseline max-md:gap-x-3 max-md:gap-y-2">
+        <PageHeading className="">Agenda</PageHeading>
         <AgendaToolbar
           lisbonDay={lisbonDay}
           today={today}
           physiotherapistId={physiotherapistId}
         />
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border pb-3">
-          <h2 aria-live="polite" className="font-bold">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border pb-3 max-md:contents">
+          <h2
+            aria-live="polite"
+            className="font-bold max-md:order-1 max-md:text-small"
+          >
             {dayTitle(lisbonDay, today)}
           </h2>
           {agenda && agenda.people.length > 1 && (
@@ -122,7 +125,10 @@ export function AgendaPage() {
         <p role="status" className="sr-only">
           {navigation.state === 'loading' ? 'A carregar' : ''}
         </p>
-        <div aria-busy={navigation.state === 'loading'}>
+        <div
+          aria-busy={navigation.state === 'loading'}
+          className="max-md:order-4 max-md:w-full max-md:border-t max-md:border-border max-md:pt-2"
+        >
           {agenda ? (
             <DayContent agenda={agenda} shownPeople={selection.shownPeople} />
           ) : (
