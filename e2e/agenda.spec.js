@@ -192,5 +192,6 @@ for (const profile of ['admin', 'reception']) {
     await activate(nextAppointment, hasTouch)
     await expect(pageHeading(page, 'Agenda')).toBeVisible()
     await expect(agendaEntry(page, patientName).first()).toBeVisible()
+    await expect(page.getByRole('dialog', { name: patientName })).toBeVisible()
   })
 }
