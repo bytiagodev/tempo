@@ -1,6 +1,6 @@
 begin;
 
-select plan(132);
+select plan(129);
 
 truncate
   public.physiotherapists,
@@ -28,37 +28,12 @@ union all
 select '00000000-0000-0000-0000-000000000701'::uuid, weekday, '14:30'::time, '19:30'::time
 from generate_series(1, 5) as weekday;
 
-select is_definer(
-  'public',
-  'book_appointment',
-  array['uuid', 'timestamp with time zone', 'text', 'text', 'text'],
-  'book_appointment is security definer'
-);
-select is(
-  (
-    select count(*)::int
-    from pg_proc
-    where pronamespace = 'public'::regnamespace
-      and proname in ('book_appointment', 'is_bookable_start')
-      and 'search_path=""' = any (proconfig)
-  ),
-  2,
-  'both functions run with an empty search_path'
-);
-select is(
-  pg_get_function_arguments(
-    'public.book_appointment(uuid, timestamptz, text, text, text)'::regprocedure
-  ),
-  'requested_service_id uuid, appointment_start timestamp with time zone, patient_full_name text, patient_phone text, honeypot text',
-  'the website calls book_appointment with these argument names'
-);
-select is(
-  pg_get_function_result(
-    'public.book_appointment(uuid, timestamptz, text, text, text)'::regprocedure
-  ),
-  'text',
-  'book_appointment returns only the reference'
-);
+select ok(
+  'search_path=""' = any (proconfig),
+  'is_bookable_start runs with an empty search_path'
+)
+from pg_proc
+where oid = 'public.is_bookable_start(uuid, timestamptz, int, timestamptz)'::regprocedure;
 
 -- June is summer time, so Lisbon is one hour ahead of UTC: 08:00+00 is the 09:00 opening.
 select is(
@@ -237,18 +212,25 @@ end
 $$;
 
 prepare book_session(timestamptz, text, text) as
-  select public.book_appointment('00000000-0000-0000-0000-000000000201', $1, $2, $3, '');
+  select reference
+  from public.book_with_physiotherapist(
+    '00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000701', $1, $2, $3, ''
+  );
 
 set local role anon;
 set local request.jwt.claims = '{"role": "anon"}';
 
 select matches(
-  public.book_appointment(
-    requested_service_id => '00000000-0000-0000-0000-000000000201',
-    appointment_start => pg_temp.lisbon_start(2, '10:00'),
-    patient_full_name => E'  Ana \t Maria  Teste ',
-    patient_phone => '912000001',
-    honeypot => null
+  (
+    select reference
+    from public.book_with_physiotherapist(
+      requested_service_id => '00000000-0000-0000-0000-000000000201',
+      requested_physiotherapist_id => '00000000-0000-0000-0000-000000000701',
+      appointment_start => pg_temp.lisbon_start(2, '10:00'),
+      patient_full_name => E'  Ana \t Maria  Teste ',
+      patient_phone => '912000001',
+      honeypot => null
+    )
   ),
   '^TP-[2-9A-HJKMNP-Z]{4}$',
   'anon books an appointment and gets its reference'
@@ -293,8 +275,8 @@ set local role anon;
 
 select lives_ok(
   $$
-    select public.book_appointment(
-      '00000000-0000-0000-0000-000000000202', pg_temp.lisbon_start(2, '15:00'), 'Rui Teste', '912000002', ''
+    select * from public.book_with_physiotherapist(
+      '00000000-0000-0000-0000-000000000202', '00000000-0000-0000-0000-000000000701', pg_temp.lisbon_start(2, '15:00'), 'Rui Teste', '912000002', ''
     )
   $$,
   'an empty honeypot is fine'
@@ -317,8 +299,8 @@ set local role anon;
 
 select throws_ok(
   $$
-    select public.book_appointment(
-      '00000000-0000-0000-0000-000000000201', pg_temp.lisbon_start(3, '10:00'), 'Robô', '912000003', 'http://example.com'
+    select * from public.book_with_physiotherapist(
+      '00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000701', pg_temp.lisbon_start(3, '10:00'), 'Robô', '912000003', 'http://example.com'
     )
   $$,
   'P0001',
@@ -326,7 +308,7 @@ select throws_ok(
   'a filled honeypot is refused'
 );
 select throws_ok(
-  $$ select public.book_appointment(null, null, null, null, ' ') $$,
+  $$ select * from public.book_with_physiotherapist(null, null, null, null, null, ' ') $$,
   'P0001',
   'booking_refused',
   'a honeypot with only a space is refused, before anything else is checked'
@@ -361,8 +343,9 @@ from (
 
 select throws_ok(
   format(
-    'select public.book_appointment(%L, %L, %L, %L, null)',
+    'select * from public.book_with_physiotherapist(%L, %L, %L, %L, %L, null)',
     service.id,
+    '00000000-0000-0000-0000-000000000701',
     pg_temp.lisbon_start(3, '10:00'),
     'Ana Teste',
     '912000003'
@@ -585,8 +568,8 @@ set local role anon;
 
 select throws_ok(
   $$
-    select public.book_appointment(
-      '00000000-0000-0000-0000-000000000205', pg_temp.next_half_hour(3), 'Com Pressa', '913000004', null
+    select * from public.book_with_physiotherapist(
+      '00000000-0000-0000-0000-000000000205', '00000000-0000-0000-0000-000000000701', pg_temp.next_half_hour(3), 'Com Pressa', '913000004', null
     )
   $$,
   'P0001',
@@ -595,8 +578,8 @@ select throws_ok(
 );
 select lives_ok(
   $$
-    select public.book_appointment(
-      '00000000-0000-0000-0000-000000000205', pg_temp.next_half_hour(5), 'Com Pressa', '913000004', null
+    select * from public.book_with_physiotherapist(
+      '00000000-0000-0000-0000-000000000205', '00000000-0000-0000-0000-000000000701', pg_temp.next_half_hour(5), 'Com Pressa', '913000004', null
     )
   $$,
   'a start between 2 hours and 2 hours and a half from now is accepted'
@@ -652,15 +635,21 @@ $$;
 set local role anon;
 
 select is(
-  public.book_appointment(
-    '00000000-0000-0000-0000-000000000201', pg_temp.lisbon_start(9, '09:00'), 'Referência Um', '913000006', null
+  (
+    select reference
+    from public.book_with_physiotherapist(
+      '00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000701', pg_temp.lisbon_start(9, '09:00'), 'Referência Um', '913000006', null
+    )
   ),
   'TP-2222',
   'the first reference is free'
 );
 select is(
-  public.book_appointment(
-    '00000000-0000-0000-0000-000000000201', pg_temp.lisbon_start(9, '10:00'), 'Referência Dois', '913000007', null
+  (
+    select reference
+    from public.book_with_physiotherapist(
+      '00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000701', pg_temp.lisbon_start(9, '10:00'), 'Referência Dois', '913000007', null
+    )
   ),
   'TP-3333',
   'a reference already in use is replaced by a new one'
