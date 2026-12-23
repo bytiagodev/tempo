@@ -98,6 +98,34 @@ export function lisbonInstant(lisbonDay, timeOfDay) {
   return new Date(wallClock - offsetAt(wallClock - offsetAt(wallClock)))
 }
 
+export function lisbonClockStart(lisbonDay) {
+  const halfDay = 12 * 60 * millisecondsPerMinute
+
+  return lisbonInstant(lisbonDay, '12:00').getTime() - halfDay
+}
+
+export function formatLisbonWeekdayName(lisbonDay) {
+  return formatDay(lisbonDay, 'EEEE').replace('-feira', '')
+}
+
+export function formatLisbonShortDay(lisbonDay) {
+  return formatDay(lisbonDay, 'd MMM')
+}
+
+export function formatLisbonDayRange(firstDay, lastDay, today) {
+  const year = (lisbonDay) => lisbonDay.slice(0, 4)
+  const sameYear = year(firstDay) === year(lastDay)
+  const showYear = !sameYear || year(lastDay) !== year(today)
+  const withYear = (pattern) => (showYear ? `${pattern} 'de' yyyy` : pattern)
+  const sameMonth = firstDay.slice(0, 7) === lastDay.slice(0, 7)
+  let firstPattern = "d 'de' MMMM"
+
+  if (sameMonth) firstPattern = 'd'
+  if (!sameYear) firstPattern = withYear(firstPattern)
+
+  return `${formatDay(firstDay, firstPattern)} a ${formatDay(lastDay, withYear("d 'de' MMMM"))}`
+}
+
 export function formatLisbonDayWithYear(lisbonDay) {
   return formatDay(lisbonDay, "EEEE, d 'de' MMMM 'de' yyyy")
 }

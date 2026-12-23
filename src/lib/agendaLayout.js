@@ -47,31 +47,46 @@ function byPlace(first, second) {
   )
 }
 
-export function assignLanes(items) {
+export function clusterByOverlap(items) {
   const clusters = []
 
   for (const item of [...items].sort(byPlace)) {
     let cluster = clusters.at(-1)
     if (!cluster || item.start >= cluster.end) {
-      cluster = { end: item.end, laneEnds: [], placed: [] }
+      cluster = { start: item.start, end: item.end, items: [] }
       clusters.push(cluster)
     }
 
-    const freeLane = cluster.laneEnds.findIndex((end) => end <= item.start)
-    const lane = freeLane < 0 ? cluster.laneEnds.length : freeLane
-    cluster.laneEnds[lane] = item.end
     cluster.end = Math.max(cluster.end, item.end)
-    cluster.placed.push({ item, lane })
+    cluster.items.push(item)
   }
 
-  const laneCount = Math.max(
-    1,
-    ...clusters.map((cluster) => cluster.laneEnds.length),
+  return clusters
+}
+
+function lanesOf(items) {
+  const laneEnds = []
+
+  const placed = items.map((item) => {
+    const freeLane = laneEnds.findIndex((end) => end <= item.start)
+    const lane = freeLane < 0 ? laneEnds.length : freeLane
+    laneEnds[lane] = item.end
+
+    return { item, lane }
+  })
+
+  return { count: laneEnds.length, placed }
+}
+
+export function assignLanes(items) {
+  const clusters = clusterByOverlap(items).map((cluster) =>
+    lanesOf(cluster.items),
   )
+  const laneCount = Math.max(1, ...clusters.map((cluster) => cluster.count))
 
   const placed = clusters.flatMap((cluster) =>
     cluster.placed.map(({ item, lane }) => {
-      const isLast = lane === cluster.laneEnds.length - 1
+      const isLast = lane === cluster.count - 1
 
       return {
         item,
@@ -84,26 +99,41 @@ export function assignLanes(items) {
   return { laneCount, placed }
 }
 
-function personItems(person, range) {
+function shift(span, origin) {
+  return { start: span.start - origin, end: span.end - origin }
+}
+
+function personItems(person, range, origin) {
   const appointments = person.appointments.map((appointment) => ({
-    ...appointment,
-    kind: 'appointment',
+    source: { ...appointment, kind: 'appointment' },
+    ...shift(appointment, origin),
+    status: appointment.status,
   }))
   const absences = person.absences.map((absence) => ({
-    ...absence,
-    ...clip(absence, range),
-    absence,
-    kind: 'absence',
+    source: { ...absence, absence, kind: 'absence' },
+    ...clip(shift(absence, origin), range),
   }))
-  const free = person.free.map((span) => ({ ...span, kind: 'free' }))
+  const free = person.free.map((span) => ({
+    source: { ...span, kind: 'free' },
+    ...shift(span, origin),
+  }))
 
   return [...appointments, ...absences, ...free].filter(
     (item) => item.end > item.start,
   )
 }
 
-export function layoutDay(people) {
-  const range = visibleRange(people)
+export function layoutDay(people, { originOf = () => 0 } = {}) {
+  const shifted = people.map((person) => {
+    const origin = originOf(person)
+
+    return {
+      origin,
+      hours: person.hours.map((span) => shift(span, origin)),
+      appointments: person.appointments.map((span) => shift(span, origin)),
+    }
+  })
+  const range = visibleRange(shifted)
   if (!range) return null
 
   const entries = []
@@ -111,13 +141,16 @@ export function layoutDay(people) {
   let firstColumn = axisColumns + 1
 
   people.forEach((person, personIndex) => {
-    const { laneCount, placed } = assignLanes(personItems(person, range))
+    const { origin, hours } = shifted[personIndex]
+    const { laneCount, placed } = assignLanes(
+      personItems(person, range, origin),
+    )
     const rows = (span) => rowsOf(span, range)
-    const offHours = subtractFromRange(range, person.hours)
+    const offHours = subtractFromRange(range, hours)
 
     for (const { item, firstLane, endLane } of placed) {
       entries.push({
-        ...item,
+        ...item.source,
         person,
         personIndex,
         columnLines: [firstColumn + firstLane, firstColumn + endLane],
@@ -136,7 +169,7 @@ export function layoutDay(people) {
 
   entries.sort(
     (first, second) =>
-      first.start - second.start ||
+      first.rowLines[0] - second.rowLines[0] ||
       first.personIndex - second.personIndex ||
       byPlace(first, second),
   )

@@ -1,19 +1,6 @@
 import { personSummary } from '@/lib/agendaTexts'
 import { classNames } from '@/lib/classNames'
-
-const timeRange = /(\d{2}:\d{2}–\d{2}:\d{2})/
-
-function keepTimeRangesWhole(line) {
-  return line.split(timeRange).map((part, index) =>
-    timeRange.test(part) ? (
-      <span key={index} className="whitespace-nowrap">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  )
-}
+import { SummaryLines } from '@/pages/backoffice/agenda/SummaryLines'
 
 export function PeopleHeader({ columns }) {
   return (
@@ -31,14 +18,7 @@ export function PeopleHeader({ columns }) {
           className="min-w-0 md:[grid-column:var(--column)] md:[grid-row:1] md:px-1.5"
         >
           <p className="font-bold wrap-anywhere">{person.name}</p>
-          {personSummary(person).map((line, index) => (
-            <p
-              key={index}
-              className="text-small wrap-anywhere text-ink-muted tabular-nums"
-            >
-              {keepTimeRangesWhole(line)}
-            </p>
-          ))}
+          <SummaryLines lines={personSummary(person)} />
         </li>
       ))}
     </ul>

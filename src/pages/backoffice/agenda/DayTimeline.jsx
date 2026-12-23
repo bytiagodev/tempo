@@ -1,8 +1,11 @@
 import { minutesPerRow } from '@/lib/agendaLayout'
-import { absenceText, formatTimeRange } from '@/lib/agendaTexts'
+import { formatTimeRange } from '@/lib/agendaTexts'
 import { classNames } from '@/lib/classNames'
 import { formatLisbonTime } from '@/lib/time'
-import { AppointmentStatus } from '@/pages/backoffice/AppointmentStatus'
+import {
+  AbsenceLabel,
+  AppointmentCard,
+} from '@/pages/backoffice/agenda/AgendaEntries'
 
 const rowsPerHour = 60 / minutesPerRow
 const rowsPerHourLabel = 4
@@ -23,57 +26,22 @@ function PersonName({ person, showName }) {
   return <p className="text-small wrap-anywhere md:sr-only">{person.name}</p>
 }
 
-const appointmentClasses = {
-  confirmada: 'border-border-strong border-l-ink',
-  por_registar: 'border-border-strong border-l-warning',
-  concluida: 'border-border-strong border-l-border-strong',
-  faltou: 'border-border-strong border-l-danger',
-  cancelada: 'border-dashed border-border-strong text-ink-muted',
-}
-
 function AppointmentEntry({ entry, showName }) {
-  const cancelled = entry.status === 'cancelada'
-
   return (
-    <article
-      className={classNames(
-        'h-full rounded-control border border-l-4 bg-surface px-2 py-2 md:py-0.5',
-        appointmentClasses[entry.status],
-      )}
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <p className="text-small font-bold tabular-nums">
-          <time dateTime={entry.startsAt}>{formatLisbonTime(entry.start)}</time>
-          {'–'}
-          <time dateTime={entry.endsAt}>{formatLisbonTime(entry.end)}</time>
-        </p>
-        <AppointmentStatus status={entry.status} />
-      </div>
-      <p
-        className={classNames(
-          'font-bold wrap-anywhere',
-          cancelled && 'line-through',
-        )}
-      >
-        {entry.patientName}
-      </p>
-      <p className="text-small wrap-anywhere">{entry.serviceName}</p>
+    <AppointmentCard appointment={entry}>
       <PersonName person={entry.person} showName={showName} />
-    </article>
+    </AppointmentCard>
   )
 }
 
 function AbsenceEntry({ entry, showName }) {
   return (
     <div className="h-full rounded-control stripes-absent p-1">
-      <div className="inline-block rounded-control bg-surface px-2 py-0.5">
-        <p className="text-small font-bold wrap-anywhere">
-          {absenceText(entry.absence)}
-        </p>
+      <AbsenceLabel absence={entry.absence}>
         {!entry.absence.wholeClinic && (
           <PersonName person={entry.person} showName={showName} />
         )}
-      </div>
+      </AbsenceLabel>
     </div>
   )
 }

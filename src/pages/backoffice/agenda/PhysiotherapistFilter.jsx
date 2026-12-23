@@ -1,16 +1,18 @@
 import { Link } from 'react-router'
 import { agendaPath } from '@/lib/agendaAddress'
 import { shortPersonName } from '@/lib/agendaTexts'
+import { agendaChoiceClasses } from '@/pages/backoffice/agenda/agendaChoiceClasses'
+import { ResponsiveLabel } from '@/pages/backoffice/agenda/ResponsiveLabel'
 
-function Choice({ lisbonDay, physiotherapistId, chosen, label, children }) {
+function Choice({ address, chosen, label, children }) {
   return (
     <li>
       <Link
-        to={agendaPath({ lisbonDay, physiotherapistId })}
+        to={agendaPath(address)}
         preventScrollReset
         aria-label={label}
         aria-current={chosen ? 'true' : undefined}
-        className="flex min-h-10 items-center rounded-control border border-border-strong px-3 text-body-ui hover:border-ink aria-[current=true]:border-ink aria-[current=true]:field-accent aria-[current=true]:font-bold"
+        className={agendaChoiceClasses}
       >
         {children}
       </Link>
@@ -18,23 +20,33 @@ function Choice({ lisbonDay, physiotherapistId, chosen, label, children }) {
   )
 }
 
-export function PhysiotherapistFilter({ lisbonDay, people, chosenId }) {
+export function PhysiotherapistFilter({
+  lisbonDay,
+  view,
+  people,
+  chosenId,
+  offerEveryone,
+}) {
   return (
     <nav aria-label="Fisioterapeuta" className="max-md:order-3 max-md:w-full">
       <ul className="flex flex-wrap gap-2">
-        <Choice lisbonDay={lisbonDay} chosen={chosenId === null}>
-          Todos
-        </Choice>
+        {offerEveryone && (
+          <Choice address={{ lisbonDay, view }} chosen={chosenId === null}>
+            Todos
+          </Choice>
+        )}
         {people.map((person) => (
           <Choice
             key={person.id}
-            lisbonDay={lisbonDay}
-            physiotherapistId={person.id}
+            address={{ lisbonDay, physiotherapistId: person.id, view }}
             chosen={chosenId === person.id}
             label={person.name}
           >
-            <span className="md:hidden">{shortPersonName(person, people)}</span>
-            <span className="max-md:hidden">{person.name}</span>
+            <ResponsiveLabel
+              full={person.name}
+              short={shortPersonName(person, people)}
+              fullFrom={offerEveryone ? 'md' : 'xl'}
+            />
           </Choice>
         ))}
       </ul>
