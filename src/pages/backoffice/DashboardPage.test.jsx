@@ -200,20 +200,20 @@ describe('links to the agenda', () => {
     upcomingRows: [row('b', '2026-12-18T14:00:00Z')],
   }
 
-  it('opens the agenda on the day from each row and from the next patient', async () => {
+  it('opens the agenda on the day with that appointment open, from each row and from the next patient', async () => {
     renderDashboard(rows)
 
     const list = await screen.findByRole('list')
     const links = within(list).getAllByRole('link')
 
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/gestao/agenda?dia=2026-12-18',
-      '/gestao/agenda?dia=2026-12-18',
+      '/gestao/agenda?dia=2026-12-18&consulta=a',
+      '/gestao/agenda?dia=2026-12-18&consulta=b',
     ])
     const next = screen.getByRole('region', { name: 'Próxima consulta' })
     expect(within(next).getByRole('link')).toHaveAttribute(
       'href',
-      '/gestao/agenda?dia=2026-12-18',
+      '/gestao/agenda?dia=2026-12-18&consulta=b',
     )
   })
 
@@ -226,7 +226,7 @@ describe('links to the agenda', () => {
 
     expect(within(next).getByRole('link')).toHaveAttribute(
       'href',
-      '/gestao/agenda?dia=2026-12-21',
+      '/gestao/agenda?dia=2026-12-21&consulta=a',
     )
   })
 

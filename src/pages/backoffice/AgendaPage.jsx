@@ -1,7 +1,9 @@
 import { useLoaderData, useNavigation, useSearchParams } from 'react-router'
 import { PageMetadata } from '@/components/PageMetadata'
+import { useAppointmentPanel } from '@/hooks/useAppointmentPanel'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useRevalidateWhileOpen } from '@/hooks/useRevalidateWhileOpen'
+import { useStatusChange } from '@/hooks/useStatusChange'
 import { selectPeople } from '@/lib/agenda'
 import {
   dayParameter,
@@ -9,15 +11,13 @@ import {
   physiotherapistParameter,
   weekView,
 } from '@/lib/agendaAddress'
+import { dayTitle } from '@/lib/agendaTexts'
 import { personWeek, selectWeekPerson, weekRange } from '@/lib/agendaWeek'
 import { buildPageTitle } from '@/lib/pageTitle'
-import {
-  addDaysToLisbonDay,
-  formatLisbonDay,
-  formatLisbonDayRange,
-  formatLisbonDayWithYear,
-} from '@/lib/time'
+import { addDaysToLisbonDay, formatLisbonDayRange } from '@/lib/time'
 import { AgendaToolbar } from '@/pages/backoffice/agenda/AgendaToolbar'
+import { AppointmentNotices } from '@/pages/backoffice/agenda/AppointmentNotices'
+import { AppointmentPanel } from '@/pages/backoffice/agenda/AppointmentPanel'
 import { DayContent } from '@/pages/backoffice/agenda/DayContent'
 import { PhysiotherapistFilter } from '@/pages/backoffice/agenda/PhysiotherapistFilter'
 import { ViewSwitch } from '@/pages/backoffice/agenda/ViewSwitch'
@@ -26,14 +26,6 @@ import { LoadingFailure } from '@/pages/backoffice/LoadingFailure'
 import { PageHeading } from '@/pages/backoffice/PageHeading'
 
 const weekFitsQuery = '(min-width: 64rem)'
-
-function dayTitle(lisbonDay, today) {
-  const sameYear = lisbonDay.slice(0, 4) === today.slice(0, 4)
-
-  return sameYear
-    ? formatLisbonDay(lisbonDay)
-    : formatLisbonDayWithYear(lisbonDay)
-}
 
 function weekTitle(days, lisbonDay, today) {
   const { firstDay } = weekRange(lisbonDay)
@@ -92,6 +84,9 @@ export function AgendaPage() {
   const [searchParams] = useSearchParams()
   const navigation = useNavigation()
   const weekFits = useMediaQuery(weekFitsQuery)
+  const panel = useAppointmentPanel(data)
+  const openId = panel.appointment?.id ?? null
+  const statusChange = useStatusChange(openId)
   useRevalidateWhileOpen()
 
   const requestedId = searchParams.get(physiotherapistParameter)
@@ -145,6 +140,12 @@ export function AgendaPage() {
           aria-busy={navigation.state === 'loading'}
           className="max-md:order-4 max-md:w-full max-md:border-t max-md:border-border max-md:pt-2"
         >
+          <AppointmentNotices
+            agendaData={data}
+            openId={openId}
+            isMissing={panel.isMissing}
+            result={statusChange.result}
+          />
           {agenda ? (
             shown.content
           ) : (
@@ -152,6 +153,15 @@ export function AgendaPage() {
           )}
         </div>
       </div>
+      {panel.appointment && (
+        <AppointmentPanel
+          key={openId}
+          appointment={panel.appointment}
+          today={today}
+          statusChange={statusChange}
+          onClose={panel.closePanel}
+        />
+      )}
     </div>
   )
 }

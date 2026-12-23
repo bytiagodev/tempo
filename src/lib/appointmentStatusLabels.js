@@ -6,6 +6,11 @@ export const statusLabels = {
   cancelada: 'Cancelada',
 }
 
+export const sourceLabels = {
+  online: 'Online',
+  rececao: 'Na receção',
+}
+
 export const statusCountLabels = {
   confirmada: 'Confirmadas',
   por_registar: 'Por registar',

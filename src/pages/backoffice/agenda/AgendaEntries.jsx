@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { useAppointmentLink } from '@/hooks/useAppointmentLink'
 import { absenceText } from '@/lib/agendaTexts'
 import { classNames } from '@/lib/classNames'
 import { formatLisbonTime } from '@/lib/time'
@@ -13,11 +15,14 @@ const appointmentClasses = {
 
 export function AppointmentCard({ appointment, compact, children }) {
   const cancelled = appointment.status === 'cancelada'
+  const linkProps = useAppointmentLink(appointment.id)
 
   return (
-    <article
+    <Link
+      {...linkProps}
+      aria-haspopup="dialog"
       className={classNames(
-        'h-full rounded-control border border-l-4 bg-surface',
+        'block h-full min-h-10 rounded-control border border-l-4 bg-surface hover:bg-background-alt focus-visible:-outline-offset-3',
         compact ? 'px-1 py-0.5' : 'px-2 py-2 md:py-0.5',
         appointmentClasses[appointment.status],
       )}
@@ -52,7 +57,7 @@ export function AppointmentCard({ appointment, compact, children }) {
         {appointment.serviceName}
       </p>
       {children}
-    </article>
+    </Link>
   )
 }
 

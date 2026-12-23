@@ -1,14 +1,21 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, redirect } from 'react-router'
 import { HomePage } from '@/pages/public/HomePage'
 import { PublicLayout } from '@/pages/public/PublicLayout'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
 import { ClinicPage } from '@/pages/public/ClinicPage'
+import { agendaPath } from '@/lib/agendaAddress'
 import { fetchAgendaRows } from '@/lib/agendaData'
 import { createAgendaLoader } from '@/lib/agendaLoader'
+import {
+  appointmentStatusPath,
+  createAppointmentStatusAction,
+} from '@/lib/appointmentStatusAction'
+import { changeAppointmentStatus } from '@/lib/appointmentStatusRequest'
 import { fetchDashboardRows } from '@/lib/dashboardData'
 import { createDashboardLoader } from '@/lib/dashboardLoader'
 import { fetchHomeData } from '@/lib/homeData'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
+import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
 import { redirectToClinicPage } from '@/lib/legacyRedirects'
 import { fetchActiveServices } from '@/lib/servicesData'
 import {
@@ -68,59 +75,67 @@ function loadSignOutRoute() {
 
 giveCurrentHistoryEntryAKey()
 
-export const router = createBrowserRouter([
-  {
-    Component: RootLayout,
-    ErrorBoundary: ErrorPage,
-    children: [
-      {
-        Component: PublicLayout,
-        children: [
-          { index: true, Component: HomePage, loader: loadHome },
-          {
-            path: 'lesoes-desportivas',
-            Component: SportsInjuriesPage,
-            loader: loadSportsInjuries,
-          },
-          { path: 'dor-cronica', Component: ChronicPainPage },
-          { path: 'a-clinica', Component: ClinicPage },
-          { path: 'a-joana', loader: redirectToClinicPage },
-          {
-            path: 'precos-e-contactos',
-            Component: PricesContactPage,
-            HydrateFallback: PricesContactFallback,
-            loader: loadPrices,
-          },
-          {
-            path: 'marcar',
-            HydrateFallback: BookingFallback,
-            lazy: loadBookingRoute,
-          },
-          { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
-          { path: '*', Component: NotFoundPage },
-        ],
-      },
-      createBackofficeRoutes(
-        readStaffSession,
-        createDashboardLoader(fetchDashboardRows),
-        createAgendaLoader(fetchAgendaRows),
-      ),
-      {
-        path: '/gestao/entrar',
-        HydrateFallback: BackofficeFallback,
-        lazy: loadSignInRoute,
-      },
-      {
-        path: '/demo',
-        HydrateFallback: BackofficeFallback,
-        lazy: loadDemoSignInRoute,
-      },
-      {
-        path: signOutPath,
-        HydrateFallback: BackofficeFallback,
-        lazy: loadSignOutRoute,
-      },
-      { path: '/design-system', lazy: loadDesignSystemPage },
-    ],
-  },
-])
+export const router = createBrowserRouter(
+  [
+    {
+      Component: RootLayout,
+      ErrorBoundary: ErrorPage,
+      children: [
+        {
+          Component: PublicLayout,
+          children: [
+            { index: true, Component: HomePage, loader: loadHome },
+            {
+              path: 'lesoes-desportivas',
+              Component: SportsInjuriesPage,
+              loader: loadSportsInjuries,
+            },
+            { path: 'dor-cronica', Component: ChronicPainPage },
+            { path: 'a-clinica', Component: ClinicPage },
+            { path: 'a-joana', loader: redirectToClinicPage },
+            {
+              path: 'precos-e-contactos',
+              Component: PricesContactPage,
+              HydrateFallback: PricesContactFallback,
+              loader: loadPrices,
+            },
+            {
+              path: 'marcar',
+              HydrateFallback: BookingFallback,
+              lazy: loadBookingRoute,
+            },
+            { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
+            { path: '*', Component: NotFoundPage },
+          ],
+        },
+        createBackofficeRoutes(
+          readStaffSession,
+          createDashboardLoader(fetchDashboardRows),
+          createAgendaLoader(fetchAgendaRows),
+        ),
+        {
+          path: '/gestao/entrar',
+          HydrateFallback: BackofficeFallback,
+          lazy: loadSignInRoute,
+        },
+        {
+          path: '/demo',
+          HydrateFallback: BackofficeFallback,
+          lazy: loadDemoSignInRoute,
+        },
+        {
+          path: signOutPath,
+          HydrateFallback: BackofficeFallback,
+          lazy: loadSignOutRoute,
+        },
+        {
+          path: appointmentStatusPath,
+          loader: () => redirect(agendaPath()),
+          action: createAppointmentStatusAction(changeAppointmentStatus),
+        },
+        { path: '/design-system', lazy: loadDesignSystemPage },
+      ],
+    },
+  ],
+  { dataStrategy: loadNeededRoutes },
+)

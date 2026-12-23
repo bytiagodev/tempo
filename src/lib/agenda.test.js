@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAgenda, selectPeople } from '@/lib/agenda'
+import { buildAgenda, findAppointment, selectPeople } from '@/lib/agenda'
 import {
   appointmentRow,
   duarte,
@@ -223,4 +223,36 @@ describe('selectPeople', () => {
       expect(shownPeople).toHaveLength(2)
     },
   )
+})
+
+describe('findAppointment', () => {
+  const agenda = build({
+    appointmentRows: [
+      appointmentRow('a', 'joana', '2026-12-18T10:00Z', '2026-12-18T11:00Z'),
+      appointmentRow('b', 'duarte', '2026-12-18T10:00Z', '2026-12-18T11:00Z'),
+    ],
+  })
+
+  it('finds an appointment of anyone, with what the panel shows', () => {
+    expect(findAppointment({ agenda, week: null }, 'b')).toMatchObject({
+      id: 'b',
+      patientName: 'Paciente b',
+      patientPhone: '910000001',
+      patientEmail: null,
+      physiotherapistName: 'Duarte Meireles',
+      reference: 'TP-4K7Q',
+      source: 'online',
+    })
+  })
+
+  it('looks through every day of a loaded week', () => {
+    const emptyDay = build()
+    const week = { days: [{ agenda: emptyDay }, { agenda }] }
+
+    expect(findAppointment({ agenda: emptyDay, week }, 'a').id).toBe('a')
+  })
+
+  it.each(['c', '', 'a%20', "' or 1=1"])('finds nothing for "%s"', (id) => {
+    expect(findAppointment({ agenda, week: null }, id)).toBeNull()
+  })
 })
