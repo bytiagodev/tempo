@@ -57,7 +57,11 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
-export function createBackofficeRoutes(readStaffSession, loadDashboard) {
+export function createBackofficeRoutes(
+  readStaffSession,
+  loadDashboard,
+  loadAgenda,
+) {
   return {
     path: '/gestao',
     middleware: [createBackofficeGuard(readStaffSession)],
@@ -67,7 +71,7 @@ export function createBackofficeRoutes(readStaffSession, loadDashboard) {
     lazy: { Component: loadLayout, ErrorBoundary: loadAccessError },
     children: [
       pageRoute({ index: true }, loadDashboardPage, loadDashboard),
-      pageRoute({ path: 'agenda' }, loadAgendaPage),
+      pageRoute({ path: 'agenda' }, loadAgendaPage, loadAgenda),
       pageRoute({ path: 'pacientes' }, loadPatientPage),
       pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
       adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),

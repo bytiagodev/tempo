@@ -3,6 +3,8 @@ import { HomePage } from '@/pages/public/HomePage'
 import { PublicLayout } from '@/pages/public/PublicLayout'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
 import { ClinicPage } from '@/pages/public/ClinicPage'
+import { fetchAgendaRows } from '@/lib/agendaData'
+import { createAgendaLoader } from '@/lib/agendaLoader'
 import { fetchDashboardRows } from '@/lib/dashboardData'
 import { createDashboardLoader } from '@/lib/dashboardLoader'
 import { fetchHomeData } from '@/lib/homeData'
@@ -101,6 +103,7 @@ export const router = createBrowserRouter([
       createBackofficeRoutes(
         readStaffSession,
         createDashboardLoader(fetchDashboardRows),
+        createAgendaLoader(fetchAgendaRows),
       ),
       {
         path: '/gestao/entrar',

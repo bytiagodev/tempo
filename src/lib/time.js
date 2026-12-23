@@ -81,3 +81,23 @@ export function formatUpcomingLisbonDay(lisbonDay, now) {
   }
   return formatDay(lisbonDay, "d 'de' MMMM")
 }
+
+export function lisbonWeekday(lisbonDay) {
+  const { year, monthIndex, dayOfMonth } = splitDay(lisbonDay)
+
+  return new Date(Date.UTC(year, monthIndex, dayOfMonth)).getUTCDay() || 7
+}
+
+export function lisbonInstant(lisbonDay, timeOfDay) {
+  const { year, monthIndex, dayOfMonth } = splitDay(lisbonDay)
+  const [hours, minutes] = timeOfDay.split(':').map(Number)
+  const wallClock = Date.UTC(year, monthIndex, dayOfMonth, hours, minutes)
+  const offsetAt = (instant) =>
+    tzOffset(lisbonTimeZone, new Date(instant)) * millisecondsPerMinute
+
+  return new Date(wallClock - offsetAt(wallClock - offsetAt(wallClock)))
+}
+
+export function formatLisbonDayWithYear(lisbonDay) {
+  return formatDay(lisbonDay, "EEEE, d 'de' MMMM 'de' yyyy")
+}

@@ -302,6 +302,16 @@
   }
 }
 
+/* Agenda: time when someone is away, striped at the angle of the site */
+
+@utility stripes-absent {
+  background-image: repeating-linear-gradient(
+    var(--cut-angle),
+    var(--color-border) 0 2px,
+    var(--color-background-alt) 2px 10px
+  );
+}
+
 /* Jointed figure: the chosen joint turns by its own angle */
 
 @utility figure-joint {
