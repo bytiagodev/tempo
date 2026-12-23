@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { agendaPath } from '@/lib/agendaAddress'
 import { formatLisbonDay, formatLisbonTime } from '@/lib/time'
 
 function whenText(appointment) {
@@ -7,18 +9,26 @@ function whenText(appointment) {
   return `${formatLisbonDay(appointment.lisbonDay)}, ${time}`
 }
 
-export function NextAppointment({ appointment }) {
+export function NextAppointment({ appointment, showPhysiotherapist }) {
   if (!appointment) {
     return <p className="text-ink-muted">Não há consultas confirmadas.</p>
   }
 
   return (
-    <div className="bg-background-alt p-4">
+    <Link
+      to={agendaPath({ lisbonDay: appointment.lisbonDay })}
+      className="block bg-background-alt p-4 outline-ink hover:outline-2"
+    >
       <p className="mb-1 font-display text-heading-3">
         <time dateTime={appointment.startsAt}>{whenText(appointment)}</time>
       </p>
       <p className="font-bold wrap-anywhere">{appointment.patientName}</p>
       <p className="text-small wrap-anywhere">{appointment.serviceName}</p>
-    </div>
+      {showPhysiotherapist && (
+        <p className="text-small wrap-anywhere text-ink-muted">
+          {appointment.physiotherapistName}
+        </p>
+      )}
+    </Link>
   )
 }

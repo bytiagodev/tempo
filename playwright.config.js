@@ -33,7 +33,7 @@ export default defineConfig({
     {
       name: 'desktop-chromium',
       use: devices['Desktop Chrome'],
-      testMatch: desktopOnlySpecs,
+      testMatch: [...desktopOnlySpecs, 'agenda.spec.js'],
     },
   ],
   webServer: {
