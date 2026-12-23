@@ -57,6 +57,10 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
+function reloadsUnlessNothingWasSaved({ actionStatus }) {
+  return !(actionStatus >= 500)
+}
+
 export function createBackofficeRoutes(
   readStaffSession,
   loadDashboard,
@@ -66,7 +70,7 @@ export function createBackofficeRoutes(
     path: '/gestao',
     middleware: [createBackofficeGuard(readStaffSession)],
     loader: loadStaff,
-    shouldRevalidate: () => true,
+    shouldRevalidate: reloadsUnlessNothingWasSaved,
     HydrateFallback: BackofficeFallback,
     lazy: { Component: loadLayout, ErrorBoundary: loadAccessError },
     children: [

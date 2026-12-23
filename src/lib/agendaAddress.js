@@ -3,6 +3,7 @@ import { isLisbonDay, lisbonDayOf } from '@/lib/time'
 export const dayParameter = 'dia'
 export const physiotherapistParameter = 'fisioterapeuta'
 export const viewParameter = 'vista'
+export const appointmentParameter = 'consulta'
 export const weekView = 'semana'
 export const dayView = 'dia'
 
@@ -25,7 +26,12 @@ export function readAgendaView(searchParams) {
   return searchParams.get(viewParameter) === weekView ? weekView : dayView
 }
 
-export function agendaPath({ lisbonDay, physiotherapistId, view } = {}) {
+export function agendaPath({
+  lisbonDay,
+  physiotherapistId,
+  view,
+  appointmentId,
+} = {}) {
   const searchParams = new URLSearchParams()
 
   if (lisbonDay) searchParams.set(dayParameter, lisbonDay)
@@ -33,6 +39,7 @@ export function agendaPath({ lisbonDay, physiotherapistId, view } = {}) {
     searchParams.set(physiotherapistParameter, physiotherapistId)
   }
   if (view === weekView) searchParams.set(viewParameter, weekView)
+  if (appointmentId) searchParams.set(appointmentParameter, appointmentId)
 
   const query = searchParams.toString()
   return query ? `${agendaPagePath}?${query}` : agendaPagePath

@@ -10,7 +10,7 @@ function AppointmentRow({ appointment, lisbonDay, showPhysiotherapist }) {
   return (
     <li>
       <Link
-        to={agendaPath({ lisbonDay })}
+        to={agendaPath({ lisbonDay, appointmentId: appointment.id })}
         className={classNames(
           'grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 py-3 hover:bg-background-alt focus-visible:-outline-offset-3 sm:grid-cols-[4rem_minmax(0,1fr)_7rem]',
           cancelled && 'text-ink-muted',

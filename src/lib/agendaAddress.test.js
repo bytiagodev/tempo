@@ -58,6 +58,19 @@ describe('agendaPath', () => {
     ).toBe('/gestao/agenda?dia=2026-12-18&fisioterapeuta=joana')
   })
 
+  it('carries the open appointment beside the rest', () => {
+    expect(
+      agendaPath({
+        lisbonDay: '2026-12-18',
+        physiotherapistId: 'joana',
+        view: 'semana',
+        appointmentId: 'a',
+      }),
+    ).toBe(
+      '/gestao/agenda?dia=2026-12-18&fisioterapeuta=joana&vista=semana&consulta=a',
+    )
+  })
+
   it('leaves out what is not given', () => {
     expect(agendaPath()).toBe('/gestao/agenda')
     expect(agendaPath({ physiotherapistId: 'joana' })).toBe(

@@ -16,7 +16,10 @@ export function NextAppointment({ appointment, showPhysiotherapist }) {
 
   return (
     <Link
-      to={agendaPath({ lisbonDay: appointment.lisbonDay })}
+      to={agendaPath({
+        lisbonDay: appointment.lisbonDay,
+        appointmentId: appointment.id,
+      })}
       className="block bg-background-alt p-4 outline-ink hover:outline-2"
     >
       <p className="mb-1 font-display text-heading-3">

@@ -1,4 +1,16 @@
-import { formatLisbonTime } from '@/lib/time'
+import {
+  formatLisbonDay,
+  formatLisbonDayWithYear,
+  formatLisbonTime,
+} from '@/lib/time'
+
+export function dayTitle(lisbonDay, today) {
+  const sameYear = lisbonDay.slice(0, 4) === today.slice(0, 4)
+
+  return sameYear
+    ? formatLisbonDay(lisbonDay)
+    : formatLisbonDayWithYear(lisbonDay)
+}
 
 export function formatTimeRange({ start, end }) {
   return `${formatLisbonTime(start)}–${formatLisbonTime(end)}`

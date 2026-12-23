@@ -35,7 +35,9 @@ export function appointmentRow(
     starts_at: startsAt,
     ends_at: endsAt,
     status,
-    patients: { full_name: patientName },
+    reference: 'TP-4K7Q',
+    source: 'online',
+    patients: { full_name: patientName, phone: '910000001', email: null },
     services: { name: 'Sessão de fisioterapia' },
   }
 }

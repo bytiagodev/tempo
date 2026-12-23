@@ -28,7 +28,11 @@ function toAppointment(row, now) {
       new Date(now),
     ),
     patientName: row.patients.full_name,
+    patientPhone: row.patients.phone,
+    patientEmail: row.patients.email,
     serviceName: row.services.name,
+    reference: row.reference,
+    source: row.source,
   }
 }
 
@@ -156,4 +160,17 @@ export function selectPeople(agenda, physiotherapistId) {
     chosenId: chosen?.id ?? null,
     shownPeople: chosen ? [chosen] : agenda.people,
   }
+}
+
+export function findAppointment({ agenda, week }, appointmentId) {
+  const agendas = week ? week.days.map((day) => day.agenda) : [agenda]
+
+  for (const person of agendas.flatMap(({ people }) => people)) {
+    const appointment = person.appointments.find(
+      ({ id }) => id === appointmentId,
+    )
+    if (appointment) return { ...appointment, physiotherapistName: person.name }
+  }
+
+  return null
 }
