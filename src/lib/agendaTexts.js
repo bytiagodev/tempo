@@ -4,6 +4,12 @@ export function formatTimeRange({ start, end }) {
   return `${formatLisbonTime(start)}–${formatLisbonTime(end)}`
 }
 
+export function formatHourMark(millisecondsFromMidnight) {
+  const hours = millisecondsFromMidnight / (60 * 60 * 1000)
+
+  return `${String(hours).padStart(2, '0')}:00`
+}
+
 export function absencePeriod({ start, end, startsEarlier, endsLater }) {
   if (startsEarlier && endsLater) return 'todo o dia'
   if (startsEarlier) return `até às ${formatLisbonTime(end)}`

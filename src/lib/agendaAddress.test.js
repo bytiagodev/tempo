@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agendaPath, readAgendaDay } from '@/lib/agendaAddress'
+import { agendaPath, readAgendaDay, readAgendaView } from '@/lib/agendaAddress'
 
 const now = new Date('2026-07-14T23:30:00Z')
 
@@ -28,7 +28,30 @@ describe('readAgendaDay', () => {
   })
 })
 
+describe('readAgendaView', () => {
+  it('is the week only when the address asks for it', () => {
+    const view = (query) => readAgendaView(new URLSearchParams(query))
+
+    expect(view('vista=semana')).toBe('semana')
+    expect(view('')).toBe('dia')
+    expect(view('vista=mes')).toBe('dia')
+    expect(view('vista=Semana')).toBe('dia')
+  })
+})
+
 describe('agendaPath', () => {
+  it('asks for the week beside the day and the physiotherapist', () => {
+    expect(
+      agendaPath({
+        lisbonDay: '2026-12-18',
+        physiotherapistId: 'joana',
+        view: 'semana',
+      }),
+    ).toBe('/gestao/agenda?dia=2026-12-18&fisioterapeuta=joana&vista=semana')
+    expect(agendaPath({ view: 'semana' })).toBe('/gestao/agenda?vista=semana')
+    expect(agendaPath({ view: 'dia' })).toBe('/gestao/agenda')
+  })
+
   it('carries the day and the physiotherapist', () => {
     expect(
       agendaPath({ lisbonDay: '2026-12-18', physiotherapistId: 'joana' }),

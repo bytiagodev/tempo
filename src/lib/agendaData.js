@@ -8,10 +8,19 @@ async function rowsOf(query) {
   return data
 }
 
-export async function fetchAgendaRows(lisbonDay) {
-  const { dayStart, dayEnd } = lisbonDayRange(lisbonDay)
-  const rangeStart = dayStart.toISOString()
-  const rangeEnd = dayEnd.toISOString()
+function workingHoursQuery(firstDay, lastDay) {
+  const query = supabase
+    .from('working_hours')
+    .select('physiotherapist_id, weekday, starts_at, ends_at')
+
+  return firstDay === lastDay
+    ? query.eq('weekday', lisbonWeekday(firstDay))
+    : query
+}
+
+export async function fetchAgendaRows(firstDay, lastDay = firstDay) {
+  const rangeStart = lisbonDayRange(firstDay).dayStart.toISOString()
+  const rangeEnd = lisbonDayRange(lastDay).dayEnd.toISOString()
 
   const [physiotherapistRows, appointmentRows, timeOffRows, workingHourRows] =
     await Promise.all([
@@ -40,12 +49,7 @@ export async function fetchAgendaRows(lisbonDay) {
           .lt('starts_at', rangeEnd)
           .gt('ends_at', rangeStart),
       ),
-      rowsOf(
-        supabase
-          .from('working_hours')
-          .select('physiotherapist_id, starts_at, ends_at')
-          .eq('weekday', lisbonWeekday(lisbonDay)),
-      ),
+      rowsOf(workingHoursQuery(firstDay, lastDay)),
     ])
 
   return {
