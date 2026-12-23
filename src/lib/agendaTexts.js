@@ -18,6 +18,17 @@ export function absenceText(absence) {
   return `${subject} ${absencePeriod(absence)}${reason}`
 }
 
+function firstNameOf({ name }) {
+  return name.split(' ')[0]
+}
+
+export function shortPersonName(person, people) {
+  const firstName = firstNameOf(person)
+  const shared = people.filter((other) => firstNameOf(other) === firstName)
+
+  return shared.length > 1 ? person.name : firstName
+}
+
 export function personSummary({ state, hours, absences }) {
   if (state === 'inactive') return ['Já não está ativo']
   if (state === 'off') return ['Não trabalha neste dia']
