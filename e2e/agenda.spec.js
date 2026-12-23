@@ -28,7 +28,7 @@ function week(page, name) {
 }
 
 function weekEntry(page, name, text) {
-  return week(page, name).getByRole('listitem').filter({ hasText: text })
+  return week(page, name).locator('li[data-kind]').filter({ hasText: text })
 }
 
 function panel(page, name) {
