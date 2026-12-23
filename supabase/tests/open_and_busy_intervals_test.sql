@@ -94,13 +94,14 @@ select results_eq(
   $$
     values
       ('book_with_physiotherapist'),
+      ('change_appointment_status'),
       ('current_staff_role'),
       ('generate_appointment_reference'),
       ('normalize_patient_name'),
       ('physiotherapist_busy_intervals'),
       ('physiotherapist_open_intervals')
   $$,
-  'signed-in users execute the functions anon has and the three their policies need'
+  'signed-in users execute the functions anon has, the three their policies need and the one that changes a status'
 );
 
 set local role anon;
