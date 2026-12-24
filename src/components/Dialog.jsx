@@ -52,10 +52,21 @@ export function Dialog({
       )}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
-        <h2 id={titleId} className={panelHeadingClasses[density]}>
+        <h2
+          id={titleId}
+          className={classNames(
+            'min-w-0 wrap-anywhere',
+            panelHeadingClasses[density],
+          )}
+        >
           {title}
         </h2>
-        <Button variant="secondary" density={density} onClick={onClose}>
+        <Button
+          variant="secondary"
+          density={density}
+          onClick={onClose}
+          className="shrink-0"
+        >
           Fechar
         </Button>
       </div>

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { deskBookingRules } from '@/lib/bookingRules'
 import {
   bookingWindow,
   findFreeSlots,
   findFreeSlotsOfAll,
   groupSlotsByDayPeriod,
+  groupSlotsByHour,
   groupSlotsByLisbonDay,
 } from '@/lib/slots'
 import { formatLisbonTime } from '@/lib/time'
@@ -587,6 +589,99 @@ describe('groupSlotsByLisbonDay', () => {
 
     expect(groupSlotsByLisbonDay(slots)).toEqual([
       { lisbonDay: '2026-07-15', slots },
+    ])
+  })
+})
+
+describe('with the rules of the desk', () => {
+  function deskTimes({ open, busy = [], now, durationMinutes = 45 }) {
+    return findFreeSlots({
+      openIntervals: [open],
+      busyIntervals: busy,
+      durationMinutes,
+      now,
+      rules: deskBookingRules,
+    }).map((slot) => formatLisbonTime(slot))
+  }
+
+  it('offers every quarter hour whose whole appointment fits', () => {
+    expect(
+      deskTimes({
+        open: between('2026-12-14T09:00:00Z', '2026-12-14T10:30:00Z'),
+        now: fridayBefore,
+      }),
+    ).toEqual(['09:00', '09:15', '09:30', '09:45'])
+  })
+
+  it('needs no notice, but never offers the present minute or the past', () => {
+    const open = between('2026-12-14T09:00:00Z', '2026-12-14T10:30:00Z')
+
+    expect(deskTimes({ open, now: '2026-12-14T09:14:59Z' })).toEqual([
+      '09:15',
+      '09:30',
+      '09:45',
+    ])
+    expect(deskTimes({ open, now: '2026-12-14T09:15:00Z' })).toEqual([
+      '09:30',
+      '09:45',
+    ])
+  })
+
+  it('stays on the quarters of the clock when the hours do not', () => {
+    expect(
+      deskTimes({
+        open: between('2026-12-14T09:10:00Z', '2026-12-14T10:20:00Z'),
+        now: fridayBefore,
+      }),
+    ).toEqual(['09:15', '09:30'])
+  })
+
+  it('touches another appointment but never overlaps it', () => {
+    expect(
+      deskTimes({
+        open: between('2026-12-14T09:00:00Z', '2026-12-14T12:00:00Z'),
+        busy: [between('2026-12-14T09:45:00Z', '2026-12-14T10:30:00Z')],
+        now: fridayBefore,
+      }),
+    ).toEqual(['09:00', '10:30', '10:45', '11:00', '11:15'])
+  })
+
+  it('reaches the 180th day and not the next one', () => {
+    const now = '2026-12-14T23:30:00Z'
+
+    expect(bookingWindow(now, deskBookingRules)).toMatchObject({
+      firstDay: '2026-12-14',
+      lastDay: '2027-06-12',
+    })
+    expect(
+      deskTimes({
+        open: between('2027-06-12T08:00:00Z', '2027-06-12T08:45:00Z'),
+        now,
+      }),
+    ).toEqual(['09:00'])
+    expect(
+      deskTimes({
+        open: between('2027-06-13T08:00:00Z', '2027-06-13T08:45:00Z'),
+        now,
+      }),
+    ).toEqual([])
+  })
+})
+
+describe('groupSlotsByHour', () => {
+  it('groups by the Lisbon hour, in summer time too', () => {
+    expect(
+      groupSlotsByHour([
+        '2027-06-14T08:00:00.000Z',
+        '2027-06-14T08:45:00.000Z',
+        '2027-06-14T09:15:00.000Z',
+      ]),
+    ).toEqual([
+      {
+        hour: '09',
+        slots: ['2027-06-14T08:00:00.000Z', '2027-06-14T08:45:00.000Z'],
+      },
+      { hour: '10', slots: ['2027-06-14T09:15:00.000Z'] },
     ])
   })
 })

@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchAvailability } from '@/lib/availabilityData'
+import {
+  fetchAvailability,
+  fetchAvailabilityOfDays,
+} from '@/lib/availabilityData'
 import { fetchActivePhysiotherapists } from '@/lib/physiotherapistsData'
 import { supabase } from '@/lib/supabase'
 
@@ -75,5 +78,30 @@ describe('fetchAvailability', () => {
     fetchActivePhysiotherapists.mockRejectedValue(error)
 
     await expect(fetchAvailability(now)).rejects.toBe(error)
+  })
+})
+
+describe('fetchAvailabilityOfDays', () => {
+  it('asks for whole Lisbon days, summer time included', async () => {
+    vi.clearAllMocks()
+    fetchActivePhysiotherapists.mockResolvedValue(physiotherapists)
+    mockFunctions({
+      physiotherapist_open_intervals: { data: openRows, error: null },
+      physiotherapist_busy_intervals: { data: busyRows, error: null },
+    })
+
+    await fetchAvailabilityOfDays('2027-03-27', '2027-03-28')
+
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      'physiotherapist_open_intervals',
+      { first_day: '2027-03-27', last_day: '2027-03-28' },
+    )
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      'physiotherapist_busy_intervals',
+      {
+        range_start: '2027-03-27T00:00:00.000Z',
+        range_end: '2027-03-28T23:00:00.000Z',
+      },
+    )
   })
 })

@@ -12,7 +12,10 @@ function row(id, startsAt, status = 'confirmada') {
   return {
     id,
     starts_at: startsAt,
+    ends_at: new Date(new Date(startsAt).getTime() + 45 * 60000).toISOString(),
     status,
+    physiotherapist_id: 'joana',
+    physiotherapists: { full_name: 'Joana Sarmento' },
     patients: { full_name: `Paciente ${id}` },
     services: { name: 'Sessão de fisioterapia' },
   }
@@ -66,6 +69,9 @@ describe('toAppointment', () => {
     expect(toAppointment(row('a', '2026-12-18T09:00:00+00:00'))).toEqual({
       id: 'a',
       startsAt: '2026-12-18T09:00:00+00:00',
+      endsAt: '2026-12-18T09:45:00.000Z',
+      physiotherapistId: 'joana',
+      physiotherapistName: 'Joana Sarmento',
       status: 'confirmada',
       patientName: 'Paciente a',
       serviceName: 'Sessão de fisioterapia',
@@ -102,6 +108,7 @@ describe('countByStatus', () => {
   it('gives zero for every status on an empty day', () => {
     expect(countByStatus([])).toEqual({
       confirmada: 0,
+      por_registar: 0,
       concluida: 0,
       faltou: 0,
       cancelada: 0,
@@ -119,6 +126,7 @@ describe('countByStatus', () => {
 
     expect(counts).toEqual({
       confirmada: 2,
+      por_registar: 0,
       concluida: 1,
       faltou: 1,
       cancelada: 1,
@@ -262,5 +270,54 @@ describe('buildDashboard', () => {
       lisbonDay: '2026-07-15',
       startsToday: false,
     })
+  })
+})
+
+describe('por registar and names', () => {
+  const now = new Date('2026-12-18T10:00:00Z')
+
+  it('counts an ended confirmed appointment apart from the confirmed ones', () => {
+    const dashboard = buildDashboard({
+      now,
+      todayRows: [
+        row('a', '2026-12-18T09:00:00Z'),
+        row('b', '2026-12-18T09:15:00Z'),
+        row('c', '2026-12-18T09:30:00Z'),
+        row('d', '2026-12-18T14:00:00Z'),
+      ],
+      upcomingRows: [],
+    })
+
+    expect(dashboard.today.map((item) => item.status)).toEqual([
+      'por_registar',
+      'por_registar',
+      'confirmada',
+      'confirmada',
+    ])
+    expect(dashboard.counts).toMatchObject({ confirmada: 2, por_registar: 2 })
+  })
+
+  it('shows whose appointments they are only with more than one physiotherapist', () => {
+    const built = (physiotherapistRows) =>
+      buildDashboard({
+        now,
+        todayRows: [row('a', '2026-12-18T14:00:00Z')],
+        upcomingRows: [],
+        physiotherapistRows,
+      }).showPhysiotherapist
+
+    expect(built([{ id: 'joana', active: true }])).toBe(false)
+    expect(
+      built([
+        { id: 'joana', active: true },
+        { id: 'duarte', active: true },
+      ]),
+    ).toBe(true)
+    expect(
+      built([
+        { id: 'joana', active: true },
+        { id: 'duarte', active: false },
+      ]),
+    ).toBe(false)
   })
 })

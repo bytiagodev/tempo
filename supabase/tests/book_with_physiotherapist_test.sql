@@ -1,6 +1,6 @@
 begin;
 
-select plan(67);
+select plan(62);
 
 truncate
   public.physiotherapists,
@@ -68,9 +68,11 @@ select is(
     select count(*)::int
     from pg_proc
     where pronamespace = 'public'::regnamespace
-      and proname in ('book_with_physiotherapist', 'book_appointment', 'open_intervals', 'busy_intervals')
+      and proname in (
+        'book_with_physiotherapist', 'physiotherapist_open_intervals', 'physiotherapist_busy_intervals'
+      )
   ),
-  4,
+  3,
   'no function the website calls has a second version with the same name'
 );
 
@@ -244,13 +246,13 @@ as $$
   ) as booking
 $$;
 
-create function pg_temp.try_old_booking(starts_at timestamptz)
+create function pg_temp.try_booking(starts_at timestamptz)
 returns text
 language plpgsql
 as $$
 begin
-  perform public.book_appointment(
-    '00000000-0000-0000-0000-000000000205', $1, 'Site Antigo', '917000099', ''
+  perform public.book_with_physiotherapist(
+    '00000000-0000-0000-0000-000000000205', '00000000-0000-0000-0000-000000000701', $1, 'Reserva Desfeita', '917000099', ''
   );
   raise exception 'undone';
 exception
@@ -477,17 +479,6 @@ from (
     ('00000000-0000-0000-0000-000000000702', 'the limit counts the bookings of all physiotherapists'),
     (null, 'the limit holds with no preference')
 ) as choice (physiotherapist_id, description);
-select throws_ok(
-  $$
-    select public.book_appointment(
-      '00000000-0000-0000-0000-000000000201', pg_temp.lisbon_start(10, '11:00'), 'Paciente de Teste', '917000013', ''
-    )
-  $$,
-  'P0001',
-  'too_many_bookings',
-  'the limit also holds in book_appointment'
-);
-
 reset role;
 
 select pg_temp.occupy('00000000-0000-0000-0000-000000000701', pg_temp.lisbon_start(11, '09:00'), 'confirmada');
@@ -500,28 +491,32 @@ values
 
 set local role anon;
 
--- The old website offers what these two functions leave free, so book_appointment has to accept
--- exactly that, whatever the second physiotherapist is doing.
+-- The website offers what these two functions leave free for one physiotherapist, so the booking has
+-- to accept exactly that, whatever the second one is doing.
 select results_eq(
   $$
     select to_char(candidate.starts_at at time zone 'Europe/Lisbon', 'HH24:MI')
     from (
       select open_interval.starts_at + step * interval '30 minutes' as starts_at, open_interval.ends_at
-      from public.open_intervals(
+      from public.physiotherapist_open_intervals(
         (pg_temp.lisbon_start(11, '12:00') at time zone 'Europe/Lisbon')::date,
         (pg_temp.lisbon_start(11, '12:00') at time zone 'Europe/Lisbon')::date
       ) as open_interval
       cross join generate_series(0, 30) as step
+      where open_interval.physiotherapist_id = '00000000-0000-0000-0000-000000000701'
     ) as candidate
     where candidate.starts_at + interval '30 minutes' <= candidate.ends_at
       and not exists (
         select 1
-        from public.busy_intervals(candidate.starts_at, candidate.starts_at + interval '30 minutes')
+        from public.physiotherapist_busy_intervals(
+          candidate.starts_at, candidate.starts_at + interval '30 minutes'
+        ) as busy_interval
+        where busy_interval.physiotherapist_id = '00000000-0000-0000-0000-000000000701'
       )
     order by candidate.starts_at
   $$,
   $$ values ('09:30'), ('10:00'), ('10:30'), ('11:00'), ('12:30') $$,
-  'the old interval functions offer the free times of the first physiotherapist only'
+  'the interval functions leave free the times of that physiotherapist only'
 );
 select results_eq(
   $$
@@ -529,30 +524,12 @@ select results_eq(
     from generate_series(
       pg_temp.lisbon_start(11, '07:00'), pg_temp.lisbon_start(11, '20:00'), interval '15 minutes'
     ) as starts_at
-    where pg_temp.try_old_booking(starts_at) = 'undone'
+    where pg_temp.try_booking(starts_at) = 'undone'
     order by starts_at
   $$,
   $$ values ('09:30'), ('10:00'), ('10:30'), ('11:00'), ('12:30') $$,
-  'book_appointment accepts exactly the times the old interval functions offer'
+  'the booking accepts exactly the times the interval functions leave free'
 );
-select matches(
-  public.book_appointment(
-    '00000000-0000-0000-0000-000000000201', pg_temp.lisbon_start(11, '10:00'), 'Site Antigo', '917000014', ''
-  ),
-  '^TP-[2-9A-HJKMNP-Z]{4}$',
-  'book_appointment still returns only the reference'
-);
-select throws_ok(
-  $$
-    select public.book_appointment(
-      '00000000-0000-0000-0000-000000000201', pg_temp.lisbon_start(11, '09:00'), 'Site Antigo', '917000015', ''
-    )
-  $$,
-  'P0001',
-  'slot_unavailable',
-  'book_appointment never falls back to the second physiotherapist'
-);
-
 select throws_ok(refused.query, '42501', refused.message, refused.message || ', as anon')
 from (
   values
@@ -567,17 +544,6 @@ from (
 ) as refused (query, message);
 
 reset role;
-
-select is(
-  (
-    select physiotherapist_id
-    from public.appointments
-    join public.patients on patients.id = appointments.patient_id
-    where patients.phone = '917000014'
-  ),
-  '00000000-0000-0000-0000-000000000701'::uuid,
-  'book_appointment books the first active physiotherapist'
-);
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-000000000103", "role": "authenticated"}';
@@ -669,17 +635,6 @@ select throws_ok(
   'slot_unavailable',
   'with nobody active a booking with no preference is refused'
 );
-select throws_ok(
-  $$
-    select public.book_appointment(
-      '00000000-0000-0000-0000-000000000201', pg_temp.lisbon_start(14, '09:00'), 'Site Antigo', '917000020', ''
-    )
-  $$,
-  'P0001',
-  'slot_unavailable',
-  'with nobody active book_appointment gives the error the old website knows'
-);
-
 reset role;
 
 select * from finish();

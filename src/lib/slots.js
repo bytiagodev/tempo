@@ -1,8 +1,4 @@
-import {
-  bookingWindowDays,
-  minimumNoticeMinutes,
-  minutesBetweenStartTimes,
-} from '@/lib/bookingRules'
+import { onlineBookingRules } from '@/lib/bookingRules'
 import {
   addDaysToLisbonDay,
   formatLisbonTime,
@@ -27,12 +23,15 @@ function overlaps(firstRange, secondRange) {
   )
 }
 
-function appointmentsThatFit(openRange, duration) {
-  const step = minutesToMilliseconds(minutesBetweenStartTimes)
+function appointmentsThatFit(openRange, duration, rules) {
+  const step = minutesToMilliseconds(rules.minutesBetweenStartTimes)
+  const firstStart = rules.startsFollowTheClock
+    ? Math.ceil(openRange.start / step) * step
+    : openRange.start
   const appointments = []
 
   for (
-    let start = openRange.start;
+    let start = firstStart;
     start + duration <= openRange.end;
     start += step
   ) {
@@ -46,9 +45,9 @@ function uniqueInTimeOrder(timestamps) {
   return [...new Set(timestamps)].sort((first, second) => first - second)
 }
 
-export function bookingWindow(now) {
+export function bookingWindow(now, rules = onlineBookingRules) {
   const firstDay = lisbonDayOf(now)
-  const lastDay = addDaysToLisbonDay(firstDay, bookingWindowDays)
+  const lastDay = addDaysToLisbonDay(firstDay, rules.bookingWindowDays)
 
   return {
     firstDay,
@@ -63,15 +62,17 @@ export function findFreeSlots({
   busyIntervals,
   durationMinutes,
   now,
+  rules = onlineBookingRules,
 }) {
   const duration = minutesToMilliseconds(durationMinutes)
+  const currentTime = new Date(now).getTime()
   const noticeEnd =
-    new Date(now).getTime() + minutesToMilliseconds(minimumNoticeMinutes)
-  const windowEnd = bookingWindow(now).rangeEnd.getTime()
+    currentTime + minutesToMilliseconds(rules.minimumNoticeMinutes)
+  const windowEnd = bookingWindow(now, rules).rangeEnd.getTime()
   const busyRanges = busyIntervals.map(toTimeRange)
 
   function hasEnoughNotice(appointment) {
-    return appointment.start >= noticeEnd
+    return appointment.start > currentTime && appointment.start >= noticeEnd
   }
 
   function isInsideWindow(appointment) {
@@ -84,7 +85,7 @@ export function findFreeSlots({
 
   const freeStarts = openIntervals
     .map(toTimeRange)
-    .flatMap((openRange) => appointmentsThatFit(openRange, duration))
+    .flatMap((openRange) => appointmentsThatFit(openRange, duration, rules))
     .filter(hasEnoughNotice)
     .filter(isInsideWindow)
     .filter(isFree)
@@ -101,6 +102,7 @@ export function findFreeSlotsOfAll({
   busyIntervals,
   durationMinutes,
   now,
+  rules,
 }) {
   const freeSlots = physiotherapists.flatMap(({ id }) => {
     function isTheirs({ physiotherapist_id }) {
@@ -112,6 +114,7 @@ export function findFreeSlotsOfAll({
       busyIntervals: busyIntervals.filter(isTheirs),
       durationMinutes,
       now,
+      rules,
     })
   })
 
@@ -145,5 +148,21 @@ export function groupSlotsByLisbonDay(slots) {
   return Array.from(slotsByDay, ([lisbonDay, daySlots]) => ({
     lisbonDay,
     slots: daySlots,
+  }))
+}
+
+export function groupSlotsByHour(slots) {
+  const slotsByHour = new Map()
+
+  for (const slot of slots) {
+    const [hour] = formatLisbonTime(slot).split(':')
+
+    if (!slotsByHour.has(hour)) slotsByHour.set(hour, [])
+    slotsByHour.get(hour).push(slot)
+  }
+
+  return Array.from(slotsByHour, ([hour, hourSlots]) => ({
+    hour,
+    slots: hourSlots,
   }))
 }

@@ -17,7 +17,10 @@ function row(
   return {
     id,
     starts_at: startsAt,
+    ends_at: new Date(new Date(startsAt).getTime() + 45 * 60000).toISOString(),
     status,
+    physiotherapist_id: 'joana',
+    physiotherapists: { full_name: 'Joana Sarmento' },
     patients: { full_name: patientName },
     services: { name: 'Sessão de fisioterapia' },
   }
@@ -25,8 +28,12 @@ function row(
 
 const now = new Date('2026-12-18T10:00:00Z')
 
-function dashboardFor({ todayRows = [], upcomingRows = [] }) {
-  return buildDashboard({ now, todayRows, upcomingRows })
+function dashboardFor({
+  todayRows = [],
+  upcomingRows = [],
+  physiotherapistRows = [{ id: 'joana', active: true }],
+}) {
+  return buildDashboard({ now, todayRows, upcomingRows, physiotherapistRows })
 }
 
 function renderPage(loader) {
@@ -98,6 +105,7 @@ describe('a day with appointments', () => {
 
     expect(countPairs()).toEqual([
       ['Confirmadas', '1'],
+      ['Por registar', '0'],
       ['Concluídas', '1'],
       ['Faltas', '1'],
       ['Canceladas', '1'],
@@ -148,7 +156,7 @@ describe('a day without appointments', () => {
 
     expect(
       screen.getAllByRole('definition').map((count) => count.textContent),
-    ).toEqual(['0', '0', '0', '0'])
+    ).toEqual(['0', '0', '0', '0', '0'])
   })
 
   it('says there is no next patient when nothing is confirmed at all', async () => {
@@ -180,6 +188,83 @@ describe('a day with only cancelled appointments', () => {
       screen.getByText('Não há consultas confirmadas.'),
     ).toBeInTheDocument()
     expect(countPairs()).toContainEqual(['Canceladas', '2'])
+  })
+})
+
+describe('links to the agenda', () => {
+  const rows = {
+    todayRows: [
+      row('a', '2026-12-18T08:00:00Z'),
+      row('b', '2026-12-18T14:00:00Z'),
+    ],
+    upcomingRows: [row('b', '2026-12-18T14:00:00Z')],
+  }
+
+  it('opens the agenda on the day with that appointment open, from each row and from the next patient', async () => {
+    renderDashboard(rows)
+
+    const list = await screen.findByRole('list')
+    const links = within(list).getAllByRole('link')
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/gestao/agenda?dia=2026-12-18&consulta=a',
+      '/gestao/agenda?dia=2026-12-18&consulta=b',
+    ])
+    const next = screen.getByRole('region', { name: 'Próxima consulta' })
+    expect(within(next).getByRole('link')).toHaveAttribute(
+      'href',
+      '/gestao/agenda?dia=2026-12-18&consulta=b',
+    )
+  })
+
+  it('uses the day of the next appointment, not today', async () => {
+    renderDashboard({
+      upcomingRows: [row('a', '2026-12-21T09:00:00Z')],
+    })
+
+    const next = await screen.findByRole('region', { name: 'Próxima consulta' })
+
+    expect(within(next).getByRole('link')).toHaveAttribute(
+      'href',
+      '/gestao/agenda?dia=2026-12-21&consulta=a',
+    )
+  })
+
+  it('marks an ended confirmed appointment "Por registar" and counts it apart', async () => {
+    renderDashboard(rows)
+
+    const items = within(await screen.findByRole('list')).getAllByRole(
+      'listitem',
+    )
+
+    expect(within(items[0]).getByText('Por registar')).toBeInTheDocument()
+    expect(within(items[1]).getByText('Confirmada')).toBeInTheDocument()
+    expect(countPairs()).toContainEqual(['Confirmadas', '1'])
+    expect(countPairs()).toContainEqual(['Por registar', '1'])
+  })
+
+  it('names the physiotherapist in the list and the next patient when there are two', async () => {
+    renderDashboard({
+      ...rows,
+      physiotherapistRows: [
+        { id: 'joana', active: true },
+        { id: 'duarte', active: true },
+      ],
+    })
+
+    const list = await screen.findByRole('list')
+
+    expect(within(list).getAllByText('Joana Sarmento')).toHaveLength(2)
+    const next = screen.getByRole('region', { name: 'Próxima consulta' })
+    expect(within(next).getByText('Joana Sarmento')).toBeInTheDocument()
+  })
+
+  it('names nobody with only one physiotherapist', async () => {
+    renderDashboard(rows)
+
+    await screen.findByRole('list')
+
+    expect(screen.queryByText('Joana Sarmento')).toBeNull()
   })
 })
 

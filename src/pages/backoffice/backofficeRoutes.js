@@ -3,6 +3,7 @@ import {
   loadStaff,
   requirePageAccess,
 } from '@/lib/backofficeGuard'
+import { keepsThePage } from '@/lib/deskBookingAction'
 import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 
 async function loadLayout() {
@@ -20,6 +21,16 @@ async function loadDashboardPage() {
 
 async function loadAgendaPage() {
   return (await import('@/pages/backoffice/AgendaPage')).AgendaPage
+}
+
+async function loadNewAppointmentPage() {
+  return (await import('@/pages/backoffice/NewAppointmentPage'))
+    .NewAppointmentPage
+}
+
+async function loadMoveAppointmentPage() {
+  return (await import('@/pages/backoffice/MoveAppointmentPage'))
+    .MoveAppointmentPage
 }
 
 async function loadPatientPage() {
@@ -57,17 +68,37 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
-export function createBackofficeRoutes(readStaffSession, loadDashboard) {
+function reloadsWhenNeeded(change) {
+  return !(change.actionStatus >= 500 || keepsThePage(change))
+}
+
+export function createBackofficeRoutes(
+  readStaffSession,
+  loadDashboard,
+  loadAgenda,
+  loadDeskBooking,
+  loadMoveAppointment,
+) {
   return {
     path: '/gestao',
     middleware: [createBackofficeGuard(readStaffSession)],
     loader: loadStaff,
-    shouldRevalidate: () => true,
+    shouldRevalidate: reloadsWhenNeeded,
     HydrateFallback: BackofficeFallback,
     lazy: { Component: loadLayout, ErrorBoundary: loadAccessError },
     children: [
       pageRoute({ index: true }, loadDashboardPage, loadDashboard),
-      pageRoute({ path: 'agenda' }, loadAgendaPage),
+      pageRoute({ path: 'agenda' }, loadAgendaPage, loadAgenda),
+      pageRoute(
+        { path: 'agenda/nova', shouldRevalidate: reloadsWhenNeeded },
+        loadNewAppointmentPage,
+        loadDeskBooking,
+      ),
+      pageRoute(
+        { path: 'agenda/remarcar', shouldRevalidate: reloadsWhenNeeded },
+        loadMoveAppointmentPage,
+        loadMoveAppointment,
+      ),
       pageRoute({ path: 'pacientes' }, loadPatientPage),
       pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
       adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),

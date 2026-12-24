@@ -2,7 +2,7 @@ import { todayRange } from '@/lib/dashboard'
 import { supabase } from '@/lib/supabase'
 
 const appointmentColumns =
-  'id, starts_at, status, patients(full_name), services(name)'
+  'id, starts_at, ends_at, status, physiotherapist_id, patients(full_name), services(name), physiotherapists(full_name)'
 
 async function fetchTodayRows(now) {
   const { rangeStart, rangeEnd } = todayRange(now)
@@ -30,11 +30,21 @@ async function fetchUpcomingRows(now) {
   return data
 }
 
+async function fetchPhysiotherapistRows() {
+  const { data, error } = await supabase
+    .from('physiotherapists')
+    .select('id, active')
+
+  if (error) throw error
+  return data
+}
+
 export async function fetchDashboardRows(now) {
-  const [todayRows, upcomingRows] = await Promise.all([
+  const [todayRows, upcomingRows, physiotherapistRows] = await Promise.all([
     fetchTodayRows(now),
     fetchUpcomingRows(now),
+    fetchPhysiotherapistRows(),
   ])
 
-  return { now, todayRows, upcomingRows }
+  return { now, todayRows, upcomingRows, physiotherapistRows }
 }

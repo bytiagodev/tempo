@@ -2,13 +2,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   addDaysToLisbonDay,
   formatLisbonDay,
+  formatLisbonDayRange,
+  formatLisbonDayWithYear,
+  formatLisbonShortDay,
   formatLisbonTime,
+  formatLisbonWeekdayName,
+  lisbonClockStart,
   formatTimeOfDay,
   formatUpcomingLisbonDay,
   isLisbonDay,
   isTimeOfDay,
   lisbonDayOf,
   lisbonDayRange,
+  lisbonInstant,
+  lisbonWeekday,
 } from '@/lib/time'
 
 const millisecondsPerHour = 60 * 60 * 1000
@@ -224,5 +231,77 @@ describe('formatUpcomingLisbonDay', () => {
     expect(
       formatUpcomingLisbonDay('2026-07-15', justAfterMidnightInLisbon),
     ).toBe('hoje')
+  })
+})
+
+describe('lisbonWeekday', () => {
+  it('numbers Monday 1 and Sunday 7', () => {
+    expect(lisbonWeekday('2026-12-21')).toBe(1)
+    expect(lisbonWeekday('2026-12-27')).toBe(7)
+  })
+})
+
+describe('lisbonInstant', () => {
+  it.each([
+    ['2026-12-18', '09:00:00', '2026-12-18T09:00:00.000Z'],
+    ['2026-07-14', '09:00:00', '2026-07-14T08:00:00.000Z'],
+    ['2026-03-29', '09:00:00', '2026-03-29T08:00:00.000Z'],
+    ['2026-03-28', '09:00:00', '2026-03-28T09:00:00.000Z'],
+    ['2026-10-25', '09:00:00', '2026-10-25T09:00:00.000Z'],
+    ['2026-10-24', '09:00:00', '2026-10-24T08:00:00.000Z'],
+    ['2026-12-18', '24:00:00', '2026-12-19T00:00:00.000Z'],
+  ])('reads %s %s as Lisbon wall clock time', (day, timeOfDay, expected) => {
+    expect(lisbonInstant(day, timeOfDay).toISOString()).toBe(expected)
+  })
+})
+
+describe('formatLisbonDayWithYear', () => {
+  it('adds the year', () => {
+    expect(formatLisbonDayWithYear('2027-01-01')).toBe(
+      'sexta-feira, 1 de janeiro de 2027',
+    )
+  })
+})
+
+describe('lisbonClockStart', () => {
+  it('is Lisbon midnight on an ordinary day', () => {
+    expect(new Date(lisbonClockStart('2026-07-15')).toISOString()).toBe(
+      '2026-07-14T23:00:00.000Z',
+    )
+  })
+
+  it.each([
+    ['2026-03-29', '2026-03-28T23:00:00.000Z'],
+    ['2026-10-25', '2026-10-25T00:00:00.000Z'],
+  ])(
+    'counts the day hours of %s from the clock after the change',
+    (day, at) => {
+      expect(new Date(lisbonClockStart(day)).toISOString()).toBe(at)
+    },
+  )
+})
+
+describe('short forms of a day', () => {
+  it('names the weekday without feira and shortens the month', () => {
+    expect(formatLisbonWeekdayName('2026-12-28')).toBe('segunda')
+    expect(formatLisbonWeekdayName('2027-01-02')).toBe('sábado')
+    expect(formatLisbonShortDay('2026-12-28')).toBe('28 dez')
+  })
+})
+
+describe('formatLisbonDayRange', () => {
+  const today = '2026-12-23'
+
+  it.each([
+    ['2026-12-14', '2026-12-19', '14 a 19 de dezembro'],
+    ['2026-11-30', '2026-12-05', '30 de novembro a 5 de dezembro'],
+    ['2027-01-04', '2027-01-09', '4 a 9 de janeiro de 2027'],
+    [
+      '2026-12-28',
+      '2027-01-02',
+      '28 de dezembro de 2026 a 2 de janeiro de 2027',
+    ],
+  ])('writes %s to %s', (firstDay, lastDay, text) => {
+    expect(formatLisbonDayRange(firstDay, lastDay, today)).toBe(text)
   })
 })
