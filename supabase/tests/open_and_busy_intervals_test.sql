@@ -97,12 +97,13 @@ select results_eq(
       ('book_with_physiotherapist'),
       ('change_appointment_status'),
       ('current_staff_role'),
+      ('move_appointment'),
       ('normalize_patient_name'),
       ('physiotherapist_busy_intervals'),
       ('physiotherapist_open_intervals'),
       ('search_patients')
   $$,
-  'signed-in users execute the functions anon has, the two their policies need and the three of the agenda'
+  'signed-in users execute the functions anon has, the two their policies need and the four of the agenda'
 );
 
 set local role anon;
