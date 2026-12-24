@@ -1,6 +1,6 @@
 begin;
 
-select plan(50);
+select plan(44);
 
 truncate
   public.physiotherapists,
@@ -77,13 +77,12 @@ select is(
     where pronamespace = 'public'::regnamespace
       and proname in (
         'physiotherapist_open_intervals',
-        'physiotherapist_busy_intervals',
-        'first_active_physiotherapist_id'
+        'physiotherapist_busy_intervals'
       )
       and provolatile = 's'
       and 'search_path=""' = any (proconfig)
   ),
-  3,
+  2,
   'the availability functions are stable and run with an empty search_path'
 );
 select is(
@@ -96,11 +95,6 @@ from (
     ('public.physiotherapist_open_intervals(date,date)', 'first_day date, last_day date'),
     (
       'public.physiotherapist_busy_intervals(timestamptz,timestamptz)',
-      'range_start timestamp with time zone, range_end timestamp with time zone'
-    ),
-    ('public.open_intervals(date,date)', 'first_day date, last_day date'),
-    (
-      'public.busy_intervals(timestamptz,timestamptz)',
       'range_start timestamp with time zone, range_end timestamp with time zone'
     )
 ) as functions (signature, expected_arguments);
@@ -162,22 +156,6 @@ select is_empty(
   'cancelled appointments, inactive physiotherapists and intervals touching the edges are left out'
 );
 
-select results_eq(
-  $$ select * from public.open_intervals('2026-06-15', '2026-06-15') $$,
-  $$ values ('2026-06-15 08:00+00'::timestamptz, '2026-06-15 12:00+00'::timestamptz) $$,
-  'open_intervals gives only the hours of the first active physiotherapist'
-);
-select results_eq(
-  $$ select * from public.busy_intervals('2026-06-15 00:00+00', '2026-06-16 00:00+00') $$,
-  $$
-    values
-      ('2026-06-15 09:00+00'::timestamptz, '2026-06-15 09:45+00'::timestamptz),
-      ('2026-06-15 10:00+00', '2026-06-15 11:00+00'),
-      ('2026-06-15 23:00+00', '2026-06-16 23:00+00')
-  $$,
-  'busy_intervals gives only the first active physiotherapist and the whole clinic absences'
-);
-
 select lives_ok(
   $$ select * from public.physiotherapist_open_intervals('2030-01-01', '2030-03-03') $$,
   'physiotherapist_open_intervals accepts exactly 62 days'
@@ -235,23 +213,23 @@ update public.physiotherapists
 set active = false
 where id = '00000000-0000-0000-0000-000000000701';
 
-select is(
-  public.first_active_physiotherapist_id(),
-  '00000000-0000-0000-0000-000000000702'::uuid,
-  'when the first one becomes inactive the next in order takes the place'
-);
-
 set local role anon;
 
 select results_eq(
-  $$ select * from public.open_intervals('2026-06-15', '2026-06-15') $$,
-  $$ values ('2026-06-15 09:00+00'::timestamptz, '2026-06-15 17:00+00'::timestamptz) $$,
-  'open_intervals follows the first active physiotherapist'
+  $$ select * from public.physiotherapist_open_intervals('2026-06-15', '2026-06-15') $$,
+  $$
+    values
+      ('00000000-0000-0000-0000-000000000702'::uuid, '2026-06-15 09:00+00'::timestamptz, '2026-06-15 17:00+00'::timestamptz)
+  $$,
+  'a physiotherapist who becomes inactive has no open intervals'
 );
 select results_eq(
-  $$ select * from public.busy_intervals('2026-06-15 00:00+00', '2026-06-15 23:00+00') $$,
-  $$ values ('2026-06-15 09:00+00'::timestamptz, '2026-06-15 10:00+00'::timestamptz) $$,
-  'busy_intervals follows the same physiotherapist'
+  $$ select * from public.physiotherapist_busy_intervals('2026-06-15 00:00+00', '2026-06-15 23:00+00') $$,
+  $$
+    values
+      ('00000000-0000-0000-0000-000000000702'::uuid, '2026-06-15 09:00+00'::timestamptz, '2026-06-15 10:00+00'::timestamptz)
+  $$,
+  'a physiotherapist who becomes inactive has no busy intervals'
 );
 
 reset role;
@@ -261,30 +239,24 @@ update public.physiotherapists set active = false;
 set local role anon;
 
 select is_empty(
-  $$ select * from public.open_intervals('2026-06-15', '2026-06-15') $$,
+  $$ select * from public.physiotherapist_open_intervals('2026-06-15', '2026-06-15') $$,
   'with nobody active there are no open intervals'
 );
 select throws_ok(
-  $$ select * from public.open_intervals('2030-01-01', '2030-03-04') $$,
+  $$ select * from public.physiotherapist_open_intervals('2030-01-01', '2030-03-04') $$,
   '22023',
   'the range must not be longer than 62 days',
-  'with nobody active open_intervals still refuses a range that is too long'
+  'with nobody active a range that is too long is still refused'
 );
 select throws_ok(
-  $$ select * from public.busy_intervals('2030-05-06 10:00+00', '2030-05-06 10:00+00') $$,
+  $$ select * from public.physiotherapist_busy_intervals('2030-05-06 10:00+00', '2030-05-06 10:00+00') $$,
   '22023',
   'range_end must be after range_start',
-  'with nobody active busy_intervals still refuses an empty range'
+  'with nobody active an empty range is still refused'
 );
 select is_empty(
   $$ select * from public.physiotherapist_busy_intervals('2026-06-15 00:00+00', '2026-06-17 00:00+00') $$,
   'with nobody active a whole clinic absence belongs to nobody'
-);
-select throws_ok(
-  $$ select public.first_active_physiotherapist_id() $$,
-  '42501',
-  'permission denied for function first_active_physiotherapist_id',
-  'anon cannot execute first_active_physiotherapist_id'
 );
 
 reset role;

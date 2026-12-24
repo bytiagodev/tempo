@@ -81,3 +81,51 @@ export function formatUpcomingLisbonDay(lisbonDay, now) {
   }
   return formatDay(lisbonDay, "d 'de' MMMM")
 }
+
+export function lisbonWeekday(lisbonDay) {
+  const { year, monthIndex, dayOfMonth } = splitDay(lisbonDay)
+
+  return new Date(Date.UTC(year, monthIndex, dayOfMonth)).getUTCDay() || 7
+}
+
+export function lisbonInstant(lisbonDay, timeOfDay) {
+  const { year, monthIndex, dayOfMonth } = splitDay(lisbonDay)
+  const [hours, minutes] = timeOfDay.split(':').map(Number)
+  const wallClock = Date.UTC(year, monthIndex, dayOfMonth, hours, minutes)
+  const offsetAt = (instant) =>
+    tzOffset(lisbonTimeZone, new Date(instant)) * millisecondsPerMinute
+
+  return new Date(wallClock - offsetAt(wallClock - offsetAt(wallClock)))
+}
+
+export function lisbonClockStart(lisbonDay) {
+  const halfDay = 12 * 60 * millisecondsPerMinute
+
+  return lisbonInstant(lisbonDay, '12:00').getTime() - halfDay
+}
+
+export function formatLisbonWeekdayName(lisbonDay) {
+  return formatDay(lisbonDay, 'EEEE').replace('-feira', '')
+}
+
+export function formatLisbonShortDay(lisbonDay) {
+  return formatDay(lisbonDay, 'd MMM')
+}
+
+export function formatLisbonDayRange(firstDay, lastDay, today) {
+  const year = (lisbonDay) => lisbonDay.slice(0, 4)
+  const sameYear = year(firstDay) === year(lastDay)
+  const showYear = !sameYear || year(lastDay) !== year(today)
+  const withYear = (pattern) => (showYear ? `${pattern} 'de' yyyy` : pattern)
+  const sameMonth = firstDay.slice(0, 7) === lastDay.slice(0, 7)
+  let firstPattern = "d 'de' MMMM"
+
+  if (sameMonth) firstPattern = 'd'
+  if (!sameYear) firstPattern = withYear(firstPattern)
+
+  return `${formatDay(firstDay, firstPattern)} a ${formatDay(lastDay, withYear("d 'de' MMMM"))}`
+}
+
+export function formatLisbonDayWithYear(lisbonDay) {
+  return formatDay(lisbonDay, "EEEE, d 'de' MMMM 'de' yyyy")
+}

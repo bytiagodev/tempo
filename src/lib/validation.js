@@ -105,6 +105,10 @@ export const bookingDetailsSchema = z.object({
   phone: mobilePhoneSchema,
 })
 
+export const newPatientSchema = bookingDetailsSchema.extend({
+  email: optionalEmailSchema,
+})
+
 export const bookingFormSchema = bookingDetailsSchema.extend({
   honeypot: z.string(),
 })

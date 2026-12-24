@@ -1,6 +1,6 @@
 begin;
 
-select plan(45);
+select plan(47);
 
 select is(
   public.easter_sunday(known.easter_year),
@@ -107,9 +107,14 @@ select results_eq(
       ('2026-12-08 00:00+00', '2026-12-09 00:00+00', 'Feriado: Imaculada Conceição'),
       ('2026-12-09 14:30+00', '2026-12-09 19:30+00', 'Formação'),
       ('2026-12-25 00:00+00', '2026-12-26 00:00+00', 'Feriado: Natal'),
-      ('2027-01-01 00:00+00', '2027-01-02 00:00+00', 'Feriado: Ano Novo')
+      ('2027-01-01 00:00+00', '2027-01-02 00:00+00', 'Feriado: Ano Novo'),
+      ('2027-03-26 00:00+00', '2027-03-27 00:00+00', 'Feriado: Sexta-feira Santa'),
+      ('2027-03-28 00:00+00', '2027-03-28 23:00+00', 'Feriado: Páscoa'),
+      ('2027-04-24 23:00+00', '2027-04-25 23:00+00', 'Feriado: Dia da Liberdade'),
+      ('2027-04-30 23:00+00', '2027-05-01 23:00+00', 'Feriado: Dia do Trabalhador'),
+      ('2027-05-26 23:00+00', '2027-05-27 23:00+00', 'Feriado: Corpo de Deus')
   $$,
-  'the holidays around the turn of the year cover whole Lisbon days, and one afternoon is taken'
+  'the holidays around the turn of the year and up to 180 days ahead cover whole Lisbon days, and one afternoon is taken'
 );
 
 select is(
@@ -261,7 +266,10 @@ select results_eq(
     values
       ('2026-06-03 23:00+00'::timestamptz, '2026-06-04 23:00+00'::timestamptz, 'Feriado: Corpo de Deus'),
       ('2026-06-09 13:30+00', '2026-06-09 18:30+00', 'Formação'),
-      ('2026-06-09 23:00+00', '2026-06-10 23:00+00', 'Feriado: Dia de Portugal')
+      ('2026-06-09 23:00+00', '2026-06-10 23:00+00', 'Feriado: Dia de Portugal'),
+      ('2026-08-14 23:00+00', '2026-08-15 23:00+00', 'Feriado: Assunção de Nossa Senhora'),
+      ('2026-10-04 23:00+00', '2026-10-05 23:00+00', 'Feriado: Implantação da República'),
+      ('2026-11-01 00:00+00', '2026-11-02 00:00+00', 'Feriado: Dia de Todos os Santos')
   $$,
   'a holiday in summer time runs from Lisbon midnight to Lisbon midnight'
 );
@@ -319,23 +327,33 @@ select isnt_empty(
 );
 
 select lives_ok(
-  $$ select public.reset_demo_data('2026-10-26 12:00+00') $$,
-  'the reset runs 60 days before a holiday'
+  $$ select public.reset_demo_data('2026-06-28 12:00+00') $$,
+  'the reset runs 180 days before a holiday'
 );
 
 select isnt_empty(
   $$ select id from public.time_off where reason = 'Feriado: Natal' $$,
-  'a holiday 60 days after today is included'
+  'a holiday 180 days after today is included'
 );
 
 select lives_ok(
-  $$ select public.reset_demo_data('2026-06-15 23:30+00') $$,
+  $$ select public.reset_demo_data('2026-06-27 12:00+00') $$,
+  'the reset runs 181 days before a holiday'
+);
+
+select is_empty(
+  $$ select id from public.time_off where reason = 'Feriado: Natal' $$,
+  'a holiday 181 days after today is not included'
+);
+
+select lives_ok(
+  $$ select public.reset_demo_data('2026-06-27 23:30+00') $$,
   'the reset runs after Lisbon midnight and before UTC midnight'
 );
 
 select isnt_empty(
-  $$ select id from public.time_off where reason = 'Feriado: Assunção de Nossa Senhora' $$,
-  'the 60 days count from the day in Lisbon'
+  $$ select id from public.time_off where reason = 'Feriado: Natal' $$,
+  'the 180 days count from the day in Lisbon'
 );
 
 create temporary sequence reference_calls;

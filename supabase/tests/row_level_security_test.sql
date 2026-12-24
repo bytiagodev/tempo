@@ -93,9 +93,7 @@ select results_eq(
   $$,
   $$
     values
-      ('appointments', 'INSERT'),
       ('appointments', 'SELECT'),
-      ('appointments', 'UPDATE'),
       ('patients', 'INSERT'),
       ('patients', 'SELECT'),
       ('patients', 'UPDATE'),
@@ -258,8 +256,10 @@ select throws_ok(
   'new row violates row-level security policy for table "patients"',
   'a user with no staff row cannot add a patient'
 );
-select is_empty(
-  $$ update public.appointments set status = 'cancelada' returning id $$,
+select throws_ok(
+  $$ update public.appointments set status = 'cancelada' $$,
+  '42501',
+  'permission denied for table appointments',
   'a user with no staff row cannot change appointments'
 );
 
@@ -398,7 +398,7 @@ select results_eq(
   $$ values ('00000000-0000-0000-0000-000000000601'::uuid) $$,
   'rececao reads appointments'
 );
-select results_eq(
+select throws_ok(
   $$
     insert into public.appointments
       (physiotherapist_id, patient_id, service_id, starts_at, ends_at, source)
@@ -410,20 +410,20 @@ select results_eq(
       '2030-05-07 10:45+00',
       'rececao'
     )
-    returning reference ~ '^TP-[2-9A-HJKMNP-Z]{4}$'
   $$,
-  $$ values (true) $$,
-  'rececao adds an appointment and it gets a reference'
+  '42501',
+  'permission denied for table appointments',
+  'rececao cannot add an appointment directly'
 );
-select results_eq(
+select throws_ok(
   $$
     update public.appointments
     set status = 'concluida'
     where id = '00000000-0000-0000-0000-000000000601'
-    returning status::text
   $$,
-  $$ values ('concluida') $$,
-  'rececao changes an appointment'
+  '42501',
+  'permission denied for table appointments',
+  'rececao cannot change an appointment directly'
 );
 select throws_ok(
   $$ delete from public.appointments $$,
@@ -446,8 +446,8 @@ select results_eq(
 );
 select results_eq(
   $$ select status::text from public.appointments where id = '00000000-0000-0000-0000-000000000601' $$,
-  $$ values ('concluida') $$,
-  'the user with no staff row did not cancel the appointment'
+  $$ values ('confirmada') $$,
+  'the appointment is untouched after direct changes were tried'
 );
 
 set local role authenticated;
@@ -572,15 +572,15 @@ select throws_ok(
   'admin cannot delete a patient'
 );
 
-select results_eq(
+select throws_ok(
   $$
     update public.appointments
     set status = 'cancelada'
     where id = '00000000-0000-0000-0000-000000000601'
-    returning status::text
   $$,
-  $$ values ('cancelada') $$,
-  'admin changes an appointment'
+  '42501',
+  'permission denied for table appointments',
+  'admin cannot change an appointment directly'
 );
 select throws_ok(
   $$ delete from public.appointments $$,
@@ -598,8 +598,8 @@ select results_eq(
 );
 select results_eq(
   $$ select count(*)::int from public.appointments $$,
-  $$ values (2) $$,
-  'no appointment was deleted'
+  $$ values (1) $$,
+  'no appointment was added or deleted'
 );
 
 select * from finish();

@@ -4,7 +4,7 @@ import { useRevalidateWhileOpen } from '@/hooks/useRevalidateWhileOpen'
 import { buildPageTitle } from '@/lib/pageTitle'
 import { formatLisbonDay } from '@/lib/time'
 import { PageHeading } from '@/pages/backoffice/PageHeading'
-import { DashboardUnavailable } from '@/pages/backoffice/dashboard/DashboardUnavailable'
+import { LoadingFailure } from '@/pages/backoffice/LoadingFailure'
 import { NextAppointment } from '@/pages/backoffice/dashboard/NextAppointment'
 import { StatusCounts } from '@/pages/backoffice/dashboard/StatusCounts'
 import { TodayList } from '@/pages/backoffice/dashboard/TodayList'
@@ -19,7 +19,10 @@ function DashboardContent({ dashboard }) {
         <h2 id="proxima-consulta" className="mb-3 font-bold">
           Próxima consulta
         </h2>
-        <NextAppointment appointment={dashboard.next} />
+        <NextAppointment
+          appointment={dashboard.next}
+          showPhysiotherapist={dashboard.showPhysiotherapist}
+        />
       </section>
       <section
         aria-labelledby="consultas-de-hoje"
@@ -34,7 +37,11 @@ function DashboardContent({ dashboard }) {
         <div className="mb-4">
           <StatusCounts counts={dashboard.counts} />
         </div>
-        <TodayList appointments={dashboard.today} />
+        <TodayList
+          appointments={dashboard.today}
+          lisbonDay={dashboard.lisbonDay}
+          showPhysiotherapist={dashboard.showPhysiotherapist}
+        />
       </section>
     </div>
   )
@@ -51,7 +58,7 @@ export function DashboardPage() {
       {dashboard ? (
         <DashboardContent dashboard={dashboard} />
       ) : (
-        <DashboardUnavailable />
+        <LoadingFailure message="Não foi possível carregar as consultas." />
       )}
     </>
   )
