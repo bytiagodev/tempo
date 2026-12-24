@@ -36,7 +36,7 @@ test.beforeEach(() => {
     phone: '910000002',
     lisbonDay: lisbonToday(),
     startTime: '00:00',
-    endTime: '00:15',
+    endTime: '00:00:01',
     status: 'confirmada',
   })
   addAppointment({
