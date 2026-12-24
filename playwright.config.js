@@ -34,7 +34,7 @@ export default defineConfig({
     {
       name: 'phone-webkit',
       use: devices['iPhone 15'],
-      testMatch: 'booking.spec.js',
+      testMatch: ['booking.spec.js', 'missingScript.spec.js'],
     },
     {
       name: 'desktop-chromium',

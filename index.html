@@ -2,6 +2,59 @@
 <html lang="pt-PT">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      let isFileMissing = false
+
+      async function reloadWithFreshFiles() {
+        const files = document.querySelectorAll(
+          'script[src], link[href^="/assets/"]',
+        )
+        await Promise.allSettled(
+          Array.from(files, ({ src, href }) =>
+            fetch(src || href, { cache: 'reload' }),
+          ),
+        )
+        window.location.reload()
+      }
+
+      function reloadedJustNow() {
+        const minute = 60_000
+        const key = 'tempo:last-start-reload'
+
+        try {
+          const lastReload = Number(window.sessionStorage.getItem(key))
+          window.sessionStorage.setItem(key, Date.now())
+          return Date.now() - lastReload < minute
+        } catch {
+          return true
+        }
+      }
+
+      function showStartFailure() {
+        const { content } = document.getElementById('start-failure')
+        document.getElementById('root').replaceChildren(content.cloneNode(true))
+        document
+          .getElementById('start-again')
+          .addEventListener('click', reloadWithFreshFiles)
+      }
+
+      window.addEventListener(
+        'error',
+        ({ target }) => {
+          if (target.localName === 'script' || target.rel === 'stylesheet') {
+            isFileMissing = true
+          }
+        },
+        true,
+      )
+
+      window.addEventListener('load', () => {
+        if (!isFileMissing) return
+
+        if (reloadedJustNow()) showStartFailure()
+        else window.setTimeout(reloadWithFreshFiles, 1000)
+      })
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
@@ -41,6 +94,46 @@
   </head>
   <body>
     <div id="root"></div>
+    <template id="start-failure">
+      <main
+        style="
+          max-width: 36rem;
+          margin: 0 auto;
+          padding: 3rem 1rem;
+          font-family:
+            Archivo Variable,
+            system-ui,
+            sans-serif;
+          line-height: 1.5;
+          color: #2e1428;
+        "
+      >
+        <h1 style="font-size: 1.75rem; font-weight: 700; line-height: 1.2">
+          Não foi possível mostrar a página
+        </h1>
+        <p style="margin: 1rem 0 1.5rem">
+          A Tempo pode estar a ser atualizada. Espere um momento e tente de
+          novo.
+        </p>
+        <button
+          id="start-again"
+          type="button"
+          style="
+            min-height: 3rem;
+            padding: 0 1.5rem;
+            border: 0;
+            border-radius: 0.5rem;
+            font: inherit;
+            font-weight: 700;
+            color: #ffffff;
+            background: #2e1428;
+            cursor: pointer;
+          "
+        >
+          Tentar de novo
+        </button>
+      </main>
+    </template>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
