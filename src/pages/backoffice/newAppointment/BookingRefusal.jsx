@@ -1,7 +1,12 @@
 import { Button } from '@/components/Button'
+import { classNames } from '@/lib/classNames'
 import { formatMobilePhone } from '@/lib/contactLinks'
 import { deskBookingRefusalText } from '@/lib/deskBookingOutcome'
 import { dangerNoticeClasses } from '@/lib/noticeClasses'
+
+function bringIntoView(element) {
+  element?.scrollIntoView({ block: 'nearest' })
+}
 
 export function BookingRefusal({ refusal, onUsePatient }) {
   const { patient } = refusal ?? {}
@@ -9,7 +14,10 @@ export function BookingRefusal({ refusal, onUsePatient }) {
   return (
     <div role="alert" className="empty:hidden">
       {refusal && (
-        <div className={dangerNoticeClasses}>
+        <div
+          ref={bringIntoView}
+          className={classNames(dangerNoticeClasses, 'scroll-my-4')}
+        >
           <p>{deskBookingRefusalText(refusal.outcome)}</p>
           {patient && (
             <>
