@@ -5,13 +5,24 @@ export const sessionName = 'Sessão de fisioterapia'
 const sessionMinutes = 45
 const timesNeeded = 8
 
-export function findDeskDay(physiotherapistNames) {
+export function startOf({ lisbonDay, time }) {
+  const [{ starts_at: startsAt }] = selectRows(
+    `select public.lisbon_timestamp(:'day', :'time') as starts_at`,
+    { day: lisbonDay, time },
+  )
+  return startsAt
+}
+
+export function findDeskDay(
+  physiotherapistNames,
+  { after = '2000-01-01' } = {},
+) {
   const candidates = selectRows(
     `select
        to_char(candidate, 'YYYY-MM-DD') as "lisbonDay",
        to_char(candidate, 'HH24:MI') as time
      from generate_series(
-       (now() at time zone 'Europe/Lisbon')::date + 2,
+       greatest((now() at time zone 'Europe/Lisbon')::date + 2, :'after'::date + 1),
        (now() at time zone 'Europe/Lisbon')::date + 27,
        interval '15 minutes'
      ) as candidate
@@ -28,6 +39,7 @@ export function findDeskDay(physiotherapistNames) {
      )
      order by candidate`,
     {
+      after,
       minutes: sessionMinutes,
       physiotherapist_ids: physiotherapistNames
         .map(findPhysiotherapistId)
