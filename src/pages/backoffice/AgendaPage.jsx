@@ -83,6 +83,12 @@ function presentWeek({ week, lisbonDay, today }, requestedId) {
   }
 }
 
+function announcementFor(state, openId) {
+  if (state?.justBooked === openId) return 'Consulta marcada.'
+  if (state?.justMoved === openId) return 'Consulta remarcada.'
+  return undefined
+}
+
 export function AgendaPage() {
   const data = useLoaderData()
   const { agenda, lisbonDay, today, view } = data
@@ -167,8 +173,9 @@ export function AgendaPage() {
           key={openId}
           appointment={panel.appointment}
           today={today}
+          agenda={{ view, physiotherapistId: requestedId }}
           statusChange={statusChange}
-          isJustBooked={state?.justBooked === openId}
+          announcement={announcementFor(state, openId)}
           onClose={panel.closePanel}
         />
       )}

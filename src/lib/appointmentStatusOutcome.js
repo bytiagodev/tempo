@@ -12,6 +12,7 @@ const failedText = 'Não foi possível guardar a alteração. Tente de novo.'
 const changedTexts = {
   concluida: 'Consulta registada como concluída.',
   faltou: 'Consulta registada como falta.',
+  cancelada: 'Consulta cancelada.',
   confirmada: 'Consulta reposta como confirmada.',
 }
 

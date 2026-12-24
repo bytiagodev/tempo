@@ -1,4 +1,5 @@
 import { data } from 'react-router'
+import { moveAppointmentPath } from '@/lib/moveAppointmentAction'
 
 export const patientSearchPath = '/gestao/consulta/pacientes'
 export const deskBookingPath = '/gestao/consulta/marcar'
@@ -23,7 +24,8 @@ export function createDeskBookingAction(bookFromDesk) {
 
 export function keepsThePage({ formAction, actionResult }) {
   return (
-    [patientSearchPath, deskBookingPath].includes(formAction) &&
-    actionResult?.outcome !== 'access_refused'
+    [patientSearchPath, deskBookingPath, moveAppointmentPath].includes(
+      formAction,
+    ) && actionResult?.outcome !== 'access_refused'
   )
 }

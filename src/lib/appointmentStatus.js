@@ -10,9 +10,20 @@ export function storedStatus(status) {
   return status === toRecordStatus ? 'confirmada' : status
 }
 
-export function availableStatusChanges({ status, startsAt }, now) {
-  if (storedStatus(status) !== 'confirmada') return ['confirmada']
+function hasStarted({ startsAt }, now) {
+  return new Date(startsAt).getTime() <= new Date(now).getTime()
+}
 
-  const hasStarted = new Date(startsAt).getTime() <= new Date(now).getTime()
-  return hasStarted ? ['concluida', 'faltou'] : []
+export function canCancel({ status }) {
+  return storedStatus(status) === 'confirmada'
+}
+
+export function canMove(appointment, now) {
+  return canCancel(appointment) && !hasStarted(appointment, now)
+}
+
+export function availableStatusChanges(appointment, now) {
+  if (storedStatus(appointment.status) !== 'confirmada') return ['confirmada']
+
+  return hasStarted(appointment, now) ? ['concluida', 'faltou'] : []
 }

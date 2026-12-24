@@ -28,6 +28,11 @@ async function loadNewAppointmentPage() {
     .NewAppointmentPage
 }
 
+async function loadMoveAppointmentPage() {
+  return (await import('@/pages/backoffice/MoveAppointmentPage'))
+    .MoveAppointmentPage
+}
+
 async function loadPatientPage() {
   return (await import('@/pages/backoffice/PatientPage')).PatientPage
 }
@@ -72,6 +77,7 @@ export function createBackofficeRoutes(
   loadDashboard,
   loadAgenda,
   loadDeskBooking,
+  loadMoveAppointment,
 ) {
   return {
     path: '/gestao',
@@ -87,6 +93,11 @@ export function createBackofficeRoutes(
         { path: 'agenda/nova', shouldRevalidate: reloadsWhenNeeded },
         loadNewAppointmentPage,
         loadDeskBooking,
+      ),
+      pageRoute(
+        { path: 'agenda/remarcar', shouldRevalidate: reloadsWhenNeeded },
+        loadMoveAppointmentPage,
+        loadMoveAppointment,
       ),
       pageRoute({ path: 'pacientes' }, loadPatientPage),
       pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
