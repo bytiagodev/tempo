@@ -3,6 +3,7 @@ import {
   loadStaff,
   requirePageAccess,
 } from '@/lib/backofficeGuard'
+import { keepsThePage } from '@/lib/deskBookingAction'
 import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 
 async function loadLayout() {
@@ -20,6 +21,11 @@ async function loadDashboardPage() {
 
 async function loadAgendaPage() {
   return (await import('@/pages/backoffice/AgendaPage')).AgendaPage
+}
+
+async function loadNewAppointmentPage() {
+  return (await import('@/pages/backoffice/NewAppointmentPage'))
+    .NewAppointmentPage
 }
 
 async function loadPatientPage() {
@@ -57,25 +63,31 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
-function reloadsUnlessNothingWasSaved({ actionStatus }) {
-  return !(actionStatus >= 500)
+function reloadsWhenNeeded(change) {
+  return !(change.actionStatus >= 500 || keepsThePage(change))
 }
 
 export function createBackofficeRoutes(
   readStaffSession,
   loadDashboard,
   loadAgenda,
+  loadDeskBooking,
 ) {
   return {
     path: '/gestao',
     middleware: [createBackofficeGuard(readStaffSession)],
     loader: loadStaff,
-    shouldRevalidate: reloadsUnlessNothingWasSaved,
+    shouldRevalidate: reloadsWhenNeeded,
     HydrateFallback: BackofficeFallback,
     lazy: { Component: loadLayout, ErrorBoundary: loadAccessError },
     children: [
       pageRoute({ index: true }, loadDashboardPage, loadDashboard),
       pageRoute({ path: 'agenda' }, loadAgendaPage, loadAgenda),
+      pageRoute(
+        { path: 'agenda/nova', shouldRevalidate: reloadsWhenNeeded },
+        loadNewAppointmentPage,
+        loadDeskBooking,
+      ),
       pageRoute({ path: 'pacientes' }, loadPatientPage),
       pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
       adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),

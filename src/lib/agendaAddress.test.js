@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { agendaPath, readAgendaDay, readAgendaView } from '@/lib/agendaAddress'
+import {
+  agendaPath,
+  newAppointmentPath,
+  readAgendaDay,
+  readAgendaView,
+} from '@/lib/agendaAddress'
 
 const now = new Date('2026-07-14T23:30:00Z')
 
@@ -36,6 +41,20 @@ describe('readAgendaView', () => {
     expect(view('')).toBe('dia')
     expect(view('vista=mes')).toBe('dia')
     expect(view('vista=Semana')).toBe('dia')
+  })
+})
+
+describe('newAppointmentPath', () => {
+  it('starts from the day and, when one is shown, the physiotherapist', () => {
+    expect(
+      newAppointmentPath({
+        lisbonDay: '2026-12-18',
+        physiotherapistId: 'joana',
+      }),
+    ).toBe('/gestao/agenda/nova?dia=2026-12-18&fisioterapeuta=joana')
+    expect(newAppointmentPath({ lisbonDay: '2026-12-18' })).toBe(
+      '/gestao/agenda/nova?dia=2026-12-18',
+    )
   })
 })
 

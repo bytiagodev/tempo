@@ -5,6 +5,7 @@ import { Input } from '@/components/Input'
 import {
   agendaPath,
   dayParameter,
+  newAppointmentPath,
   physiotherapistParameter,
   viewParameter,
   weekView,
@@ -61,12 +62,13 @@ export function AgendaToolbar({
   lisbonDay,
   today,
   physiotherapistId,
+  shownPhysiotherapistId,
 }) {
   const step = steps[shownView]
   const addressOf = (day) => ({ lisbonDay: day, physiotherapistId, view })
 
   return (
-    <div className="flex flex-wrap items-end gap-x-6 gap-y-3 max-md:order-2 max-md:w-full max-md:gap-y-2">
+    <div className="flex flex-wrap items-end gap-x-6 gap-y-3 max-md:order-2 max-md:w-full max-md:gap-x-3 max-md:gap-y-2">
       <nav aria-label={step.navigation} className="flex flex-wrap gap-2">
         <StepLink
           address={addressOf(addDaysToLisbonDay(lisbonDay, -step.dayCount))}
@@ -129,6 +131,18 @@ export function AgendaToolbar({
           Ir
         </Button>
       </Form>
+      <ButtonLink
+        to={newAppointmentPath({
+          lisbonDay,
+          physiotherapistId: shownPhysiotherapistId,
+        })}
+        state={{ agenda: { lisbonDay, physiotherapistId, view } }}
+        aria-label="Marcar consulta"
+        density="backoffice"
+        className="ml-auto"
+      >
+        <ResponsiveLabel full="Marcar consulta" short="Marcar" fullFrom="md" />
+      </ButtonLink>
     </div>
   )
 }
