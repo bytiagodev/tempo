@@ -1,10 +1,13 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Dialog } from '@/components/Dialog'
 import { Link } from '@/components/Link'
 import { dayTitle, formatTimeRange } from '@/lib/agendaTexts'
+import { canCancel } from '@/lib/appointmentStatus'
 import { sourceLabels } from '@/lib/appointmentStatusLabels'
 import { emailHref, formatMobilePhone, phoneHref } from '@/lib/contactLinks'
 import { lisbonDayOf } from '@/lib/time'
+import { AppointmentActions } from '@/pages/backoffice/agenda/AppointmentActions'
+import { CancelDialog } from '@/pages/backoffice/agenda/CancelDialog'
 import { StatusActions } from '@/pages/backoffice/agenda/StatusActions'
 
 const contactLinkClasses = 'inline-flex min-h-10 items-center wrap-anywhere'
@@ -43,14 +46,29 @@ function AppointmentDetails({ appointment }) {
   )
 }
 
+function useCancelConfirmation(appointment) {
+  const [isAsked, setIsAsked] = useState(false)
+  const isOpen = isAsked && canCancel(appointment)
+
+  if (isAsked && !isOpen) setIsAsked(false)
+
+  return {
+    isOpen,
+    ask: () => setIsAsked(true),
+    close: () => setIsAsked(false),
+  }
+}
+
 export function AppointmentPanel({
   appointment,
   today,
+  agenda,
   statusChange,
-  isJustBooked,
+  announcement,
   onClose,
 }) {
   const isClosingRef = useRef(false)
+  const cancelConfirmation = useCancelConfirmation(appointment)
 
   function closeOnce() {
     if (isClosingRef.current) return
@@ -60,30 +78,52 @@ export function AppointmentPanel({
   }
 
   return (
-    <Dialog
-      open
-      onClose={closeOnce}
-      title={appointment.patientName}
-      density="backoffice"
-      placement="sheet"
-    >
-      <div className="flex flex-col gap-6">
-        {isJustBooked && !statusChange.result && (
-          <p role="status" className="font-bold text-success">
-            Consulta marcada.
+    <>
+      <Dialog
+        open
+        onClose={closeOnce}
+        title={appointment.patientName}
+        density="backoffice"
+        placement="sheet"
+      >
+        <div className="flex flex-col gap-6">
+          {announcement && !statusChange.result && (
+            <p role="status" className="font-bold text-success">
+              {announcement}
+            </p>
+          )}
+          <p>
+            <span className="block first-letter:uppercase">
+              {dayTitle(lisbonDayOf(appointment.startsAt), today)}
+            </span>
+            <span className="block font-display text-heading-3 tabular-nums">
+              {formatTimeRange(appointment)}
+            </span>
           </p>
-        )}
-        <p>
-          <span className="block first-letter:uppercase">
-            {dayTitle(lisbonDayOf(appointment.startsAt), today)}
-          </span>
-          <span className="block font-display text-heading-3 tabular-nums">
-            {formatTimeRange(appointment)}
-          </span>
-        </p>
-        <StatusActions appointment={appointment} statusChange={statusChange} />
-        <AppointmentDetails appointment={appointment} />
-      </div>
-    </Dialog>
+          <StatusActions
+            appointment={appointment}
+            statusChange={
+              cancelConfirmation.isOpen
+                ? { ...statusChange, result: undefined }
+                : statusChange
+            }
+          />
+          <AppointmentDetails appointment={appointment} />
+          <AppointmentActions
+            appointment={appointment}
+            agenda={agenda}
+            onAskToCancel={cancelConfirmation.ask}
+          />
+        </div>
+      </Dialog>
+      {cancelConfirmation.isOpen && (
+        <CancelDialog
+          appointment={appointment}
+          today={today}
+          statusChange={statusChange}
+          onClose={cancelConfirmation.close}
+        />
+      )}
+    </>
   )
 }

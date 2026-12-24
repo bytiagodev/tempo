@@ -28,6 +28,12 @@ import {
 import { fetchHomeData } from '@/lib/homeData'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
+import {
+  createMoveAppointmentAction,
+  moveAppointmentPath,
+} from '@/lib/moveAppointmentAction'
+import { createMoveAppointmentLoader } from '@/lib/moveAppointmentLoader'
+import { fetchAppointment, moveAppointment } from '@/lib/moveAppointmentRequest'
 import { redirectToClinicPage } from '@/lib/legacyRedirects'
 import { fetchActiveServices } from '@/lib/servicesData'
 import {
@@ -131,6 +137,7 @@ export const router = createBrowserRouter(
           createDashboardLoader(fetchDashboardRows),
           createAgendaLoader(fetchAgendaRows),
           loadDeskBooking,
+          createMoveAppointmentLoader(fetchAppointment, fetchDeskBookingRows),
         ),
         {
           path: '/gestao/entrar',
@@ -161,6 +168,11 @@ export const router = createBrowserRouter(
           path: deskBookingPath,
           loader: goToAgenda,
           action: createDeskBookingAction(bookFromDesk),
+        },
+        {
+          path: moveAppointmentPath,
+          loader: goToAgenda,
+          action: createMoveAppointmentAction(moveAppointment),
         },
         {
           path: deskTimesPath,

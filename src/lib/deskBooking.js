@@ -48,6 +48,7 @@ export function findDeskTimes({
   rows,
   lisbonDay,
   now,
+  isOffered = () => true,
 }) {
   const slots = findFreeSlotsOfAll({
     physiotherapists: physiotherapistsBehind(
@@ -59,7 +60,7 @@ export function findDeskTimes({
     durationMinutes: service.duration_minutes,
     now,
     rules: deskBookingRules,
-  })
+  }).filter(isOffered)
   const nextSlot = slots.find((slot) => lisbonDayOf(slot) > lisbonDay)
 
   return {

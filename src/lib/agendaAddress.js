@@ -9,6 +9,7 @@ export const dayView = 'dia'
 
 const agendaPagePath = '/gestao/agenda'
 const newAppointmentPagePath = '/gestao/agenda/nova'
+const moveAppointmentPagePath = '/gestao/agenda/remarcar'
 const firstShownDay = '2000-01-01'
 const lastShownDay = '2099-12-31'
 
@@ -35,6 +36,15 @@ export function newAppointmentPath({ lisbonDay, physiotherapistId }) {
   }
 
   return `${newAppointmentPagePath}?${searchParams}`
+}
+
+export function moveAppointmentPath({ appointmentId, lisbonDay }) {
+  const searchParams = new URLSearchParams({
+    [appointmentParameter]: appointmentId,
+    [dayParameter]: lisbonDay,
+  })
+
+  return `${moveAppointmentPagePath}?${searchParams}`
 }
 
 export function agendaPath({

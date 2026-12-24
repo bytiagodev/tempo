@@ -522,6 +522,121 @@ describe('changing the status', () => {
   })
 })
 
+describe('moving and cancelling', () => {
+  const queryButton = (name) => screen.queryByRole('button', { name })
+  const queryMove = () => screen.queryByRole('link', { name: 'Remarcar' })
+
+  async function askToCancel(patientName) {
+    await press('Cancelar consulta')
+
+    return within(await panel('Cancelar consulta?')).getByText(patientName)
+  }
+
+  it('offers both before the start', async () => {
+    await openAt('later')
+    await panel('Ana Lima')
+
+    expect(queryMove()).toHaveAttribute(
+      'href',
+      '/gestao/agenda/remarcar?consulta=later&dia=2026-12-18',
+    )
+    expect(queryButton('Cancelar consulta')).toBeInTheDocument()
+  })
+
+  it('offers only cancelling once it has started', async () => {
+    await openAt('ended')
+    await panel('Maria Soares')
+
+    expect(queryMove()).toBeNull()
+    expect(queryButton('Cancelar consulta')).toBeInTheDocument()
+  })
+
+  it('offers neither for a cancelled appointment', async () => {
+    await openAt('cancelled')
+    await panel('Inês Rocha')
+
+    expect(queryMove()).toBeNull()
+    expect(queryButton('Cancelar consulta')).toBeNull()
+  })
+
+  it('asks first, with the patient, the day, the time and the phone', async () => {
+    const { saveStatus } = await openAt('later')
+    await panel('Ana Lima')
+
+    await askToCancel('Ana Lima')
+    const confirmation = await panel('Cancelar consulta?')
+
+    expect(confirmation).toHaveTextContent(
+      'sexta-feira, 18 de dezembro, às 15:00',
+    )
+    expect(confirmation).toHaveTextContent(
+      'A Tempo não avisa o paciente do cancelamento.',
+    )
+    expect(
+      within(confirmation).getByRole('link', { name: '910 000 001' }),
+    ).toHaveAttribute('href', 'tel:+351910000001')
+
+    await userEvent.click(
+      within(confirmation).getByRole('button', { name: 'Fechar' }),
+    )
+    expect(saveStatus).not.toHaveBeenCalled()
+    expect(await panel('Ana Lima')).toBeInTheDocument()
+  })
+
+  it('cancels once, shows it cancelled and offers the undo', async () => {
+    const { saveStatus } = await openAt('later')
+    await panel('Ana Lima')
+    await askToCancel('Ana Lima')
+    const confirm = within(await panel('Cancelar consulta?')).getByRole(
+      'button',
+      { name: 'Cancelar consulta' },
+    )
+
+    await act(async () => {
+      confirm.click()
+      confirm.click()
+    })
+
+    const dialog = within(await panel('Ana Lima'))
+    expect(await dialog.findByText('Consulta cancelada.')).toBeInTheDocument()
+    expect(dialog.getByText('Cancelada')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('dialog', { name: 'Cancelar consulta?' }),
+    ).toBeNull()
+    expect(saveStatus).toHaveBeenCalledOnce()
+    expect(saveStatus).toHaveBeenCalledWith({
+      appointmentId: 'later',
+      expectedStatus: 'confirmada',
+      newStatus: 'cancelada',
+    })
+
+    await press('Repor como confirmada')
+    expect(
+      await dialog.findByText('Consulta reposta como confirmada.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('dialog', { name: 'Cancelar consulta?' }),
+    ).toBeNull()
+  })
+
+  it('keeps the confirmation open and says it when cancelling fails', async () => {
+    await openAt('later', { changeStatus: async () => 'failed' })
+    await panel('Ana Lima')
+    await askToCancel('Ana Lima')
+    const confirmation = await panel('Cancelar consulta?')
+
+    await userEvent.click(
+      within(confirmation).getByRole('button', { name: 'Cancelar consulta' }),
+    )
+
+    expect(
+      await within(confirmation).findByText(failedText),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText(failedText)).toHaveLength(1)
+    expect(screen.queryByText('Consulta cancelada.')).toBeNull()
+  })
+})
+
 describe('when a change is not made', () => {
   it('says a failure as an alert, keeps the status and allows another try', async () => {
     const changeStatus = vi
