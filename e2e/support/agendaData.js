@@ -23,6 +23,14 @@ export function removeAgendaData() {
   )
 }
 
+export function addPatient({ fullName, phone }) {
+  runSql(
+    `insert into public.patients (full_name, phone)
+     values (:'full_name', :'phone');`,
+    { full_name: fullName, phone },
+  )
+}
+
 export function addAppointment({
   patientName,
   phone,
