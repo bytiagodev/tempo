@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, replace } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -187,8 +194,10 @@ describe('signing out', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Não foi possível sair. Tente de novo.',
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Não foi possível sair. Tente de novo.',
+      ),
     )
     expect(router.state.location.pathname).toBe('/gestao/agenda')
     expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled()
