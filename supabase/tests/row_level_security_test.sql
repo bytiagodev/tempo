@@ -93,7 +93,6 @@ select results_eq(
   $$,
   $$
     values
-      ('appointments', 'INSERT'),
       ('appointments', 'SELECT'),
       ('patients', 'INSERT'),
       ('patients', 'SELECT'),
@@ -399,7 +398,7 @@ select results_eq(
   $$ values ('00000000-0000-0000-0000-000000000601'::uuid) $$,
   'rececao reads appointments'
 );
-select results_eq(
+select throws_ok(
   $$
     insert into public.appointments
       (physiotherapist_id, patient_id, service_id, starts_at, ends_at, source)
@@ -411,10 +410,10 @@ select results_eq(
       '2030-05-07 10:45+00',
       'rececao'
     )
-    returning reference ~ '^TP-[2-9A-HJKMNP-Z]{4}$'
   $$,
-  $$ values (true) $$,
-  'rececao adds an appointment and it gets a reference'
+  '42501',
+  'permission denied for table appointments',
+  'rececao cannot add an appointment directly'
 );
 select throws_ok(
   $$
@@ -599,8 +598,8 @@ select results_eq(
 );
 select results_eq(
   $$ select count(*)::int from public.appointments $$,
-  $$ values (2) $$,
-  'no appointment was deleted'
+  $$ values (1) $$,
+  'no appointment was added or deleted'
 );
 
 select * from finish();
