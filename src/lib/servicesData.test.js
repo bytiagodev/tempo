@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchActiveServices, fetchBookableServices } from '@/lib/servicesData'
+import {
+  fetchActiveServices,
+  fetchBookableServices,
+  fetchDeskServices,
+} from '@/lib/servicesData'
 import { supabase } from '@/lib/supabase'
 
 vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn() } }))
@@ -44,6 +48,32 @@ describe('fetchActiveServices', () => {
     mockQuery({ data: null, error })
 
     await expect(fetchActiveServices()).rejects.toBe(error)
+  })
+})
+
+describe('fetchDeskServices', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('asks for active services that are one appointment, in display order', async () => {
+    const services = [{ id: 'a' }]
+    const query = mockQuery({ data: services, error: null })
+
+    await expect(fetchDeskServices()).resolves.toBe(services)
+    expect(query.select).toHaveBeenCalledWith('id, name, duration_minutes')
+    expect(query.eq.mock.calls).toEqual([
+      ['active', true],
+      ['session_count', 1],
+    ])
+    expect(query.order).toHaveBeenCalledWith('sort_order')
+  })
+
+  it('throws the Supabase error', async () => {
+    const error = new Error('relation does not exist')
+    mockQuery({ data: null, error })
+
+    await expect(fetchDeskServices()).rejects.toBe(error)
   })
 })
 

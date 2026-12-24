@@ -17,6 +17,18 @@ export async function fetchActiveServices() {
   return data
 }
 
+export async function fetchDeskServices() {
+  const { data, error } = await supabase
+    .from('services')
+    .select('id, name, duration_minutes')
+    .eq('active', true)
+    .eq('session_count', 1)
+    .order('sort_order')
+
+  if (error) throw error
+  return data
+}
+
 export async function fetchBookableServices() {
   const { data, error } = await supabase
     .from('services')

@@ -1,10 +1,11 @@
+import { isAccessError } from '@/lib/accessErrors'
+
 const reportedOutcomes = [
   'status_changed',
   'slot_unavailable',
   'appointment_not_started',
   'appointment_not_found',
 ]
-const accessErrorCodes = ['42501', 'PGRST301', 'PGRST303']
 
 const failedText = 'Não foi possível guardar a alteração. Tente de novo.'
 
@@ -26,7 +27,7 @@ const refusalTexts = {
 
 export function readStatusChangeOutcome(error) {
   if (!error) return 'changed'
-  if (accessErrorCodes.includes(error.code)) return 'access_refused'
+  if (isAccessError(error)) return 'access_refused'
 
   return reportedOutcomes.includes(error.message) ? error.message : 'failed'
 }

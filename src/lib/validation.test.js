@@ -3,6 +3,7 @@ import {
   bookingDetailsSchema,
   fullNameSchema,
   mobilePhoneSchema,
+  newPatientSchema,
   optionalEmailSchema,
   optionalNifSchema,
 } from '@/lib/validation'
@@ -202,5 +203,28 @@ describe('bookingDetailsSchema', () => {
     expect(
       failureMessage(bookingDetailsSchema, { fullName: 'Ana', phone: '' }),
     ).toBe('Escreva o telemóvel.')
+  })
+})
+
+describe('newPatientSchema', () => {
+  const details = { fullName: ' Ana   Lúcia ', phone: '+351 912 345 678' }
+
+  it('cleans the name and the phone and takes an email', () => {
+    expect(
+      newPatientSchema.parse({ ...details, email: 'ana@example.com' }),
+    ).toEqual({
+      fullName: 'Ana Lúcia',
+      phone: '912345678',
+      email: 'ana@example.com',
+    })
+  })
+
+  it('accepts no email but not a wrong one', () => {
+    expect(newPatientSchema.safeParse({ ...details, email: '' }).success).toBe(
+      true,
+    )
+    expect(
+      newPatientSchema.safeParse({ ...details, email: 'ana@' }).success,
+    ).toBe(false)
   })
 })
