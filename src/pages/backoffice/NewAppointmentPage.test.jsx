@@ -431,6 +431,21 @@ describe('booking', () => {
   })
 })
 
+describe('a refusal of a form sent with Enter', () => {
+  it('is brought into view', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    await openPage({ book: async () => ({ outcome: 'failed' }) })
+    await pickSessionAt('15:15')
+    await press('Criar paciente')
+    await userEvent.type(screen.getByLabelText('Nome'), 'Ana Lima')
+    await userEvent.type(screen.getByLabelText('Telemóvel'), '910000003{Enter}')
+
+    await screen.findByText(failedText)
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
+    expect(scrollIntoView.mock.contexts[0]).toHaveTextContent(failedText)
+  })
+})
+
 describe('when the times cannot be loaded', () => {
   it('says so instead of showing an empty day', async () => {
     const clinic = createClinic()
