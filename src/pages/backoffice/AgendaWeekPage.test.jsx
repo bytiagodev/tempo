@@ -157,6 +157,17 @@ describe('the week', () => {
     }
   })
 
+  it('takes the shown physiotherapist to a new appointment, chosen or not', async () => {
+    await openAgenda('/gestao/agenda?dia=2026-12-18&vista=semana')
+
+    expect(
+      screen.getByRole('link', { name: 'Marcar consulta' }),
+    ).toHaveAttribute(
+      'href',
+      '/gestao/agenda/nova?dia=2026-12-18&fisioterapeuta=joana',
+    )
+  })
+
   it('shows one person, with their cancelled appointment marked and their days off said', async () => {
     await openAgenda('/gestao/agenda?vista=semana&fisioterapeuta=duarte')
 

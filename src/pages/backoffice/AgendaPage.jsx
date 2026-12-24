@@ -1,4 +1,9 @@
-import { useLoaderData, useNavigation, useSearchParams } from 'react-router'
+import {
+  useLoaderData,
+  useLocation,
+  useNavigation,
+  useSearchParams,
+} from 'react-router'
 import { PageMetadata } from '@/components/PageMetadata'
 import { useAppointmentPanel } from '@/hooks/useAppointmentPanel'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -83,6 +88,7 @@ export function AgendaPage() {
   const { agenda, lisbonDay, today, view } = data
   const [searchParams] = useSearchParams()
   const navigation = useNavigation()
+  const { state } = useLocation()
   const weekFits = useMediaQuery(weekFitsQuery)
   const panel = useAppointmentPanel(data)
   const openId = panel.appointment?.id ?? null
@@ -114,6 +120,9 @@ export function AgendaPage() {
           lisbonDay={lisbonDay}
           today={today}
           physiotherapistId={shown.physiotherapistId}
+          shownPhysiotherapistId={
+            shown.filter?.chosenId ?? shown.physiotherapistId
+          }
         />
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border pb-3 max-md:contents">
           <div className="max-md:order-1">
@@ -159,6 +168,7 @@ export function AgendaPage() {
           appointment={panel.appointment}
           today={today}
           statusChange={statusChange}
+          isJustBooked={state?.justBooked === openId}
           onClose={panel.closePanel}
         />
       )}

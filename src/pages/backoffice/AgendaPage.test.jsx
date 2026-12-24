@@ -231,6 +231,28 @@ describe('the physiotherapists', () => {
   })
 })
 
+describe('the way to a new appointment', () => {
+  const newAppointmentAddress = () =>
+    screen.getByRole('link', { name: 'Marcar consulta' }).getAttribute('href')
+
+  it('starts from the shown day', async () => {
+    await openAgenda(busyDay, '/gestao/agenda?dia=2026-12-21')
+
+    expect(newAppointmentAddress()).toBe('/gestao/agenda/nova?dia=2026-12-21')
+  })
+
+  it('takes the shown physiotherapist along', async () => {
+    await openAgenda(
+      busyDay,
+      '/gestao/agenda?dia=2026-12-21&fisioterapeuta=duarte',
+    )
+
+    expect(newAppointmentAddress()).toBe(
+      '/gestao/agenda/nova?dia=2026-12-21&fisioterapeuta=duarte',
+    )
+  })
+})
+
 describe('absences and days', () => {
   it('says who does not work and when someone is away', async () => {
     await openAgenda({

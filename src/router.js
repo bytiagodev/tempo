@@ -13,6 +13,18 @@ import {
 import { changeAppointmentStatus } from '@/lib/appointmentStatusRequest'
 import { fetchDashboardRows } from '@/lib/dashboardData'
 import { createDashboardLoader } from '@/lib/dashboardLoader'
+import {
+  createDeskBookingAction,
+  createPatientSearchAction,
+  deskBookingPath,
+  patientSearchPath,
+} from '@/lib/deskBookingAction'
+import { createDeskBookingLoader, deskTimesPath } from '@/lib/deskBookingLoader'
+import {
+  bookFromDesk,
+  fetchDeskBookingRows,
+  searchPatients,
+} from '@/lib/deskBookingRequest'
 import { fetchHomeData } from '@/lib/homeData'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
@@ -73,6 +85,12 @@ function loadSignOutRoute() {
   return import('@/pages/backoffice/signOutRoute')
 }
 
+function goToAgenda() {
+  return redirect(agendaPath())
+}
+
+const loadDeskBooking = createDeskBookingLoader(fetchDeskBookingRows)
+
 giveCurrentHistoryEntryAKey()
 
 export const router = createBrowserRouter(
@@ -112,6 +130,7 @@ export const router = createBrowserRouter(
           readStaffSession,
           createDashboardLoader(fetchDashboardRows),
           createAgendaLoader(fetchAgendaRows),
+          loadDeskBooking,
         ),
         {
           path: '/gestao/entrar',
@@ -130,8 +149,23 @@ export const router = createBrowserRouter(
         },
         {
           path: appointmentStatusPath,
-          loader: () => redirect(agendaPath()),
+          loader: goToAgenda,
           action: createAppointmentStatusAction(changeAppointmentStatus),
+        },
+        {
+          path: patientSearchPath,
+          loader: goToAgenda,
+          action: createPatientSearchAction(searchPatients),
+        },
+        {
+          path: deskBookingPath,
+          loader: goToAgenda,
+          action: createDeskBookingAction(bookFromDesk),
+        },
+        {
+          path: deskTimesPath,
+          loader: loadDeskBooking,
+          shouldRevalidate: () => false,
         },
         { path: '/design-system', lazy: loadDesignSystemPage },
       ],

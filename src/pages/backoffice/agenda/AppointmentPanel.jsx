@@ -47,6 +47,7 @@ export function AppointmentPanel({
   appointment,
   today,
   statusChange,
+  isJustBooked,
   onClose,
 }) {
   const isClosingRef = useRef(false)
@@ -67,6 +68,11 @@ export function AppointmentPanel({
       placement="sheet"
     >
       <div className="flex flex-col gap-6">
+        {isJustBooked && !statusChange.result && (
+          <p role="status" className="font-bold text-success">
+            Consulta marcada.
+          </p>
+        )}
         <p>
           <span className="block first-letter:uppercase">
             {dayTitle(lisbonDayOf(appointment.startsAt), today)}

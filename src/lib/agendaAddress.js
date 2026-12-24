@@ -8,6 +8,7 @@ export const weekView = 'semana'
 export const dayView = 'dia'
 
 const agendaPagePath = '/gestao/agenda'
+const newAppointmentPagePath = '/gestao/agenda/nova'
 const firstShownDay = '2000-01-01'
 const lastShownDay = '2099-12-31'
 
@@ -24,6 +25,16 @@ export function readAgendaDay(searchParams, now) {
 
 export function readAgendaView(searchParams) {
   return searchParams.get(viewParameter) === weekView ? weekView : dayView
+}
+
+export function newAppointmentPath({ lisbonDay, physiotherapistId }) {
+  const searchParams = new URLSearchParams({ [dayParameter]: lisbonDay })
+
+  if (physiotherapistId) {
+    searchParams.set(physiotherapistParameter, physiotherapistId)
+  }
+
+  return `${newAppointmentPagePath}?${searchParams}`
 }
 
 export function agendaPath({
