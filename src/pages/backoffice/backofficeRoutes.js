@@ -91,9 +91,7 @@ function reloadsWhenNeeded(change) {
   )
 }
 
-function patientListRoute() {
-  const memory = createPatientListMemory()
-
+function patientListRoute(memory) {
   return pageRoute(
     { path: 'pacientes', shouldRevalidate: () => false },
     loadPatientListPage,
@@ -107,6 +105,7 @@ export function createBackofficeRoutes(
   loadAgenda,
   loadDeskBooking,
   loadMoveAppointment,
+  patientListMemory = createPatientListMemory(),
 ) {
   return {
     path: '/gestao',
@@ -128,7 +127,7 @@ export function createBackofficeRoutes(
         loadMoveAppointmentPage,
         loadMoveAppointment,
       ),
-      patientListRoute(),
+      patientListRoute(patientListMemory),
       pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
       adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),
       pageRoute({ path: 'ausencias' }, loadTimeOffPage),

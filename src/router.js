@@ -30,6 +30,7 @@ import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
 import { patientListRequestPath } from '@/lib/patientList'
 import { createPatientListAction } from '@/lib/patientListAction'
+import { patientListMemory } from '@/lib/patientListMemory'
 import { fetchPatientPage } from '@/lib/patientListRequest'
 import {
   createMoveAppointmentAction,
@@ -141,6 +142,7 @@ export const router = createBrowserRouter(
           createAgendaLoader(fetchAgendaRows),
           loadDeskBooking,
           createMoveAppointmentLoader(fetchAppointment, fetchDeskBookingRows),
+          patientListMemory,
         ),
         {
           path: '/gestao/entrar',
