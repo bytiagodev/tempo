@@ -28,6 +28,9 @@ import {
 import { fetchHomeData } from '@/lib/homeData'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
+import { patientListRequestPath } from '@/lib/patientList'
+import { createPatientListAction } from '@/lib/patientListAction'
+import { fetchPatientPage } from '@/lib/patientListRequest'
 import {
   createMoveAppointmentAction,
   moveAppointmentPath,
@@ -163,6 +166,11 @@ export const router = createBrowserRouter(
           path: patientSearchPath,
           loader: goToAgenda,
           action: createPatientSearchAction(searchPatients),
+        },
+        {
+          path: patientListRequestPath,
+          loader: goToAgenda,
+          action: createPatientListAction(fetchPatientPage),
         },
         {
           path: deskBookingPath,

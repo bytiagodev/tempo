@@ -4,6 +4,8 @@ import {
   requirePageAccess,
 } from '@/lib/backofficeGuard'
 import { keepsThePage } from '@/lib/deskBookingAction'
+import { patientListPagePath } from '@/lib/patientList'
+import { createPatientListMemory } from '@/lib/patientListMemory'
 import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 
 async function loadLayout() {
@@ -31,6 +33,10 @@ async function loadNewAppointmentPage() {
 async function loadMoveAppointmentPage() {
   return (await import('@/pages/backoffice/MoveAppointmentPage'))
     .MoveAppointmentPage
+}
+
+async function loadPatientListPage() {
+  return (await import('@/pages/backoffice/PatientListPage')).PatientListPage
 }
 
 async function loadPatientPage() {
@@ -68,8 +74,31 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
+function changesOnlyThePatientList({ formAction, currentUrl, nextUrl }) {
+  return (
+    !formAction &&
+    currentUrl.pathname === patientListPagePath &&
+    nextUrl.pathname === patientListPagePath &&
+    currentUrl.search !== nextUrl.search
+  )
+}
+
 function reloadsWhenNeeded(change) {
-  return !(change.actionStatus >= 500 || keepsThePage(change))
+  return !(
+    change.actionStatus >= 500 ||
+    keepsThePage(change) ||
+    changesOnlyThePatientList(change)
+  )
+}
+
+function patientListRoute() {
+  const memory = createPatientListMemory()
+
+  return pageRoute(
+    { path: 'pacientes', shouldRevalidate: () => false },
+    loadPatientListPage,
+    () => ({ memory }),
+  )
 }
 
 export function createBackofficeRoutes(
@@ -99,7 +128,7 @@ export function createBackofficeRoutes(
         loadMoveAppointmentPage,
         loadMoveAppointment,
       ),
-      pageRoute({ path: 'pacientes' }, loadPatientPage),
+      patientListRoute(),
       pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
       adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),
       pageRoute({ path: 'ausencias' }, loadTimeOffPage),
