@@ -114,7 +114,7 @@ test('reception sees four entries, opens them, and is refused the two admin page
 
   await expect(sidebarMenu(page).getByRole('link')).toHaveText(receptionEntries)
   await openFromMenu(page, 'Agenda', 'Agenda')
-  await openFromMenu(page, 'Pacientes', /^Paciente/)
+  await openFromMenu(page, 'Pacientes', /^Pacientes$/)
   await openFromMenu(page, 'Ausências', 'Ausências')
   await openFromMenu(page, 'Painel', 'Painel')
 
@@ -136,7 +136,7 @@ test('Joana sees six entries in order and opens all six pages', async ({
   await expect(sidebarMenu(page).getByRole('link')).toHaveText(adminEntries)
   await openFromMenu(page, 'Painel', 'Painel')
   await openFromMenu(page, 'Agenda', 'Agenda')
-  await openFromMenu(page, 'Pacientes', /^Paciente/)
+  await openFromMenu(page, 'Pacientes', /^Pacientes$/)
   await openFromMenu(page, 'Ausências', 'Ausências')
   await openFromMenu(page, 'Horário', 'Horário')
   await openFromMenu(page, 'Serviços', 'Serviços e preços')

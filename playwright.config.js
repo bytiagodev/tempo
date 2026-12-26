@@ -45,6 +45,7 @@ export default defineConfig({
         'appointmentPanel.spec.js',
         'newAppointment.spec.js',
         'moveAppointment.spec.js',
+        'patientList.spec.js',
       ],
     },
   ],
