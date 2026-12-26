@@ -6,7 +6,9 @@ truncate
   public.physiotherapists,
   public.appointments,
   public.patients,
-  public.services;
+  public.services,
+  public.working_hours,
+  public.time_off;
 
 insert into public.physiotherapists (id, full_name, active, sort_order)
 values ('00000000-0000-0000-0000-000000000701', 'Primeira Pessoa', true, 1);
