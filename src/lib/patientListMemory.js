@@ -4,6 +4,7 @@ export function createPatientListMemory() {
   const viewsByHistoryEntry = new Map()
 
   return {
+    forgetEverything: () => viewsByHistoryEntry.clear(),
     recall: (historyEntryKey) => viewsByHistoryEntry.get(historyEntryKey),
     remember(historyEntryKey, view) {
       viewsByHistoryEntry.delete(historyEntryKey)
@@ -15,3 +16,5 @@ export function createPatientListMemory() {
     },
   }
 }
+
+export const patientListMemory = createPatientListMemory()

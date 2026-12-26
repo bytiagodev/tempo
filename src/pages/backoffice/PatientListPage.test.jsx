@@ -6,6 +6,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
 import { patientListRequestPath } from '@/lib/patientList'
 import { createPatientListAction } from '@/lib/patientListAction'
+import { createPatientListMemory } from '@/lib/patientListMemory'
+import { createSignOutAction, signOutPath } from '@/lib/signOutAction'
 import { createBackofficeRoutes } from '@/pages/backoffice/backofficeRoutes'
 
 const pagePath = '/gestao/pacientes'
@@ -49,6 +51,7 @@ function openPage({
   fetchPatientPage = createFetch(),
   path = pagePath,
   isOnline = () => true,
+  memory = createPatientListMemory(),
 } = {}) {
   const readStaffSession = vi.fn(async () => {
     if (!isOnline()) throw new Error('network')
@@ -63,7 +66,18 @@ function openPage({
         readStaffSession,
         () => null,
         () => null,
+        undefined,
+        undefined,
+        memory,
       ),
+      {
+        path: signOutPath,
+        action: createSignOutAction(
+          async () => 'signed_out',
+          memory.forgetEverything,
+        ),
+      },
+      { path: '/gestao/entrar', Component: () => <p>Página de entrada</p> },
       {
         path: patientListRequestPath,
         action: createPatientListAction(fetchPatientPage),
@@ -314,6 +328,28 @@ describe('the filter, the order and the pages', () => {
     await findList()
     await waitFor(() => expect(addressOf(router)).toBe(`${pagePath}?pagina=3`))
     expect(screen.getByText('Página 3 de 3')).toBeInTheDocument()
+  })
+})
+
+describe('signing out', () => {
+  it('forgets the search and the patients, even going back', async () => {
+    const memory = createPatientListMemory()
+    const { router, fetchPatientPage } = openPage({ memory })
+    await findList()
+    await userEvent.type(searchBox(), 'Maria{Enter}')
+    await waitFor(() =>
+      expect(lastAsked(fetchPatientPage).searchText).toBe('Maria'),
+    )
+
+    await userEvent.click(rows()[0])
+    await screen.findByRole('heading', { level: 1, name: 'Paciente maria' })
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sair' })[0])
+    await screen.findByText('Página de entrada')
+    await act(() => router.navigate(-1))
+
+    await findList()
+    expect(searchBox()).toHaveValue('')
+    expect(lastAsked(fetchPatientPage).searchText).toBe('')
   })
 })
 

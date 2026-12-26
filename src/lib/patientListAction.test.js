@@ -62,6 +62,17 @@ describe('the memory of the patient list', () => {
     expect(memory.recall('second')).toBeUndefined()
   })
 
+  it('forgets everything when asked', () => {
+    const memory = createPatientListMemory()
+    memory.remember('first', { typedText: 'Ana' })
+    memory.remember('second', { typedText: 'Rui' })
+
+    memory.forgetEverything()
+
+    expect(memory.recall('first')).toBeUndefined()
+    expect(memory.recall('second')).toBeUndefined()
+  })
+
   it('forgets the oldest entry after twenty', () => {
     const memory = createPatientListMemory()
 
