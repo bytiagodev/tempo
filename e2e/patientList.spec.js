@@ -65,6 +65,12 @@ function watchAddresses(page) {
     addresses.filter((address) => patientData.test(decodeURI(address)))
 }
 
+function choice(page, group, name) {
+  return page
+    .getByRole('navigation', { name: group })
+    .getByRole('link', { name, exact: true })
+}
+
 async function openList(page) {
   await page.goto('/gestao/pacientes')
   await expect(pageHeading(page, 'Pacientes')).toBeVisible()
@@ -119,22 +125,22 @@ test('the filter, the order and the next page work on what was searched', async 
   await expect(rows(page).first()).toContainText(later.fullName)
   const firstPage = await rows(page).allTextContents()
 
-  await page.getByRole('link', { name: 'Seguinte' }).click()
+  await choice(page, 'Páginas', 'Seguinte').click()
   await expect(page.getByText('Página 2 de 2')).toBeVisible()
   await expect(page).toHaveURL(/\/gestao\/pacientes\?pagina=2$/)
   await expect(rows(page)).toHaveCount(7)
   const secondPage = await rows(page).allTextContents()
   expect(new Set([...firstPage, ...secondPage]).size).toBe(32)
 
-  await page.getByRole('link', { name: 'Próxima consulta' }).click()
+  await choice(page, 'Ordenar por', 'Próxima consulta').click()
   await expect(page).toHaveURL(/\/gestao\/pacientes\?ordem=proxima-consulta$/)
   await expect(rows(page).first()).toContainText(sooner.fullName)
   await expect(rows(page).nth(1)).toContainText(later.fullName)
   await expect(rows(page).nth(2)).toContainText('Sem consulta marcada')
 
-  await page.getByRole('link', { name: 'Com consulta marcada' }).click()
+  await choice(page, 'Mostrar', 'Com consulta marcada').click()
   await expect(rows(page)).toHaveCount(2)
-  await page.getByRole('link', { name: 'Sem consulta marcada' }).click()
+  await choice(page, 'Mostrar', 'Sem consulta marcada').click()
   await expect(page.getByText('30 pacientes')).toBeVisible()
   await expect(searchBox(page)).toHaveValue(namePrefix)
 
@@ -167,7 +173,7 @@ test('bad values and a page past the end fall back quietly', async ({
 
   await page.goto('/gestao/pacientes?filtro=x&ordem=y&pagina=-3')
   await expect(rows(page).first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Todos' })).toHaveAttribute(
+  await expect(choice(page, 'Mostrar', 'Todos')).toHaveAttribute(
     'aria-current',
     'true',
   )
