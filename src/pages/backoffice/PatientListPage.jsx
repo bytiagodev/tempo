@@ -17,6 +17,7 @@ import {
 import { buildPageTitle } from '@/lib/pageTitle'
 import { PageHeading } from '@/pages/backoffice/PageHeading'
 import { ListChoices } from '@/pages/backoffice/patientList/ListChoices'
+import { ListSelect } from '@/pages/backoffice/patientList/ListSelect'
 import { PageLinks } from '@/pages/backoffice/patientList/PageLinks'
 import { PatientRows } from '@/pages/backoffice/patientList/PatientRows'
 
@@ -126,25 +127,37 @@ export function PatientListPage() {
   const { memory } = useLoaderData()
   const list = usePatientList(memory)
   const { filter, sort } = list.address
+  const choiceGroups = [
+    {
+      label: 'Mostrar',
+      choices: patientFilters,
+      chosenValue: filter,
+      addressOf: (value) => patientListAddress({ filter: value, sort }),
+    },
+    {
+      label: 'Ordenar por',
+      choices: patientSorts,
+      chosenValue: sort,
+      addressOf: (value) => patientListAddress({ filter, sort: value }),
+    },
+  ]
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex max-w-4xl flex-col gap-2.5 max-md:-mt-2 md:gap-4">
       <PageMetadata title={buildPageTitle('Pacientes')} />
       <PageHeading className="">Pacientes</PageHeading>
       <SearchForm list={list} />
-      <div className="flex flex-col gap-3 border-b border-border pb-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <ListChoices
-          label="Mostrar"
-          choices={patientFilters}
-          chosenValue={filter}
-          addressOf={(value) => patientListAddress({ filter: value, sort })}
-        />
-        <ListChoices
-          label="Ordenar por"
-          choices={patientSorts}
-          chosenValue={sort}
-          addressOf={(value) => patientListAddress({ filter, sort: value })}
-        />
+      <div className="border-b border-border pb-2 md:pb-4">
+        <div className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-2 min-[360px]:grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] md:hidden">
+          {choiceGroups.map((group) => (
+            <ListSelect key={group.label} {...group} />
+          ))}
+        </div>
+        <div className="flex flex-col gap-3 max-md:hidden lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+          {choiceGroups.map((group) => (
+            <ListChoices key={group.label} {...group} />
+          ))}
+        </div>
       </div>
       <ListResults list={list} />
     </div>

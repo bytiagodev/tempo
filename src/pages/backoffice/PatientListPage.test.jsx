@@ -331,6 +331,64 @@ describe('the filter, the order and the pages', () => {
   })
 })
 
+describe('the selects for narrow screens', () => {
+  function select(name) {
+    return screen.getByRole('combobox', { name })
+  }
+
+  it('offer the same choices and show the one in the address', async () => {
+    openPage({
+      path: `${pagePath}?filtro=sem-consulta&ordem=proxima-consulta`,
+    })
+    await findList()
+
+    const optionsOf = (name) =>
+      within(select(name))
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    expect(optionsOf('Mostrar')).toEqual([
+      'Todos',
+      'Com consulta marcada',
+      'Sem consulta marcada',
+    ])
+    expect(optionsOf('Ordenar por')).toEqual(['Nome', 'Próxima consulta'])
+    expect(select('Mostrar')).toHaveValue('without_next')
+    expect(select('Ordenar por')).toHaveValue('next_appointment')
+  })
+
+  it('apply a choice at once, from page 1, keeping the search and the focus', async () => {
+    const fetchPatientPage = createFetch(({ page }) =>
+      listed([maria], { total: 60, page }),
+    )
+    const { router } = openPage({ fetchPatientPage })
+    await findList()
+    await userEvent.type(searchBox(), 'Maria{Enter}')
+    await userEvent.click(screen.getByRole('link', { name: 'Seguinte' }))
+    await waitFor(() => expect(addressOf(router)).toBe(`${pagePath}?pagina=2`))
+
+    await userEvent.selectOptions(select('Mostrar'), 'Com consulta marcada')
+    await waitFor(() =>
+      expect(addressOf(router)).toBe(`${pagePath}?filtro=com-consulta`),
+    )
+    expect(select('Mostrar')).toHaveFocus()
+
+    await userEvent.selectOptions(select('Ordenar por'), 'Próxima consulta')
+    await waitFor(() =>
+      expect(lastAsked(fetchPatientPage)).toEqual({
+        searchText: 'Maria',
+        filter: 'with_next',
+        sort: 'next_appointment',
+        page: 1,
+      }),
+    )
+    expect(addressOf(router)).toBe(
+      `${pagePath}?filtro=com-consulta&ordem=proxima-consulta`,
+    )
+    expect(select('Ordenar por')).toHaveFocus()
+    expect(searchBox()).toHaveValue('Maria')
+  })
+})
+
 describe('signing out', () => {
   it('forgets the search and the patients, even going back', async () => {
     const memory = createPatientListMemory()
