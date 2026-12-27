@@ -1,15 +1,25 @@
 import { isPatientId } from '@/lib/patientRecord'
 
-export function createPatientRecordLoader(fetchRecord) {
-  return async function loadPatientRecord({ params }) {
+function createPatientLoader(fetchFound, name) {
+  return async function loadPatient({ params }) {
     if (!isPatientId(params.id)) return { outcome: 'not_found' }
 
     try {
-      const record = await fetchRecord(params.id)
+      const found = await fetchFound(params.id)
 
-      return record ? { outcome: 'found', record } : { outcome: 'not_found' }
+      return found
+        ? { outcome: 'found', [name]: found }
+        : { outcome: 'not_found' }
     } catch {
       return { outcome: 'failed' }
     }
   }
+}
+
+export function createPatientRecordLoader(fetchRecord) {
+  return createPatientLoader(fetchRecord, 'record')
+}
+
+export function createPatientDetailsLoader(fetchDetails) {
+  return createPatientLoader(fetchDetails, 'patient')
 }

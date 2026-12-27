@@ -1,6 +1,7 @@
 export const appointmentsShownAtFirst = 10
 
 export const openedFromListState = { openedFromList: true }
+export const openedFromRecordState = { openedFromRecord: true }
 
 const patientIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

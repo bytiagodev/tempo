@@ -1,12 +1,14 @@
 import { useRef } from 'react'
 import { useLoaderData } from 'react-router'
 import { Button } from '@/components/Button'
+import { ButtonLink } from '@/components/ButtonLink'
 import { Field } from '@/components/Field'
 import { Input } from '@/components/Input'
 import { Link } from '@/components/Link'
 import { PageMetadata } from '@/components/PageMetadata'
 import { usePatientList } from '@/hooks/usePatientList'
 import {
+  newPatientPath,
   noPatientsText,
   pageCountOf,
   patientCountText,
@@ -15,6 +17,8 @@ import {
   patientSorts,
 } from '@/lib/patientList'
 import { buildPageTitle } from '@/lib/pageTitle'
+import { openedFromListState } from '@/lib/patientRecord'
+import { ResponsiveLabel } from '@/pages/backoffice/agenda/ResponsiveLabel'
 import { PageHeading } from '@/pages/backoffice/PageHeading'
 import { ListChoices } from '@/pages/backoffice/patientList/ListChoices'
 import { ListSelect } from '@/pages/backoffice/patientList/ListSelect'
@@ -145,7 +149,17 @@ export function PatientListPage() {
   return (
     <div className="flex max-w-4xl flex-col gap-2.5 max-md:-mt-2 md:gap-4">
       <PageMetadata title={buildPageTitle('Pacientes')} />
-      <PageHeading className="">Pacientes</PageHeading>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <PageHeading className="">Pacientes</PageHeading>
+        <ButtonLink
+          to={newPatientPath}
+          state={openedFromListState}
+          density="backoffice"
+          aria-label="Novo paciente"
+        >
+          <ResponsiveLabel full="Novo paciente" short="Novo" fullFrom="md" />
+        </ButtonLink>
+      </div>
       <SearchForm list={list} />
       <div className="border-b border-border pb-2 md:pb-4">
         <div className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-2 min-[360px]:grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] md:hidden">

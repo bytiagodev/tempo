@@ -22,7 +22,7 @@ function toAppointment(row) {
   }
 }
 
-async function readPatient(patientId) {
+export async function fetchPatientDetails(patientId) {
   const { data, error } = await supabase
     .from('patients')
     .select('full_name, phone, email, nif, internal_note')
@@ -30,7 +30,7 @@ async function readPatient(patientId) {
     .maybeSingle()
 
   if (error) throw error
-  return data
+  return data ? toPatient(data) : null
 }
 
 function appointmentReader(patientId) {
@@ -52,15 +52,12 @@ function appointmentReader(patientId) {
 }
 
 export async function fetchPatientRecord(patientId) {
-  const [patientRow, appointmentRows] = await Promise.all([
-    readPatient(patientId),
+  const [patient, appointmentRows] = await Promise.all([
+    fetchPatientDetails(patientId),
     readEveryRow(appointmentReader(patientId)),
   ])
 
-  if (!patientRow) return null
+  if (!patient) return null
 
-  return {
-    patient: toPatient(patientRow),
-    appointments: appointmentRows.map(toAppointment),
-  }
+  return { patient, appointments: appointmentRows.map(toAppointment) }
 }

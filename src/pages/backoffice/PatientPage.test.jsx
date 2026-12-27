@@ -196,13 +196,17 @@ describe('the record', () => {
     ])
   })
 
-  it('offers nothing that changes the patient', async () => {
+  it('changes nothing in place and links to the form that does', async () => {
     openPage()
     await findHeading('Maria Silva')
 
     const main = within(screen.getByRole('main'))
     expect(main.queryByRole('button')).not.toBeInTheDocument()
     expect(main.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(main.getByRole('link', { name: 'Editar' })).toHaveAttribute(
+      'href',
+      `${recordPath}/editar`,
+    )
   })
 })
 

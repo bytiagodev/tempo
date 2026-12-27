@@ -124,6 +124,16 @@ function addressOf(router) {
 const lastAsked = (fetchPatientPage) => fetchPatientPage.mock.lastCall[0]
 
 describe('the list', () => {
+  it('offers to add a patient', async () => {
+    openPage()
+    await findList()
+
+    expect(screen.getByRole('link', { name: 'Novo paciente' })).toHaveAttribute(
+      'href',
+      '/gestao/pacientes/novo',
+    )
+  })
+
   it('shows name, mobile and next appointment, and links to the record', async () => {
     openPage()
     await findList()
