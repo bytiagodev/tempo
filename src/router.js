@@ -28,6 +28,23 @@ import {
 import { fetchHomeData } from '@/lib/homeData'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
+import { patientListRequestPath } from '@/lib/patientList'
+import { createPatientListAction } from '@/lib/patientListAction'
+import { patientListMemory } from '@/lib/patientListMemory'
+import { fetchPatientPage } from '@/lib/patientListRequest'
+import {
+  fetchPatientDetails,
+  fetchPatientRecord,
+} from '@/lib/patientRecordData'
+import {
+  createPatientDetailsLoader,
+  createPatientRecordLoader,
+} from '@/lib/patientRecordLoader'
+import {
+  createPatientSaveAction,
+  patientSavePath,
+} from '@/lib/patientSaveAction'
+import { savePatient } from '@/lib/patientSaveRequest'
 import {
   createMoveAppointmentAction,
   moveAppointmentPath,
@@ -138,6 +155,9 @@ export const router = createBrowserRouter(
           createAgendaLoader(fetchAgendaRows),
           loadDeskBooking,
           createMoveAppointmentLoader(fetchAppointment, fetchDeskBookingRows),
+          patientListMemory,
+          createPatientRecordLoader(fetchPatientRecord),
+          createPatientDetailsLoader(fetchPatientDetails),
         ),
         {
           path: '/gestao/entrar',
@@ -163,6 +183,16 @@ export const router = createBrowserRouter(
           path: patientSearchPath,
           loader: goToAgenda,
           action: createPatientSearchAction(searchPatients),
+        },
+        {
+          path: patientListRequestPath,
+          loader: goToAgenda,
+          action: createPatientListAction(fetchPatientPage),
+        },
+        {
+          path: patientSavePath,
+          loader: goToAgenda,
+          action: createPatientSaveAction(savePatient),
         },
         {
           path: deskBookingPath,

@@ -10,6 +10,13 @@ const mobileNumberPattern = /^9[1236][0-9]{7}$/
 const nifPattern = /^[0-9]{9}$/
 const nifWeights = [9, 8, 7, 6, 5, 4, 3, 2]
 const nifModulus = 11
+const placeholderNif = '000000000'
+const maximumEmailLength = 254
+export const maximumNoteLength = 200
+
+function countCharacters(text) {
+  return [...text].length
+}
 
 function collapseSpaces(text) {
   return text.trim().replace(/\s+/g, ' ')
@@ -42,10 +49,13 @@ export const fullNameSchema = z
     if (fullName.length === 0) {
       return rejectWith(context, text, 'Escreva o nome.')
     }
-    if (fullName.length < minimumNameLength || !letterPattern.test(fullName)) {
+    if (
+      countCharacters(fullName) < minimumNameLength ||
+      !letterPattern.test(fullName)
+    ) {
       return rejectWith(context, text, 'Escreva o nome completo.')
     }
-    if (fullName.length > maximumNameLength) {
+    if (countCharacters(fullName) > maximumNameLength) {
       return rejectWith(context, text, 'O nome é demasiado longo.')
     }
 
@@ -79,7 +89,10 @@ export const optionalEmailSchema = z
     if (email === '') {
       return null
     }
-    if (!z.email().safeParse(email).success) {
+    if (
+      email.length > maximumEmailLength ||
+      !z.email().safeParse(email).success
+    ) {
       return rejectWith(context, text, 'Escreva um email válido.')
     }
 
@@ -93,11 +106,29 @@ export const optionalNifSchema = z
     if (nif === '') {
       return null
     }
-    if (!nifPattern.test(nif) || !hasValidNifCheckDigit(nif)) {
+    if (
+      !nifPattern.test(nif) ||
+      nif === placeholderNif ||
+      !hasValidNifCheckDigit(nif)
+    ) {
       return rejectWith(context, text, 'Este NIF não é válido.')
     }
 
     return nif
+  })
+
+export const internalNoteSchema = z
+  .string({ error: 'A nota pode ter até 200 caracteres.' })
+  .transform((text, context) => {
+    const note = text.replace(/\r\n?/g, '\n').trim()
+    if (note === '') {
+      return null
+    }
+    if (countCharacters(note) > maximumNoteLength) {
+      return rejectWith(context, text, 'A nota pode ter até 200 caracteres.')
+    }
+
+    return note
   })
 
 export const bookingDetailsSchema = z.object({
@@ -107,6 +138,11 @@ export const bookingDetailsSchema = z.object({
 
 export const newPatientSchema = bookingDetailsSchema.extend({
   email: optionalEmailSchema,
+})
+
+export const patientFormSchema = newPatientSchema.extend({
+  nif: optionalNifSchema,
+  internalNote: internalNoteSchema,
 })
 
 export const bookingFormSchema = bookingDetailsSchema.extend({

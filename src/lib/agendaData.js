@@ -35,7 +35,7 @@ export async function fetchAgendaRows(firstDay, lastDay = firstDay) {
         supabase
           .from('appointments')
           .select(
-            'id, reference, starts_at, ends_at, status, source, physiotherapist_id, patients(full_name, phone, email), services(name)',
+            'id, reference, starts_at, ends_at, status, source, physiotherapist_id, patient_id, patients(full_name, phone, email), services(name)',
           )
           .gte('starts_at', rangeStart)
           .lt('starts_at', rangeEnd)

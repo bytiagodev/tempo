@@ -4,28 +4,22 @@ import { Link } from '@/components/Link'
 import { dayTitle, formatTimeRange } from '@/lib/agendaTexts'
 import { canCancel } from '@/lib/appointmentStatus'
 import { sourceLabels } from '@/lib/appointmentStatusLabels'
-import { emailHref, formatMobilePhone, phoneHref } from '@/lib/contactLinks'
+import { formatMobilePhone, phoneHref } from '@/lib/contactLinks'
+import { patientRecordPath } from '@/lib/patientList'
 import { lisbonDayOf } from '@/lib/time'
 import { AppointmentActions } from '@/pages/backoffice/agenda/AppointmentActions'
 import { CancelDialog } from '@/pages/backoffice/agenda/CancelDialog'
 import { StatusActions } from '@/pages/backoffice/agenda/StatusActions'
+import { Detail, DetailList } from '@/pages/backoffice/DetailList'
+import { EmailLink } from '@/pages/backoffice/EmailLink'
 
 const contactLinkClasses = 'inline-flex min-h-10 items-center wrap-anywhere'
-
-function Detail({ term, children }) {
-  return (
-    <div className="col-span-full grid min-h-10 grid-cols-subgrid items-center py-1">
-      <dt className="text-small text-ink-muted">{term}</dt>
-      <dd className="min-w-0 wrap-anywhere">{children}</dd>
-    </div>
-  )
-}
 
 function AppointmentDetails({ appointment }) {
   const { patientPhone, patientEmail } = appointment
 
   return (
-    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 divide-y divide-border border-y border-border">
+    <DetailList>
       <Detail term="Telemóvel">
         <Link href={phoneHref(patientPhone)} className={contactLinkClasses}>
           {formatMobilePhone(patientPhone)}
@@ -33,16 +27,14 @@ function AppointmentDetails({ appointment }) {
       </Detail>
       {patientEmail && (
         <Detail term="Email">
-          <Link href={emailHref(patientEmail)} className={contactLinkClasses}>
-            {patientEmail}
-          </Link>
+          <EmailLink email={patientEmail} />
         </Detail>
       )}
       <Detail term="Serviço">{appointment.serviceName}</Detail>
       <Detail term="Fisioterapeuta">{appointment.physiotherapistName}</Detail>
       <Detail term="Marcação">{sourceLabels[appointment.source]}</Detail>
       <Detail term="Referência">{appointment.reference}</Detail>
-    </dl>
+    </DetailList>
   )
 }
 
@@ -109,6 +101,12 @@ export function AppointmentPanel({
             }
           />
           <AppointmentDetails appointment={appointment} />
+          <Link
+            to={patientRecordPath(appointment.patientId)}
+            className={`${contactLinkClasses} self-start`}
+          >
+            Ver ficha do paciente
+          </Link>
           <AppointmentActions
             appointment={appointment}
             agenda={agenda}

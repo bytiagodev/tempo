@@ -3,10 +3,13 @@ import { signInPath } from '@/lib/returnAddress'
 
 export const signOutPath = '/gestao/sair'
 
-export function createSignOutAction(signOutThisDevice) {
+export function createSignOutAction(signOutThisDevice, forgetWhatWasShown) {
   return async function signOutAction() {
     const outcome = await signOutThisDevice()
 
-    return outcome === 'signed_out' ? replace(signInPath) : { outcome }
+    if (outcome !== 'signed_out') return { outcome }
+
+    forgetWhatWasShown()
+    return replace(signInPath)
   }
 }

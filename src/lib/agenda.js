@@ -27,6 +27,7 @@ function toAppointment(row, now) {
       { status: row.status, endsAt: row.ends_at },
       new Date(now),
     ),
+    patientId: row.patient_id,
     patientName: row.patients.full_name,
     patientPhone: row.patients.phone,
     patientEmail: row.patients.email,
