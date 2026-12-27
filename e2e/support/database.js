@@ -125,12 +125,12 @@ function countBlockedSessions() {
   )
 }
 
-async function blockNewAppointments() {
+async function blockWritesTo(tableName) {
   const session = spawn('psql', psqlArguments, {
     stdio: ['pipe', 'pipe', 'inherit'],
   })
   session.stdin.write(
-    "begin; lock table public.appointments in exclusive mode; select 'locked';\n",
+    `begin; lock table public.${tableName} in exclusive mode; select 'locked';\n`,
   )
   await once(session.stdout, 'data')
 
@@ -140,18 +140,26 @@ async function blockNewAppointments() {
   }
 }
 
-export async function collideBookings(bookingCount, sendBookings) {
-  const unblock = await blockNewAppointments()
+async function collide(tableName, writerCount, sendWrites) {
+  const unblock = await blockWritesTo(tableName)
   let responses
 
   try {
-    responses = sendBookings()
+    responses = sendWrites()
     await expect
       .poll(countBlockedSessions, { intervals: [50] })
-      .toBe(bookingCount)
+      .toBe(writerCount)
   } finally {
     await unblock()
   }
 
   return responses
+}
+
+export function collideBookings(bookingCount, sendBookings) {
+  return collide('appointments', bookingCount, sendBookings)
+}
+
+export function collidePatientWrites(writerCount, sendWrites) {
+  return collide('patients', writerCount, sendWrites)
 }
