@@ -80,6 +80,12 @@ export function patientRecordPath(patientId) {
   return `${patientListPagePath}/${patientId}`
 }
 
+export const newPatientPath = `${patientListPagePath}/novo`
+
+export function patientEditPath(patientId) {
+  return `${patientRecordPath(patientId)}/editar`
+}
+
 export function toSearchText(typedText) {
   return isSearchable(typedText) ? typedText.trim() : ''
 }

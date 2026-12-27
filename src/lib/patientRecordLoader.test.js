@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createPatientRecordLoader } from '@/lib/patientRecordLoader'
+import {
+  createPatientDetailsLoader,
+  createPatientRecordLoader,
+} from '@/lib/patientRecordLoader'
 
 const id = '0b6f0c9e-1d2a-4b3c-8d4e-5f6a7b8c9d0e'
 const record = { patient: { fullName: 'Maria Silva' }, appointments: [] }
@@ -38,5 +41,21 @@ describe('createPatientRecordLoader', () => {
     await expect(offline({ params: { id } })).resolves.toEqual({
       outcome: 'failed',
     })
+  })
+})
+
+describe('createPatientDetailsLoader', () => {
+  it('gives the details of the patient in the address, with the same refusals', async () => {
+    const patient = { fullName: 'Maria Silva' }
+
+    await expect(
+      createPatientDetailsLoader(async () => patient)({ params: { id } }),
+    ).resolves.toEqual({ outcome: 'found', patient })
+    await expect(
+      createPatientDetailsLoader(async () => null)({ params: { id } }),
+    ).resolves.toEqual({ outcome: 'not_found' })
+    await expect(
+      createPatientDetailsLoader(vi.fn())({ params: { id: 'abc' } }),
+    ).resolves.toEqual({ outcome: 'not_found' })
   })
 })
