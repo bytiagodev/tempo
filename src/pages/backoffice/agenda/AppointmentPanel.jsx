@@ -4,12 +4,13 @@ import { Link } from '@/components/Link'
 import { dayTitle, formatTimeRange } from '@/lib/agendaTexts'
 import { canCancel } from '@/lib/appointmentStatus'
 import { sourceLabels } from '@/lib/appointmentStatusLabels'
-import { emailHref, formatMobilePhone, phoneHref } from '@/lib/contactLinks'
+import { formatMobilePhone, phoneHref } from '@/lib/contactLinks'
 import { lisbonDayOf } from '@/lib/time'
 import { AppointmentActions } from '@/pages/backoffice/agenda/AppointmentActions'
 import { CancelDialog } from '@/pages/backoffice/agenda/CancelDialog'
 import { StatusActions } from '@/pages/backoffice/agenda/StatusActions'
 import { Detail, DetailList } from '@/pages/backoffice/DetailList'
+import { EmailLink } from '@/pages/backoffice/EmailLink'
 
 const contactLinkClasses = 'inline-flex min-h-10 items-center wrap-anywhere'
 
@@ -25,9 +26,7 @@ function AppointmentDetails({ appointment }) {
       </Detail>
       {patientEmail && (
         <Detail term="Email">
-          <Link href={emailHref(patientEmail)} className={contactLinkClasses}>
-            {patientEmail}
-          </Link>
+          <EmailLink email={patientEmail} />
         </Detail>
       )}
       <Detail term="Serviço">{appointment.serviceName}</Detail>

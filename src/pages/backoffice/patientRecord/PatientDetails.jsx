@@ -1,6 +1,7 @@
 import { Link } from '@/components/Link'
-import { emailHref, formatMobilePhone, phoneHref } from '@/lib/contactLinks'
+import { formatMobilePhone, phoneHref } from '@/lib/contactLinks'
 import { Detail, DetailList } from '@/pages/backoffice/DetailList'
+import { EmailLink } from '@/pages/backoffice/EmailLink'
 
 const contactLinkClasses = 'inline-flex min-h-10 items-center wrap-anywhere'
 
@@ -26,13 +27,7 @@ export function ContactDetails({ patient }) {
           </Link>
         </Detail>
         <Detail term="Email">
-          {email ? (
-            <Link href={emailHref(email)} className={contactLinkClasses}>
-              {email}
-            </Link>
-          ) : (
-            <Missing>Sem email</Missing>
-          )}
+          {email ? <EmailLink email={email} /> : <Missing>Sem email</Missing>}
         </Detail>
         <Detail term="NIF">
           {patient.nif ? (
