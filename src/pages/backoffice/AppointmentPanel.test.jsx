@@ -385,6 +385,15 @@ describe('what the panel shows', () => {
     expect(dialog.queryByText('Email')).toBeNull()
     expect(dialog.getByText('Na receção')).toBeInTheDocument()
   })
+
+  it('links to the record of the patient', async () => {
+    await openAt('ended')
+    const dialog = within(await panel('Maria Soares'))
+
+    expect(
+      dialog.getByRole('link', { name: 'Ver ficha do paciente' }),
+    ).toHaveAttribute('href', '/gestao/pacientes/patient-ended')
+  })
 })
 
 describe('the actions', () => {

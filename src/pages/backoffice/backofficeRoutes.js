@@ -4,6 +4,12 @@ import {
   requirePageAccess,
 } from '@/lib/backofficeGuard'
 import { keepsThePage } from '@/lib/deskBookingAction'
+import { patientListPagePath } from '@/lib/patientList'
+import { createPatientListMemory } from '@/lib/patientListMemory'
+import {
+  createPatientDetailsLoader,
+  createPatientRecordLoader,
+} from '@/lib/patientRecordLoader'
 import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 
 async function loadLayout() {
@@ -33,8 +39,20 @@ async function loadMoveAppointmentPage() {
     .MoveAppointmentPage
 }
 
+async function loadPatientListPage() {
+  return (await import('@/pages/backoffice/PatientListPage')).PatientListPage
+}
+
 async function loadPatientPage() {
   return (await import('@/pages/backoffice/PatientPage')).PatientPage
+}
+
+async function loadNewPatientPage() {
+  return (await import('@/pages/backoffice/NewPatientPage')).NewPatientPage
+}
+
+async function loadEditPatientPage() {
+  return (await import('@/pages/backoffice/EditPatientPage')).EditPatientPage
 }
 
 async function loadTimeOffPage() {
@@ -68,8 +86,29 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
+function changesOnlyThePatientView({ formAction, currentUrl, nextUrl }) {
+  return (
+    !formAction &&
+    currentUrl.pathname.startsWith(patientListPagePath) &&
+    currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.search !== nextUrl.search
+  )
+}
+
 function reloadsWhenNeeded(change) {
-  return !(change.actionStatus >= 500 || keepsThePage(change))
+  return !(
+    change.actionStatus >= 500 ||
+    keepsThePage(change) ||
+    changesOnlyThePatientView(change)
+  )
+}
+
+function patientListRoute(memory) {
+  return pageRoute(
+    { path: 'pacientes', shouldRevalidate: () => false },
+    loadPatientListPage,
+    () => ({ memory }),
+  )
 }
 
 export function createBackofficeRoutes(
@@ -78,6 +117,9 @@ export function createBackofficeRoutes(
   loadAgenda,
   loadDeskBooking,
   loadMoveAppointment,
+  patientListMemory = createPatientListMemory(),
+  loadPatientRecord = createPatientRecordLoader(async () => null),
+  loadPatientDetails = createPatientDetailsLoader(async () => null),
 ) {
   return {
     path: '/gestao',
@@ -99,8 +141,18 @@ export function createBackofficeRoutes(
         loadMoveAppointmentPage,
         loadMoveAppointment,
       ),
-      pageRoute({ path: 'pacientes' }, loadPatientPage),
-      pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
+      patientListRoute(patientListMemory),
+      pageRoute({ path: 'pacientes/novo' }, loadNewPatientPage),
+      pageRoute(
+        { path: 'pacientes/:id', shouldRevalidate: reloadsWhenNeeded },
+        loadPatientPage,
+        loadPatientRecord,
+      ),
+      pageRoute(
+        { path: 'pacientes/:id/editar', shouldRevalidate: reloadsWhenNeeded },
+        loadEditPatientPage,
+        loadPatientDetails,
+      ),
       adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),
       pageRoute({ path: 'ausencias' }, loadTimeOffPage),
       adminOnlyRoute('servicos', 'servicos', loadServicesPage),

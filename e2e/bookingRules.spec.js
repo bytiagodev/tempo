@@ -25,7 +25,7 @@ function pickDaysToCompare() {
      select to_char(today.day + days_ahead, 'YYYY-MM-DD') as lisbon_day
      from today, generate_series(0, 29) as days_ahead
      where days_ahead in (0, 1, 2, 28, 29)
-       or (days_ahead <= 7 and extract(isodow from today.day + days_ahead) in (6, 7))
+       or (days_ahead <= 7 and extract(isodow from today.day + days_ahead) in (2, 3, 6, 7))
      order by lisbon_day`,
   ).map(({ lisbon_day }) => lisbon_day)
 }

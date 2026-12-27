@@ -9,6 +9,7 @@ const desktopOnlySpecs = [
   'backofficeData.spec.js',
   'deskBookingRules.spec.js',
   'moveAppointmentRules.spec.js',
+  'patientRules.spec.js',
 ]
 
 const host = '127.0.0.1'
@@ -45,6 +46,9 @@ export default defineConfig({
         'appointmentPanel.spec.js',
         'newAppointment.spec.js',
         'moveAppointment.spec.js',
+        'patientList.spec.js',
+        'patientRecord.spec.js',
+        'patientEditing.spec.js',
       ],
     },
   ],
