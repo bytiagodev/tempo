@@ -71,6 +71,50 @@ function choice(page, group, name) {
     .getByRole('link', { name, exact: true })
 }
 
+const firstWidthWithLinks = 768
+
+function showsSelects(page) {
+  return page.viewportSize().width < firstWidthWithLinks
+}
+
+function choiceSelect(page, group) {
+  return page.getByRole('combobox', { name: group, exact: true })
+}
+
+async function choose(page, group, name) {
+  if (showsSelects(page)) {
+    await choiceSelect(page, group).selectOption({ label: name })
+    return
+  }
+
+  await choice(page, group, name).click()
+}
+
+async function expectChosen(page, group, name) {
+  if (showsSelects(page)) {
+    await expect(
+      choiceSelect(page, group).locator('option:checked'),
+    ).toHaveText(name)
+    return
+  }
+
+  await expect(choice(page, group, name)).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+}
+
+async function expectOneVersionOfTheChoices(page) {
+  const selects = showsSelects(page) ? 1 : 0
+
+  for (const group of ['Mostrar', 'Ordenar por']) {
+    await expect(choiceSelect(page, group)).toHaveCount(selects)
+    await expect(page.getByRole('navigation', { name: group })).toHaveCount(
+      1 - selects,
+    )
+  }
+}
+
 async function openList(page) {
   await page.goto('/gestao/pacientes')
   await expect(pageHeading(page, 'Pacientes')).toBeVisible()
@@ -118,6 +162,7 @@ test('the filter, the order and the next page work on what was searched', async 
   await signInAsDemo(page, 'reception')
   const addressesWithPatientData = watchAddresses(page)
   await openList(page)
+  await expectOneVersionOfTheChoices(page)
   await searchBox(page).fill(namePrefix)
 
   await expect(page.getByText('32 pacientes')).toBeVisible()
@@ -132,15 +177,15 @@ test('the filter, the order and the next page work on what was searched', async 
   const secondPage = await rows(page).allTextContents()
   expect(new Set([...firstPage, ...secondPage]).size).toBe(32)
 
-  await choice(page, 'Ordenar por', 'Próxima consulta').click()
+  await choose(page, 'Ordenar por', 'Próxima consulta')
   await expect(page).toHaveURL(/\/gestao\/pacientes\?ordem=proxima-consulta$/)
   await expect(rows(page).first()).toContainText(sooner.fullName)
   await expect(rows(page).nth(1)).toContainText(later.fullName)
   await expect(rows(page).nth(2)).toContainText('Sem consulta marcada')
 
-  await choice(page, 'Mostrar', 'Com consulta marcada').click()
+  await choose(page, 'Mostrar', 'Com consulta marcada')
   await expect(rows(page)).toHaveCount(2)
-  await choice(page, 'Mostrar', 'Sem consulta marcada').click()
+  await choose(page, 'Mostrar', 'Sem consulta marcada')
   await expect(page.getByText('30 pacientes')).toBeVisible()
   await expect(searchBox(page)).toHaveValue(namePrefix)
 
@@ -173,10 +218,7 @@ test('bad values and a page past the end fall back quietly', async ({
 
   await page.goto('/gestao/pacientes?filtro=x&ordem=y&pagina=-3')
   await expect(rows(page).first()).toBeVisible()
-  await expect(choice(page, 'Mostrar', 'Todos')).toHaveAttribute(
-    'aria-current',
-    'true',
-  )
+  await expectChosen(page, 'Mostrar', 'Todos')
 
   await page.goto('/gestao/pacientes?pagina=9999')
   await expect(rows(page).first()).toBeVisible()
