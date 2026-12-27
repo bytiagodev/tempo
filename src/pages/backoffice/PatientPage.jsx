@@ -23,7 +23,7 @@ function PatientRecord({ record }) {
       <PageHeading className="mb-3 wrap-anywhere">
         {patient.fullName}
       </PageHeading>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-8 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
         <div className="flex flex-col gap-8">
           <ContactDetails patient={patient} />
           <InternalNote note={patient.internalNote} />

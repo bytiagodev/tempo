@@ -23,7 +23,7 @@ function AppointmentRow({ appointment, now }) {
       <Link
         to={agendaPath({ lisbonDay, appointmentId: appointment.id })}
         className={classNames(
-          'grid min-h-11 grid-cols-[minmax(0,1fr)_auto] content-center gap-x-3 px-2 py-2 hover:field-accent focus-visible:-outline-offset-3 xl:grid-cols-[20rem_minmax(0,1fr)_7rem] xl:gap-x-4',
+          'grid min-h-11 grid-cols-[minmax(0,1fr)_auto] content-center gap-x-3 px-2 py-2 hover:field-accent focus-visible:-outline-offset-3 @min-[39rem]:grid-cols-[20rem_minmax(0,1fr)_7rem] @min-[39rem]:gap-x-4',
           cancelled && 'text-ink-muted',
         )}
       >
@@ -40,7 +40,7 @@ function AppointmentRow({ appointment, now }) {
             })}
           </span>
         </span>
-        <span className="col-span-full text-small wrap-anywhere xl:col-span-1 xl:col-start-2 xl:row-start-1">
+        <span className="col-span-full text-small wrap-anywhere @min-[39rem]:col-span-1 @min-[39rem]:col-start-2 @min-[39rem]:row-start-1">
           <span className="block">{appointment.serviceName}</span>
           <span className="block text-ink-muted">
             {appointment.physiotherapistName}
@@ -48,7 +48,7 @@ function AppointmentRow({ appointment, now }) {
         </span>
         <AppointmentStatus
           status={displayStatus(appointment, now)}
-          className="col-start-2 row-start-1 self-start justify-self-end xl:col-start-3"
+          className="col-start-2 row-start-1 self-start justify-self-end @min-[39rem]:col-start-3"
         />
       </Link>
     </li>
@@ -99,7 +99,7 @@ export function AppointmentGroup({
     : appointments
 
   return (
-    <section aria-labelledby={id}>
+    <section aria-labelledby={id} className="@container">
       <h2 id={id} className="font-bold">
         {title}
       </h2>
