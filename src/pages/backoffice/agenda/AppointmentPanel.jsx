@@ -5,6 +5,7 @@ import { dayTitle, formatTimeRange } from '@/lib/agendaTexts'
 import { canCancel } from '@/lib/appointmentStatus'
 import { sourceLabels } from '@/lib/appointmentStatusLabels'
 import { formatMobilePhone, phoneHref } from '@/lib/contactLinks'
+import { patientRecordPath } from '@/lib/patientList'
 import { lisbonDayOf } from '@/lib/time'
 import { AppointmentActions } from '@/pages/backoffice/agenda/AppointmentActions'
 import { CancelDialog } from '@/pages/backoffice/agenda/CancelDialog'
@@ -100,6 +101,12 @@ export function AppointmentPanel({
             }
           />
           <AppointmentDetails appointment={appointment} />
+          <Link
+            to={patientRecordPath(appointment.patientId)}
+            className={`${contactLinkClasses} self-start`}
+          >
+            Ver ficha do paciente
+          </Link>
           <AppointmentActions
             appointment={appointment}
             agenda={agenda}
