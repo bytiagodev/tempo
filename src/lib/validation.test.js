@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   bookingDetailsSchema,
   fullNameSchema,
+  internalNoteSchema,
   mobilePhoneSchema,
+  patientFormSchema,
   newPatientSchema,
   optionalEmailSchema,
   optionalNifSchema,
@@ -171,6 +173,63 @@ describe('optionalNifSchema', () => {
       )
     },
   )
+})
+
+describe('the limits shared with the database', () => {
+  it.each(['000000000', '000 000 000', '000\u00a0000\u00a0000'])(
+    'refuses %j as a NIF',
+    (input) => {
+      expect(failureMessage(optionalNifSchema, input)).toBe(
+        'Este NIF não é válido.',
+      )
+    },
+  )
+
+  it('takes an email of 254 characters and no longer', () => {
+    const longest = `ana@${'exemplo.'.repeat(31)}pt`
+
+    expect(longest).toHaveLength(254)
+    expect(failureMessage(optionalEmailSchema, longest)).toBeNull()
+    expect(failureMessage(optionalEmailSchema, `a${longest}`)).toBe(
+      'Escreva um email válido.',
+    )
+  })
+
+  it('counts a name by its characters, as the database does', () => {
+    expect(failureMessage(fullNameSchema, '\u{2000B}'.repeat(120))).toBeNull()
+  })
+
+  it('turns an empty note into null and trims the rest', () => {
+    expect(internalNoteSchema.parse(' \n ')).toBeNull()
+    expect(internalNoteSchema.parse(' Às terças.\r\nÀ tarde. ')).toBe(
+      'Às terças.\nÀ tarde.',
+    )
+  })
+
+  it('takes a note of 200 characters and no longer', () => {
+    expect(failureMessage(internalNoteSchema, 'a'.repeat(200))).toBeNull()
+    expect(failureMessage(internalNoteSchema, 'a'.repeat(201))).toBe(
+      'A nota pode ter até 200 caracteres.',
+    )
+  })
+
+  it('cleans a whole patient form', () => {
+    expect(
+      patientFormSchema.parse({
+        fullName: ' Ana   Lúcia ',
+        phone: '+351 912 345 678',
+        email: '',
+        nif: '123 456 789',
+        internalNote: '',
+      }),
+    ).toEqual({
+      fullName: 'Ana Lúcia',
+      phone: '912345678',
+      email: null,
+      nif: '123456789',
+      internalNote: null,
+    })
+  })
 })
 
 describe('bookingDetailsSchema', () => {
