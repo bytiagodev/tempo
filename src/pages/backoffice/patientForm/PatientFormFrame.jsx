@@ -8,9 +8,11 @@ export function PatientFormFrame({ title, backLink, children }) {
       <PageMetadata title={buildPageTitle(title)} />
       {backLink}
       <PageHeading>{title}</PageHeading>
-      <p className="mb-4 max-w-reading bg-background-alt px-4 py-2 text-small">
-        Demonstração: use apenas dados inventados.
-      </p>
+      <div className="mb-4 max-w-reading text-body-ui">
+        <p className="bg-background-alt px-4 py-2 text-small">
+          Demonstração: use apenas dados inventados.
+        </p>
+      </div>
       {children}
     </div>
   )
