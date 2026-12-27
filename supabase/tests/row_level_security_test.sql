@@ -94,9 +94,7 @@ select results_eq(
   $$
     values
       ('appointments', 'SELECT'),
-      ('patients', 'INSERT'),
       ('patients', 'SELECT'),
-      ('patients', 'UPDATE'),
       ('physiotherapists', 'SELECT'),
       ('services', 'INSERT'),
       ('services', 'SELECT'),
@@ -253,7 +251,7 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.patients (full_name, phone) values ('Intruso', '913000000') $$,
   '42501',
-  'new row violates row-level security policy for table "patients"',
+  'permission denied for table patients',
   'a user with no staff row cannot add a patient'
 );
 select throws_ok(
@@ -367,24 +365,24 @@ select results_eq(
   $$ values ('00000000-0000-0000-0000-000000000501'::uuid) $$,
   'rececao reads patients'
 );
-select results_eq(
+select throws_ok(
   $$
     insert into public.patients (id, full_name, phone)
     values ('00000000-0000-0000-0000-000000000502', 'Rui Teste', '912000002')
-    returning full_name
   $$,
-  $$ values ('Rui Teste') $$,
-  'rececao adds a patient'
+  '42501',
+  'permission denied for table patients',
+  'rececao cannot add a patient directly'
 );
-select results_eq(
+select throws_ok(
   $$
     update public.patients
     set internal_note = 'Prefere de manhã'
     where id = '00000000-0000-0000-0000-000000000501'
-    returning internal_note
   $$,
-  $$ values ('Prefere de manhã') $$,
-  'rececao changes a patient'
+  '42501',
+  'permission denied for table patients',
+  'rececao cannot change a patient directly'
 );
 select throws_ok(
   $$ delete from public.patients where id = '00000000-0000-0000-0000-000000000502' $$,
@@ -555,15 +553,15 @@ select results_eq(
   'admin deletes time off'
 );
 
-select results_eq(
+select throws_ok(
   $$
     update public.patients
     set email = 'ana@example.com'
     where id = '00000000-0000-0000-0000-000000000501'
-    returning email
   $$,
-  $$ values ('ana@example.com') $$,
-  'admin changes a patient'
+  '42501',
+  'permission denied for table patients',
+  'admin cannot change a patient directly'
 );
 select throws_ok(
   $$ delete from public.patients where id = '00000000-0000-0000-0000-000000000502' $$,
@@ -593,8 +591,8 @@ reset role;
 
 select results_eq(
   $$ select count(*)::int from public.patients $$,
-  $$ values (2) $$,
-  'no patient was deleted'
+  $$ values (1) $$,
+  'no patient was added or deleted'
 );
 select results_eq(
   $$ select count(*)::int from public.appointments $$,
