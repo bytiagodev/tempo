@@ -202,7 +202,7 @@ test('a patient opens, and coming back keeps the search', async ({ page }) => {
 
   await rows(page).click()
   await expect(page).toHaveURL(/\/gestao\/pacientes\/[0-9a-f-]{36}$/)
-  await expect(pageHeading(page, /^Paciente /)).toBeVisible()
+  await expect(pageHeading(page, sooner.fullName)).toBeVisible()
 
   await page.goBack()
   await expect(searchBox(page)).toHaveValue('bruna')

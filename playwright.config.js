@@ -46,6 +46,7 @@ export default defineConfig({
         'newAppointment.spec.js',
         'moveAppointment.spec.js',
         'patientList.spec.js',
+        'patientRecord.spec.js',
       ],
     },
   ],
