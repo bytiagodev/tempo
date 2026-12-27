@@ -3,6 +3,7 @@ import { useCurrentTime } from '@/hooks/useCurrentTime'
 import { classNames } from '@/lib/classNames'
 import { formatMobilePhone } from '@/lib/contactLinks'
 import { nextAppointmentText, patientRecordPath } from '@/lib/patientList'
+import { openedFromListState } from '@/lib/patientRecord'
 
 const columnClasses =
   'md:grid-cols-[minmax(0,1fr)_8rem_13rem] md:items-center md:gap-x-4'
@@ -14,6 +15,7 @@ function PatientRow({ patient, now }) {
     <li>
       <Link
         to={patientRecordPath(patient.id)}
+        state={openedFromListState}
         className={classNames(
           'grid min-h-11 px-3 py-2 text-body-ui hover:field-accent focus-visible:-outline-offset-3',
           columnClasses,

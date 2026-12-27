@@ -6,6 +6,7 @@ import {
 import { keepsThePage } from '@/lib/deskBookingAction'
 import { patientListPagePath } from '@/lib/patientList'
 import { createPatientListMemory } from '@/lib/patientListMemory'
+import { createPatientRecordLoader } from '@/lib/patientRecordLoader'
 import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 
 async function loadLayout() {
@@ -74,11 +75,11 @@ function adminOnlyRoute(path, page, loadComponent) {
   )
 }
 
-function changesOnlyThePatientList({ formAction, currentUrl, nextUrl }) {
+function changesOnlyThePatientView({ formAction, currentUrl, nextUrl }) {
   return (
     !formAction &&
-    currentUrl.pathname === patientListPagePath &&
-    nextUrl.pathname === patientListPagePath &&
+    currentUrl.pathname.startsWith(patientListPagePath) &&
+    currentUrl.pathname === nextUrl.pathname &&
     currentUrl.search !== nextUrl.search
   )
 }
@@ -87,7 +88,7 @@ function reloadsWhenNeeded(change) {
   return !(
     change.actionStatus >= 500 ||
     keepsThePage(change) ||
-    changesOnlyThePatientList(change)
+    changesOnlyThePatientView(change)
   )
 }
 
@@ -106,6 +107,7 @@ export function createBackofficeRoutes(
   loadDeskBooking,
   loadMoveAppointment,
   patientListMemory = createPatientListMemory(),
+  loadPatientRecord = createPatientRecordLoader(async () => null),
 ) {
   return {
     path: '/gestao',
@@ -128,7 +130,11 @@ export function createBackofficeRoutes(
         loadMoveAppointment,
       ),
       patientListRoute(patientListMemory),
-      pageRoute({ path: 'pacientes/:id' }, loadPatientPage),
+      pageRoute(
+        { path: 'pacientes/:id', shouldRevalidate: reloadsWhenNeeded },
+        loadPatientPage,
+        loadPatientRecord,
+      ),
       adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),
       pageRoute({ path: 'ausencias' }, loadTimeOffPage),
       adminOnlyRoute('servicos', 'servicos', loadServicesPage),

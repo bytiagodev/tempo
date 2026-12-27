@@ -32,6 +32,8 @@ import { patientListRequestPath } from '@/lib/patientList'
 import { createPatientListAction } from '@/lib/patientListAction'
 import { patientListMemory } from '@/lib/patientListMemory'
 import { fetchPatientPage } from '@/lib/patientListRequest'
+import { fetchPatientRecord } from '@/lib/patientRecordData'
+import { createPatientRecordLoader } from '@/lib/patientRecordLoader'
 import {
   createMoveAppointmentAction,
   moveAppointmentPath,
@@ -143,6 +145,7 @@ export const router = createBrowserRouter(
           loadDeskBooking,
           createMoveAppointmentLoader(fetchAppointment, fetchDeskBookingRows),
           patientListMemory,
+          createPatientRecordLoader(fetchPatientRecord),
         ),
         {
           path: '/gestao/entrar',

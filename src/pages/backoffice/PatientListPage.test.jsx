@@ -47,6 +47,12 @@ function createFetch(answer = () => listed([maria, rui])) {
   return vi.fn(async (asked) => answer(asked))
 }
 
+function recordOfTheOpenedPatient({ params }) {
+  const patient = { fullName: `Paciente ${params.id}`, phone: '912345678' }
+
+  return { outcome: 'found', record: { patient, appointments: [] } }
+}
+
 function openPage({
   fetchPatientPage = createFetch(),
   path = pagePath,
@@ -69,6 +75,7 @@ function openPage({
         undefined,
         undefined,
         memory,
+        recordOfTheOpenedPatient,
       ),
       {
         path: signOutPath,
