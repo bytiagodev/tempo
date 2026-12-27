@@ -37,6 +37,7 @@ export function appointmentRow(
     status,
     reference: 'TP-4K7Q',
     source: 'online',
+    patient_id: `patient-${id}`,
     patients: { full_name: patientName, phone: '910000001', email: null },
     services: { name: 'Sessão de fisioterapia' },
   }
