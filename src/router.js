@@ -60,6 +60,17 @@ import {
 import { fetchWorkingHours } from '@/lib/workingHoursData'
 import { createWorkingHoursLoader } from '@/lib/workingHoursLoader'
 import { saveWorkingHours } from '@/lib/workingHoursRequest'
+import {
+  addTimeOffPath,
+  createTimeOffAction,
+  removeTimeOffPath,
+} from '@/lib/timeOffAction'
+import {
+  fetchEveryPhysiotherapist,
+  fetchTimeOffEndingAfter,
+} from '@/lib/timeOffData'
+import { createTimeOffLoader } from '@/lib/timeOffLoader'
+import { addTimeOff, removeTimeOff } from '@/lib/timeOffRequest'
 import { fetchActiveServices } from '@/lib/servicesData'
 import {
   PricesContactFallback,
@@ -170,6 +181,10 @@ export const router = createBrowserRouter(
             fetchActivePhysiotherapists,
             fetchWorkingHours,
           ),
+          createTimeOffLoader(
+            fetchEveryPhysiotherapist,
+            fetchTimeOffEndingAfter,
+          ),
         ),
         {
           path: '/gestao/entrar',
@@ -210,6 +225,16 @@ export const router = createBrowserRouter(
           path: workingHoursSavePath,
           loader: goToAgenda,
           action: createWorkingHoursSaveAction(saveWorkingHours),
+        },
+        {
+          path: addTimeOffPath,
+          loader: goToAgenda,
+          action: createTimeOffAction(addTimeOff),
+        },
+        {
+          path: removeTimeOffPath,
+          loader: goToAgenda,
+          action: createTimeOffAction(removeTimeOff),
         },
         {
           path: deskBookingPath,
