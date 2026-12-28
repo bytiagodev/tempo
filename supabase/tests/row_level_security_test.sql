@@ -96,9 +96,7 @@ select results_eq(
       ('appointments', 'SELECT'),
       ('patients', 'SELECT'),
       ('physiotherapists', 'SELECT'),
-      ('services', 'INSERT'),
       ('services', 'SELECT'),
-      ('services', 'UPDATE'),
       ('staff', 'SELECT'),
       ('time_off', 'SELECT'),
       ('working_hours', 'SELECT')
@@ -274,11 +272,13 @@ select results_eq(
 select throws_ok(
   $$ insert into public.services (name, duration_minutes, price_cents) values ('Novo', 45, 3500) $$,
   '42501',
-  'new row violates row-level security policy for table "services"',
+  'permission denied for table services',
   'rececao cannot add a service'
 );
-select is_empty(
-  $$ update public.services set price_cents = 0 returning id $$,
+select throws_ok(
+  $$ update public.services set price_cents = 0 $$,
+  '42501',
+  'permission denied for table services',
   'rececao cannot change a service'
 );
 select throws_ok(
@@ -461,27 +461,27 @@ select results_eq(
   $$,
   'admin reads every service'
 );
-select results_eq(
+select throws_ok(
   $$
     insert into public.services (name, duration_minutes, price_cents)
     values ('Pack de 10 sessões', 45, 32000)
-    returning name
   $$,
-  $$ values ('Pack de 10 sessões') $$,
-  'admin adds a service'
+  '42501',
+  'permission denied for table services',
+  'admin cannot add a service directly'
 );
-select results_eq(
+select throws_ok(
   $$
     update public.services
     set active = true
     where id = '00000000-0000-0000-0000-000000000202'
-    returning active
   $$,
-  $$ values (true) $$,
-  'admin changes a service'
+  '42501',
+  'permission denied for table services',
+  'admin cannot change a service directly'
 );
 select throws_ok(
-  $$ delete from public.services where name = 'Pack de 10 sessões' $$,
+  $$ delete from public.services $$,
   '42501',
   'permission denied for table services',
   'admin cannot delete a service'
