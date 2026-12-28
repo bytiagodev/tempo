@@ -174,19 +174,31 @@ function expectBlockedSessions(sessionCount) {
     .toBe(sessionCount)
 }
 
-export async function saveWhileBookingIsUnderWay(sendBooking, sendSave) {
-  const unblock = await blockWritesTo('appointments')
-  let booking
-  let save
+async function sendOneAfterTheOther(blockedTable, sendFirst, sendSecond) {
+  const unblock = await blockWritesTo(blockedTable)
+  let first
+  let second
 
   try {
-    booking = sendBooking()
+    first = sendFirst()
     await expectBlockedSessions(1)
-    save = sendSave()
+    second = sendSecond()
     await expectBlockedSessions(2)
   } finally {
     await unblock()
   }
 
-  return Promise.all([booking, save])
+  return Promise.all([first, second])
+}
+
+export function saveWhileBookingIsUnderWay(sendBooking, sendSave) {
+  return sendOneAfterTheOther('appointments', sendBooking, sendSave)
+}
+
+export function writeWhileAbsenceIsBeingSaved(sendSave, sendWrite) {
+  return sendOneAfterTheOther('time_off', sendSave, sendWrite)
+}
+
+export function collideTimeOffSaves(saveCount, sendSaves) {
+  return collide('time_off', saveCount, sendSaves)
 }
