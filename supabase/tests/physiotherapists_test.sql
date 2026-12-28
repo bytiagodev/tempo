@@ -196,16 +196,14 @@ select throws_ok(
   'permission denied for table physiotherapists',
   'rececao cannot delete a physiotherapist'
 );
-select results_eq(
+select throws_ok(
   $$
     insert into public.time_off (physiotherapist_id, starts_at, ends_at)
-    values
-      ('00000000-0000-0000-0000-000000000702', '2030-09-01 08:00+00', '2030-09-01 12:00+00'),
-      (null, '2030-09-02 08:00+00', '2030-09-02 12:00+00')
-    returning physiotherapist_id
+    values ('00000000-0000-0000-0000-000000000702', '2030-09-01 08:00+00', '2030-09-01 12:00+00')
   $$,
-  $$ values ('00000000-0000-0000-0000-000000000702'::uuid), (null) $$,
-  'rececao adds time off for one physiotherapist and for the whole clinic'
+  '42501',
+  'permission denied for table time_off',
+  'rececao cannot add time off directly through the API'
 );
 select results_eq(
   $$ select distinct physiotherapist_id from public.appointments order by 1 $$,
