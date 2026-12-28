@@ -9,12 +9,13 @@ import {
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { assessmentServiceId } from '@/lib/services'
 import { BookingFallback } from '@/pages/booking/BookingFallback'
 import { BookingPage } from '@/pages/booking/BookingPage'
 
 const services = [
   {
-    id: 'assessment',
+    id: assessmentServiceId,
     name: 'Avaliação inicial',
     description: 'Conversa, observação e plano.',
     duration_minutes: 60,
@@ -121,6 +122,12 @@ describe('BookingPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('does not send anyone to an assessment that is turned off', async () => {
+    await renderBooking('/marcar', { services: services.slice(1) })
+
+    expect(screen.queryByText(/Comece pela avaliação/)).not.toBeInTheDocument()
+  })
+
   it('does not show that line on the steps after the service', async () => {
     await renderBooking('/marcar?servico=session')
 
@@ -181,7 +188,7 @@ describe('BookingPage', () => {
   })
 
   it('leaves out the days where a longer service does not fit', async () => {
-    await renderBooking('/marcar?servico=assessment', {
+    await renderBooking(`/marcar?servico=${assessmentServiceId}`, {
       openIntervals: [openInterval(15, '09:45'), openInterval(16)],
     })
 
