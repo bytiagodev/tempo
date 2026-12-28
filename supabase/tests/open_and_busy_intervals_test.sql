@@ -105,10 +105,11 @@ select results_eq(
       ('patient_search_phone_part'),
       ('physiotherapist_busy_intervals'),
       ('physiotherapist_open_intervals'),
+      ('save_working_hours'),
       ('search_patients'),
       ('update_patient')
   $$,
-  'signed-in users execute the functions anon has, the two their policies need, the four of the agenda, the three of the patient list and the two that save a patient'
+  'signed-in users execute the functions anon has, the two their policies need, the four of the agenda, the three of the patient list, the two that save a patient and the one that saves working hours'
 );
 
 set local role anon;
