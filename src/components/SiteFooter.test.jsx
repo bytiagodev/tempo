@@ -2,10 +2,17 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { SiteFooter } from '@/components/SiteFooter'
+import { OpeningHoursContext } from '@/hooks/useOpeningHours'
+import { demoHours } from '@/lib/openingHours.fixture'
 
 describe('SiteFooter', () => {
   it('shows the address and the opening hours', () => {
-    render(<SiteFooter />, { wrapper: MemoryRouter })
+    render(
+      <OpeningHoursContext value={{ status: 'ready', groups: demoHours }}>
+        <SiteFooter />
+      </OpeningHoursContext>,
+      { wrapper: MemoryRouter },
+    )
 
     expect(
       screen.getByText('Carvalhos, Pedroso, Vila Nova de Gaia'),

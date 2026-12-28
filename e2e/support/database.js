@@ -163,3 +163,50 @@ export function collideBookings(bookingCount, sendBookings) {
 export function collidePatientWrites(writerCount, sendWrites) {
   return collide('patients', writerCount, sendWrites)
 }
+
+export function collideHoursSaves(saveCount, sendSaves) {
+  return collide('working_hours', saveCount, sendSaves)
+}
+
+function expectBlockedSessions(sessionCount) {
+  return expect
+    .poll(countBlockedSessions, { intervals: [50] })
+    .toBe(sessionCount)
+}
+
+async function sendOneAfterTheOther(blockedTable, sendFirst, sendSecond) {
+  const unblock = await blockWritesTo(blockedTable)
+  let first
+  let second
+
+  try {
+    first = sendFirst()
+    await expectBlockedSessions(1)
+    second = sendSecond()
+    await expectBlockedSessions(2)
+  } finally {
+    await unblock()
+  }
+
+  return Promise.all([first, second])
+}
+
+export function saveWhileBookingIsUnderWay(sendBooking, sendSave) {
+  return sendOneAfterTheOther('appointments', sendBooking, sendSave)
+}
+
+export function writeWhileHoursAreBeingSaved(sendSave, sendWrite) {
+  return sendOneAfterTheOther('working_hours', sendSave, sendWrite)
+}
+
+export function writeWhileAbsenceIsBeingSaved(sendSave, sendWrite) {
+  return sendOneAfterTheOther('time_off', sendSave, sendWrite)
+}
+
+export function collideServiceSaves(saveCount, sendSaves) {
+  return collide('services', saveCount, sendSaves)
+}
+
+export function collideTimeOffSaves(saveCount, sendSaves) {
+  return collide('time_off', saveCount, sendSaves)
+}

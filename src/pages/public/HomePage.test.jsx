@@ -73,6 +73,17 @@ describe('HomePage', () => {
     expect(screen.queryByText(/vaga/i)).not.toBeInTheDocument()
   })
 
+  it('names the pack only while there is one', async () => {
+    await renderHomePage(
+      Promise.resolve({ ...availableHomeData, offersPack: false }),
+    )
+
+    expect(
+      await screen.findByRole('link', { name: 'Preços, pagamento e seguros' }),
+    ).toHaveAttribute('href', '/precos-e-contactos')
+    expect(screen.queryByText(/Pack de sessões/)).not.toBeInTheDocument()
+  })
+
   it('shows what the first visit involves for the chosen part of the body', async () => {
     const user = userEvent.setup()
     await renderHomePage(Promise.resolve(availableHomeData))

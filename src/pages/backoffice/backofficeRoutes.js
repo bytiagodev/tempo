@@ -10,6 +10,9 @@ import {
   createPatientDetailsLoader,
   createPatientRecordLoader,
 } from '@/lib/patientRecordLoader'
+import { createServicesLoader } from '@/lib/servicesLoader'
+import { createTimeOffLoader } from '@/lib/timeOffLoader'
+import { createWorkingHoursLoader } from '@/lib/workingHoursLoader'
 import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
 
 async function loadLayout() {
@@ -79,10 +82,15 @@ function pageRoute(route, loadComponent, loader) {
   return { ...route, lazy }
 }
 
-function adminOnlyRoute(path, page, loadComponent) {
+function adminOnlyRoute(path, page, loadComponent, loader) {
   return pageRoute(
-    { path, middleware: [requirePageAccess(page)] },
+    {
+      path,
+      middleware: [requirePageAccess(page)],
+      shouldRevalidate: reloadsWhenNeeded,
+    },
     loadComponent,
+    loader,
   )
 }
 
@@ -120,6 +128,15 @@ export function createBackofficeRoutes(
   patientListMemory = createPatientListMemory(),
   loadPatientRecord = createPatientRecordLoader(async () => null),
   loadPatientDetails = createPatientDetailsLoader(async () => null),
+  loadWorkingHours = createWorkingHoursLoader(
+    async () => [],
+    async () => [],
+  ),
+  loadTimeOff = createTimeOffLoader(
+    async () => [],
+    async () => [],
+  ),
+  loadServices = createServicesLoader(async () => []),
 ) {
   return {
     path: '/gestao',
@@ -153,9 +170,18 @@ export function createBackofficeRoutes(
         loadEditPatientPage,
         loadPatientDetails,
       ),
-      adminOnlyRoute('horario', 'horario', loadWorkingHoursPage),
-      pageRoute({ path: 'ausencias' }, loadTimeOffPage),
-      adminOnlyRoute('servicos', 'servicos', loadServicesPage),
+      adminOnlyRoute(
+        'horario',
+        'horario',
+        loadWorkingHoursPage,
+        loadWorkingHours,
+      ),
+      pageRoute(
+        { path: 'ausencias', shouldRevalidate: reloadsWhenNeeded },
+        loadTimeOffPage,
+        loadTimeOff,
+      ),
+      adminOnlyRoute('servicos', 'servicos', loadServicesPage, loadServices),
       pageRoute({ path: '*' }, loadNotFoundPage),
     ],
   }

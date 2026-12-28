@@ -6,9 +6,7 @@ function toSchemaDay(weekday) {
   return `https://schema.org/${weekday}`
 }
 
-export function buildOpeningHoursSpecifications(
-  openingHours = practice.openingHours,
-) {
+export function buildOpeningHoursSpecifications(openingHours) {
   return openingHours.flatMap(({ weekdays, periods }) =>
     periods.map(({ opens, closes }) => ({
       '@type': 'OpeningHoursSpecification',
@@ -34,7 +32,7 @@ function buildReserveAction() {
   }
 }
 
-export function buildPhysiotherapyJsonLd() {
+export function buildPhysiotherapyJsonLd(openingHours) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Physiotherapy',
@@ -47,7 +45,9 @@ export function buildPhysiotherapyJsonLd() {
       addressLocality: practice.locality,
       addressRegion: practice.region,
     },
-    openingHoursSpecification: buildOpeningHoursSpecifications(),
+    ...(openingHours && {
+      openingHoursSpecification: buildOpeningHoursSpecifications(openingHours),
+    }),
     areaServed: practice.areasServed.map((name) => ({
       '@type': 'Place',
       name,
