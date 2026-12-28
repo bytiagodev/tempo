@@ -18,6 +18,9 @@ const densityClasses = {
   backoffice: 'min-h-10 px-4',
 }
 
+export const textButtonClasses =
+  'min-h-10 cursor-pointer rounded-control px-1 text-body-ui text-action-ink underline underline-offset-4 hover:decoration-3'
+
 export function buttonClasses({
   variant = 'primary',
   density = 'public',

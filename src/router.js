@@ -26,7 +26,10 @@ import {
   searchPatients,
 } from '@/lib/deskBookingRequest'
 import { fetchHomeData } from '@/lib/homeData'
+import { OpeningHoursRoute } from '@/components/OpeningHoursRoute'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
+import { fetchOpeningHourRows } from '@/lib/openingHoursData'
+import { createOpeningHoursDataRoute } from '@/pages/public/openingHoursDataRoute'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
 import { patientListRequestPath } from '@/lib/patientList'
 import { createPatientListAction } from '@/lib/patientListAction'
@@ -52,7 +55,29 @@ import {
 import { createMoveAppointmentLoader } from '@/lib/moveAppointmentLoader'
 import { fetchAppointment, moveAppointment } from '@/lib/moveAppointmentRequest'
 import { redirectToClinicPage } from '@/lib/legacyRedirects'
-import { fetchActiveServices } from '@/lib/servicesData'
+import { fetchActivePhysiotherapists } from '@/lib/physiotherapistsData'
+import {
+  createWorkingHoursSaveAction,
+  workingHoursSavePath,
+} from '@/lib/workingHoursAction'
+import { fetchWorkingHours } from '@/lib/workingHoursData'
+import { createWorkingHoursLoader } from '@/lib/workingHoursLoader'
+import { saveWorkingHours } from '@/lib/workingHoursRequest'
+import {
+  addTimeOffPath,
+  createTimeOffAction,
+  removeTimeOffPath,
+} from '@/lib/timeOffAction'
+import {
+  fetchEveryPhysiotherapist,
+  fetchTimeOffEndingAfter,
+} from '@/lib/timeOffData'
+import { createTimeOffLoader } from '@/lib/timeOffLoader'
+import { addTimeOff, removeTimeOff } from '@/lib/timeOffRequest'
+import { createServiceSaveAction, serviceSavePath } from '@/lib/serviceAction'
+import { saveService } from '@/lib/serviceRequest'
+import { fetchActiveServices, fetchEveryService } from '@/lib/servicesData'
+import { createServicesLoader } from '@/lib/servicesLoader'
 import {
   PricesContactFallback,
   PricesContactPage,
@@ -123,30 +148,37 @@ export const router = createBrowserRouter(
       ErrorBoundary: ErrorPage,
       children: [
         {
-          Component: PublicLayout,
+          Component: OpeningHoursRoute,
           children: [
-            { index: true, Component: HomePage, loader: loadHome },
             {
-              path: 'lesoes-desportivas',
-              Component: SportsInjuriesPage,
-              loader: loadSportsInjuries,
+              Component: PublicLayout,
+              children: [
+                { index: true, Component: HomePage, loader: loadHome },
+                {
+                  path: 'lesoes-desportivas',
+                  Component: SportsInjuriesPage,
+                  loader: loadSportsInjuries,
+                },
+                { path: 'dor-cronica', Component: ChronicPainPage },
+                { path: 'a-clinica', Component: ClinicPage },
+                { path: 'a-joana', loader: redirectToClinicPage },
+                {
+                  path: 'precos-e-contactos',
+                  Component: PricesContactPage,
+                  HydrateFallback: PricesContactFallback,
+                  loader: loadPrices,
+                },
+                {
+                  path: 'marcar',
+                  HydrateFallback: BookingFallback,
+                  lazy: loadBookingRoute,
+                },
+                { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
+                createOpeningHoursDataRoute(fetchOpeningHourRows),
+                { path: '*', Component: NotFoundPage },
+              ],
             },
-            { path: 'dor-cronica', Component: ChronicPainPage },
-            { path: 'a-clinica', Component: ClinicPage },
-            { path: 'a-joana', loader: redirectToClinicPage },
-            {
-              path: 'precos-e-contactos',
-              Component: PricesContactPage,
-              HydrateFallback: PricesContactFallback,
-              loader: loadPrices,
-            },
-            {
-              path: 'marcar',
-              HydrateFallback: BookingFallback,
-              lazy: loadBookingRoute,
-            },
-            { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
-            { path: '*', Component: NotFoundPage },
+            { path: '/design-system', lazy: loadDesignSystemPage },
           ],
         },
         createBackofficeRoutes(
@@ -158,6 +190,15 @@ export const router = createBrowserRouter(
           patientListMemory,
           createPatientRecordLoader(fetchPatientRecord),
           createPatientDetailsLoader(fetchPatientDetails),
+          createWorkingHoursLoader(
+            fetchActivePhysiotherapists,
+            fetchWorkingHours,
+          ),
+          createTimeOffLoader(
+            fetchEveryPhysiotherapist,
+            fetchTimeOffEndingAfter,
+          ),
+          createServicesLoader(fetchEveryService),
         ),
         {
           path: '/gestao/entrar',
@@ -195,6 +236,26 @@ export const router = createBrowserRouter(
           action: createPatientSaveAction(savePatient),
         },
         {
+          path: workingHoursSavePath,
+          loader: goToAgenda,
+          action: createWorkingHoursSaveAction(saveWorkingHours),
+        },
+        {
+          path: serviceSavePath,
+          loader: goToAgenda,
+          action: createServiceSaveAction(saveService),
+        },
+        {
+          path: addTimeOffPath,
+          loader: goToAgenda,
+          action: createTimeOffAction(addTimeOff),
+        },
+        {
+          path: removeTimeOffPath,
+          loader: goToAgenda,
+          action: createTimeOffAction(removeTimeOff),
+        },
+        {
           path: deskBookingPath,
           loader: goToAgenda,
           action: createDeskBookingAction(bookFromDesk),
@@ -209,7 +270,6 @@ export const router = createBrowserRouter(
           loader: loadDeskBooking,
           shouldRevalidate: () => false,
         },
-        { path: '/design-system', lazy: loadDesignSystemPage },
       ],
     },
   ],

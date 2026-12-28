@@ -13,7 +13,7 @@ import { TreatmentRoutes } from '@/pages/public/home/TreatmentRoutes'
 
 export function HomePage() {
   const { homeData } = useLoaderData()
-  const { services, firstVisit } = usePromiseValue(
+  const { services, offersPack, firstVisit } = usePromiseValue(
     homeData,
     homeDataUnavailable,
   )
@@ -30,7 +30,7 @@ export function HomePage() {
       <PainAreaSection firstVisit={firstVisit} />
       <FirstVisitSection />
       <TreatmentRoutes />
-      <ClinicSection services={services} />
+      <ClinicSection services={services} offersPack={offersPack} />
     </>
   )
 }

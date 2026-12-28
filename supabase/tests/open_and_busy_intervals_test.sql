@@ -79,10 +79,11 @@ select results_eq(
   $$
     values
       ('book_with_physiotherapist'),
+      ('clinic_opening_hours'),
       ('physiotherapist_busy_intervals'),
       ('physiotherapist_open_intervals')
   $$,
-  'anon executes no function in public but the two interval functions and the one that books'
+  'anon executes no function in public but the two interval functions, the one that books and the one that reads the opening hours'
 );
 select results_eq(
   $$
@@ -93,9 +94,11 @@ select results_eq(
   $$,
   $$
     values
+      ('add_time_off'),
       ('book_from_desk'),
       ('book_with_physiotherapist'),
       ('change_appointment_status'),
+      ('clinic_opening_hours'),
       ('create_patient'),
       ('current_staff_role'),
       ('list_patients'),
@@ -105,10 +108,13 @@ select results_eq(
       ('patient_search_phone_part'),
       ('physiotherapist_busy_intervals'),
       ('physiotherapist_open_intervals'),
+      ('remove_time_off'),
+      ('save_service'),
+      ('save_working_hours'),
       ('search_patients'),
       ('update_patient')
   $$,
-  'signed-in users execute the functions anon has, the two their policies need, the four of the agenda, the three of the patient list and the two that save a patient'
+  'signed-in users execute the functions anon has, the two their policies need, the four of the agenda, the three of the patient list, the two that save a patient, the one that saves a service, the one that saves working hours and the two of time off'
 );
 
 set local role anon;

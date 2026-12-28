@@ -4,16 +4,18 @@ import { Container } from '@/components/Container'
 import { PageMetadata } from '@/components/PageMetadata'
 import { buildPageTitle } from '@/lib/pageTitle'
 import { pricesContactPage } from '@/lib/publicPages'
+import { offersPack } from '@/lib/services'
 import { ContactDetails } from '@/pages/public/prices-contact/ContactDetails'
 import { HealthInsurance } from '@/pages/public/prices-contact/HealthInsurance'
 import { PricesOpening } from '@/pages/public/prices-contact/PricesOpening'
 
+const packQuestion = {
+  question: 'Tenho de comprar o pack logo no início?',
+  answer:
+    'Não. As sessões podem pagar-se uma a uma. A frequência das sessões combina-se depois da avaliação. Nessa altura, já pode decidir se o pack lhe convém.',
+}
+
 const questions = [
-  {
-    question: 'Tenho de comprar o pack logo no início?',
-    answer:
-      'Não. As sessões podem pagar-se uma a uma. A frequência das sessões combina-se depois da avaliação. Nessa altura, já pode decidir se o pack lhe convém.',
-  },
   {
     question: 'Posso marcar para a minha mãe ou para o meu pai?',
     answer:
@@ -39,6 +41,7 @@ export function PricesContactFallback() {
 
 export function PricesContactPage() {
   const { services } = useLoaderData()
+  const hidesPack = services !== null && !offersPack(services)
 
   return (
     <>
@@ -49,7 +52,9 @@ export function PricesContactPage() {
       />
       <PricesOpening services={services} />
       <HealthInsurance />
-      <ClosingQuestions questions={questions} />
+      <ClosingQuestions
+        questions={hidesPack ? questions : [packQuestion, ...questions]}
+      />
       <ContactDetails />
     </>
   )

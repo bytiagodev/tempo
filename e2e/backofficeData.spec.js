@@ -6,8 +6,7 @@ import {
   signInThroughApi,
 } from './support/backofficeApi.js'
 
-const noRowsAffected = []
-const rowLevelSecurityViolation = '42501'
+const insufficientPrivilege = '42501'
 
 function readTable(table) {
   return selectRows(`select * from public.${table} order by id`)
@@ -17,41 +16,70 @@ function readProtectedTables() {
   return {
     services: readTable('services'),
     working_hours: readTable('working_hours'),
+    time_off: readTable('time_off'),
   }
 }
 
-test('reception cannot change the services or the working hours', async () => {
+async function expectRefused(writes) {
+  for (const write of writes) {
+    const { error } = await write
+    expect(error?.code).toBe(insufficientPrivilege)
+  }
+}
+
+async function expectNoDirectWritesToServices(client) {
+  await expectRefused([
+    client.from('services').update({ active: false }).not('id', 'is', null),
+    client.from('services').update({ name: 'Outro' }).not('id', 'is', null),
+    client.from('services').delete().not('id', 'is', null),
+    client
+      .from('services')
+      .insert({ name: 'Outro', duration_minutes: 45, price_cents: 3500 }),
+  ])
+}
+
+async function expectNoDirectWritesToTimeOff(client) {
+  await expectRefused([
+    client.from('time_off').update({ reason: 'Outro' }).not('id', 'is', null),
+    client.from('time_off').delete().not('id', 'is', null),
+    client.from('time_off').insert({
+      starts_at: '2030-09-01T08:00:00Z',
+      ends_at: '2030-09-01T12:00:00Z',
+    }),
+  ])
+}
+
+async function expectNoDirectWritesToWorkingHours(client) {
+  await expectRefused([
+    client
+      .from('working_hours')
+      .update({ ends_at: '23:00' })
+      .not('id', 'is', null),
+    client.from('working_hours').delete().not('id', 'is', null),
+    client
+      .from('working_hours')
+      .insert({ weekday: 6, starts_at: '09:00', ends_at: '10:00' }),
+  ])
+}
+
+test('reception cannot change the services, the working hours or time off', async () => {
   const before = readProtectedTables()
   const reception = await signInThroughApi(demoAccounts.reception)
 
-  const { data: changedServices, error: serviceError } = await reception
-    .from('services')
-    .update({ active: false })
-    .not('id', 'is', null)
-    .select('id')
-  expect(serviceError).toBeNull()
-  expect(changedServices).toEqual(noRowsAffected)
+  await expectNoDirectWritesToServices(reception)
+  await expectNoDirectWritesToWorkingHours(reception)
+  await expectNoDirectWritesToTimeOff(reception)
 
-  const { data: changedHours, error: hoursError } = await reception
-    .from('working_hours')
-    .update({ ends_at: '23:00' })
-    .not('id', 'is', null)
-    .select('id')
-  expect(hoursError).toBeNull()
-  expect(changedHours).toEqual(noRowsAffected)
+  expect(readProtectedTables()).toEqual(before)
+})
 
-  const { data: deletedHours, error: deleteError } = await reception
-    .from('working_hours')
-    .delete()
-    .not('id', 'is', null)
-    .select('id')
-  expect(deleteError).toBeNull()
-  expect(deletedHours).toEqual(noRowsAffected)
+test('not even the admin writes the services, the working hours or time off directly', async () => {
+  const before = readProtectedTables()
+  const admin = await signInThroughApi(demoAccounts.admin)
 
-  const { error: insertError } = await reception
-    .from('working_hours')
-    .insert({ weekday: 6, starts_at: '09:00', ends_at: '10:00' })
-  expect(insertError?.code).toBe(rowLevelSecurityViolation)
+  await expectNoDirectWritesToServices(admin)
+  await expectNoDirectWritesToWorkingHours(admin)
+  await expectNoDirectWritesToTimeOff(admin)
 
   expect(readProtectedTables()).toEqual(before)
 })

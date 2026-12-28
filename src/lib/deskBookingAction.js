@@ -2,6 +2,7 @@ import { moveAppointmentPath } from '@/lib/moveAppointmentAction'
 import { patientListRequestPath } from '@/lib/patientList'
 import { patientSavePath } from '@/lib/patientSaveAction'
 import { replyWithStatus } from '@/lib/replyWithStatus'
+import { workingHoursSavePath } from '@/lib/workingHoursAction'
 
 export const patientSearchPath = '/gestao/consulta/pacientes'
 export const deskBookingPath = '/gestao/consulta/marcar'
@@ -12,6 +13,7 @@ const pathsThatKeepThePage = [
   moveAppointmentPath,
   patientListRequestPath,
   patientSavePath,
+  workingHoursSavePath,
 ]
 
 export function createPatientSearchAction(searchPatients) {

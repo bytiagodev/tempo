@@ -5,7 +5,7 @@ import { practice } from '@/lib/practice'
 import { clinicPage, pricesContactPage } from '@/lib/publicPages'
 import { team } from '@/lib/team'
 
-export function ClinicSection({ services }) {
+export function ClinicSection({ services, offersPack = true }) {
   return (
     <Section background="accent">
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[7fr_5fr]">
@@ -28,7 +28,7 @@ export function ClinicSection({ services }) {
           </Link>
         </div>
         <div className="flex flex-col gap-12">
-          <Prices services={services} />
+          <Prices services={services} offersPack={offersPack} />
           <div>
             <h2 className="mb-2 text-heading-3">Como chegar</h2>
             <p>{practice.gettingThere}</p>
@@ -39,7 +39,7 @@ export function ClinicSection({ services }) {
   )
 }
 
-function Prices({ services }) {
+function Prices({ services, offersPack }) {
   return (
     <div>
       <h2 className="mb-3 text-heading-3">Preços</h2>
@@ -56,7 +56,9 @@ function Prices({ services }) {
         ))}
       </dl>
       <Link to={pricesContactPage.path} className="inline-block py-3">
-        Pack de sessões, pagamento e seguros
+        {offersPack
+          ? 'Pack de sessões, pagamento e seguros'
+          : 'Preços, pagamento e seguros'}
       </Link>
     </div>
   )
