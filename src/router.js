@@ -29,10 +29,7 @@ import { fetchHomeData } from '@/lib/homeData'
 import { OpeningHoursRoute } from '@/components/OpeningHoursRoute'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
 import { fetchOpeningHourRows } from '@/lib/openingHoursData'
-import {
-  createOpeningHoursLoader,
-  openingHoursPath,
-} from '@/lib/openingHoursLoader'
+import { createOpeningHoursDataRoute } from '@/pages/public/openingHoursDataRoute'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
 import { patientListRequestPath } from '@/lib/patientList'
 import { createPatientListAction } from '@/lib/patientListAction'
@@ -177,16 +174,12 @@ export const router = createBrowserRouter(
                   lazy: loadBookingRoute,
                 },
                 { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
+                createOpeningHoursDataRoute(fetchOpeningHourRows),
                 { path: '*', Component: NotFoundPage },
               ],
             },
             { path: '/design-system', lazy: loadDesignSystemPage },
           ],
-        },
-        {
-          path: openingHoursPath,
-          loader: createOpeningHoursLoader(fetchOpeningHourRows),
-          shouldRevalidate: () => false,
         },
         createBackofficeRoutes(
           readStaffSession,
