@@ -94,7 +94,7 @@ test('removing a day warns about its appointments and closes it online', async (
   await removeDay(page, dayName)
   await press(page, 'Guardar horário')
 
-  const warning = page.getByRole('alert')
+  const warning = page.getByRole('main').getByRole('alert')
   await expect(warning).toContainText(
     'fora do novo horário. Ainda nada foi guardado.',
   )
