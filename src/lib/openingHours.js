@@ -1,3 +1,4 @@
+import { formatList } from '@/lib/list'
 import { formatTimeOfDay } from '@/lib/time'
 
 const week = [
@@ -24,12 +25,12 @@ function toDay(rows, { number, name, weekday }) {
 
 export function formatOpeningPeriods(periods) {
   if (periods.length === 0) return 'Encerrado'
-  return periods
-    .map(
+  return formatList(
+    periods.map(
       ({ opens, closes }) =>
         `${formatTimeOfDay(opens)}–${formatTimeOfDay(closes)}`,
-    )
-    .join(' e ')
+    ),
+  )
 }
 
 function nameDays(days) {

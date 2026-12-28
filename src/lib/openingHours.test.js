@@ -30,6 +30,18 @@ describe('formatOpeningPeriods', () => {
     expect(formatOpeningPeriods(periods)).toBe('09:00–13:00 e 14:30–19:30')
   })
 
+  it('lists three periods with a comma, and "e" before the last one', () => {
+    const periods = [
+      { opens: '9:00', closes: '13:00' },
+      { opens: '14:00', closes: '16:00' },
+      { opens: '17:00', closes: '20:00' },
+    ]
+
+    expect(formatOpeningPeriods(periods)).toBe(
+      '09:00–13:00, 14:00–16:00 e 17:00–20:00',
+    )
+  })
+
   it('says a day without periods is closed', () => {
     expect(formatOpeningPeriods([])).toBe('Encerrado')
   })

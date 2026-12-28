@@ -1,3 +1,5 @@
+import { formatList } from '@/lib/list'
+
 export const practice = {
   name: 'Tempo Fisioterapia',
   wordmark: { brandName: 'Tempo', activity: 'Fisioterapia' },
@@ -21,8 +23,5 @@ export const practice = {
 }
 
 export function formatAreasServed(areas = practice.areasServed) {
-  return new Intl.ListFormat('pt-PT', {
-    style: 'long',
-    type: 'conjunction',
-  }).format(areas)
+  return formatList(areas)
 }
