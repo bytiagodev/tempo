@@ -17,7 +17,7 @@ function AbsenceRow({ absence, onRemove }) {
         type="button"
         aria-label={`Remover a ausência: ${who}, ${period}`}
         onClick={onRemove}
-        className={textButtonClasses}
+        className={`-mx-1 ${textButtonClasses}`}
       >
         Remover
       </button>
