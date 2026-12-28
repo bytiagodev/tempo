@@ -52,6 +52,14 @@ import {
 import { createMoveAppointmentLoader } from '@/lib/moveAppointmentLoader'
 import { fetchAppointment, moveAppointment } from '@/lib/moveAppointmentRequest'
 import { redirectToClinicPage } from '@/lib/legacyRedirects'
+import { fetchActivePhysiotherapists } from '@/lib/physiotherapistsData'
+import {
+  createWorkingHoursSaveAction,
+  workingHoursSavePath,
+} from '@/lib/workingHoursAction'
+import { fetchWorkingHours } from '@/lib/workingHoursData'
+import { createWorkingHoursLoader } from '@/lib/workingHoursLoader'
+import { saveWorkingHours } from '@/lib/workingHoursRequest'
 import { fetchActiveServices } from '@/lib/servicesData'
 import {
   PricesContactFallback,
@@ -158,6 +166,10 @@ export const router = createBrowserRouter(
           patientListMemory,
           createPatientRecordLoader(fetchPatientRecord),
           createPatientDetailsLoader(fetchPatientDetails),
+          createWorkingHoursLoader(
+            fetchActivePhysiotherapists,
+            fetchWorkingHours,
+          ),
         ),
         {
           path: '/gestao/entrar',
@@ -193,6 +205,11 @@ export const router = createBrowserRouter(
           path: patientSavePath,
           loader: goToAgenda,
           action: createPatientSaveAction(savePatient),
+        },
+        {
+          path: workingHoursSavePath,
+          loader: goToAgenda,
+          action: createWorkingHoursSaveAction(saveWorkingHours),
         },
         {
           path: deskBookingPath,
