@@ -100,10 +100,7 @@ select results_eq(
       ('services', 'SELECT'),
       ('services', 'UPDATE'),
       ('staff', 'SELECT'),
-      ('time_off', 'DELETE'),
-      ('time_off', 'INSERT'),
       ('time_off', 'SELECT'),
-      ('time_off', 'UPDATE'),
       ('working_hours', 'SELECT')
   $$,
   'signed-in users hold only the privileges some staff role needs'
@@ -242,7 +239,7 @@ select is_empty($$ select id from public.appointments $$, 'a user with no staff 
 select throws_ok(
   $$ insert into public.time_off (starts_at, ends_at) values ('2030-09-01 08:00+00', '2030-09-01 12:00+00') $$,
   '42501',
-  'new row violates row-level security policy for table "time_off"',
+  'permission denied for table time_off',
   'a user with no staff row cannot add time off'
 );
 select throws_ok(
@@ -336,29 +333,30 @@ select results_eq(
   $$ values ('00000000-0000-0000-0000-000000000401'::uuid) $$,
   'rececao reads time off'
 );
-select results_eq(
+select throws_ok(
   $$
     insert into public.time_off (starts_at, ends_at, reason)
     values ('2030-09-01 08:00+00', '2030-09-01 12:00+00', 'Feriado')
-    returning reason
   $$,
-  $$ values ('Feriado') $$,
-  'rececao adds time off'
+  '42501',
+  'permission denied for table time_off',
+  'rececao cannot add time off directly'
 );
-select results_eq(
+select throws_ok(
   $$
     update public.time_off
     set reason = 'Formação externa'
     where id = '00000000-0000-0000-0000-000000000401'
-    returning reason
   $$,
-  $$ values ('Formação externa') $$,
-  'rececao changes time off'
+  '42501',
+  'permission denied for table time_off',
+  'rececao cannot change time off directly'
 );
-select results_eq(
-  $$ delete from public.time_off where reason = 'Feriado' returning reason $$,
-  $$ values ('Feriado') $$,
-  'rececao deletes time off'
+select throws_ok(
+  $$ delete from public.time_off $$,
+  '42501',
+  'permission denied for table time_off',
+  'rececao cannot delete time off directly'
 );
 
 select results_eq(
@@ -540,19 +538,20 @@ select throws_ok(
   'admin cannot delete working hours directly'
 );
 
-select results_eq(
+select throws_ok(
   $$
     insert into public.time_off (starts_at, ends_at)
     values ('2030-10-01 08:00+00', '2030-10-01 12:00+00')
-    returning starts_at
   $$,
-  $$ values ('2030-10-01 08:00+00'::timestamptz) $$,
-  'admin adds time off'
+  '42501',
+  'permission denied for table time_off',
+  'admin cannot add time off directly'
 );
-select results_eq(
-  $$ delete from public.time_off where starts_at = '2030-10-01 08:00+00' returning starts_at $$,
-  $$ values ('2030-10-01 08:00+00'::timestamptz) $$,
-  'admin deletes time off'
+select throws_ok(
+  $$ delete from public.time_off $$,
+  '42501',
+  'permission denied for table time_off',
+  'admin cannot delete time off directly'
 );
 
 select throws_ok(
