@@ -1,8 +1,17 @@
+export const assessmentServiceId = '00000000-0000-4000-8000-000000000001'
+
+export const offersAssessment = (services) =>
+  services.some(({ id }) => id === assessmentServiceId)
+
+export const offersPack = (services) =>
+  services.some((service) => service.session_count > 1)
+
 export function comparePackWithSingleSessions(pack, allServices) {
   if (pack.session_count < 2) return null
 
   const singleSession = allServices.find(
     (service) =>
+      service.id !== assessmentServiceId &&
       service.session_count === 1 &&
       service.duration_minutes === pack.duration_minutes,
   )

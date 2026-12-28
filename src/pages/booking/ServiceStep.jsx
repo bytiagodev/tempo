@@ -4,6 +4,7 @@ import { bookingPath } from '@/lib/bookingSteps'
 import { choiceClasses } from '@/lib/choiceClasses'
 import { classNames } from '@/lib/classNames'
 import { formatPrice } from '@/lib/money'
+import { offersAssessment } from '@/lib/services'
 
 export function ServiceStep({ services }) {
   if (services.length === 0) {
@@ -17,7 +18,9 @@ export function ServiceStep({ services }) {
 
   return (
     <>
-      <p className="mb-6 text-lead">Primeira vez? Comece pela avaliação.</p>
+      {offersAssessment(services) && (
+        <p className="mb-6 text-lead">Primeira vez? Comece pela avaliação.</p>
+      )}
       <ul className="flex flex-col gap-4">
         {services.map((service) => (
           <li key={service.id}>

@@ -53,6 +53,23 @@ describe('PricesContactPage', () => {
     expect(pack).toHaveTextContent(/32\s€ por sessão: menos 30\s€/)
   })
 
+  it('asks nothing about a pack that is turned off', async () => {
+    await renderPage({ services: services.slice(0, 2) })
+
+    expect(screen.queryByText(/pack/i)).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Posso marcar para a minha mãe ou para o meu pai?'),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps the pack question while there is a pack', async () => {
+    await renderPage({ services })
+
+    expect(
+      screen.getByText('Tenho de comprar o pack logo no início?'),
+    ).toBeInTheDocument()
+  })
+
   it('lets the reader book or call', async () => {
     await renderPage({ services })
 
