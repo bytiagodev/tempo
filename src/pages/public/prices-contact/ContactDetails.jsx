@@ -1,11 +1,9 @@
 import { BookingLink } from '@/components/BookingLink'
 import { ButtonLink } from '@/components/ButtonLink'
+import { OpeningHoursContent } from '@/components/OpeningHoursContent'
 import { Section } from '@/components/Section'
-import {
-  formatAreasServed,
-  formatOpeningPeriods,
-  practice,
-} from '@/lib/practice'
+import { formatOpeningPeriods } from '@/lib/openingHours'
+import { formatAreasServed, practice } from '@/lib/practice'
 
 export function ContactDetails() {
   return (
@@ -39,15 +37,19 @@ export function ContactDetails() {
 
 function OpeningHours() {
   return (
-    <dl className="flex flex-wrap gap-x-10 gap-y-3 text-lead">
-      {practice.openingHours.map(({ days, periods }) => (
-        <div key={days}>
-          <dt className="inline font-bold">{days}: </dt>
-          <dd className="inline tabular-nums">
-            {formatOpeningPeriods(periods)}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <OpeningHoursContent failureClassName="text-lead">
+      {(groups) => (
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 text-lead">
+          {groups.map(({ days, periods }) => (
+            <div key={days}>
+              <dt className="inline font-bold">{days}: </dt>
+              <dd className="inline tabular-nums">
+                {formatOpeningPeriods(periods)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </OpeningHoursContent>
   )
 }

@@ -1,5 +1,3 @@
-import { formatTimeOfDay } from '@/lib/time'
-
 export const practice = {
   name: 'Tempo Fisioterapia',
   wordmark: { brandName: 'Tempo', activity: 'Fisioterapia' },
@@ -20,32 +18,6 @@ export const practice = {
     'Sermonde',
     'Serzedo',
   ],
-  openingHours: [
-    {
-      days: 'Segunda a sexta',
-      weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      periods: [
-        { opens: '9:00', closes: '13:00' },
-        { opens: '14:30', closes: '19:30' },
-      ],
-    },
-    {
-      days: 'Sábado',
-      weekdays: ['Saturday'],
-      periods: [{ opens: '9:00', closes: '13:00' }],
-    },
-    { days: 'Domingo', weekdays: ['Sunday'], periods: [] },
-  ],
-}
-
-export function formatOpeningPeriods(periods) {
-  if (periods.length === 0) return 'Encerrado'
-  return periods
-    .map(
-      ({ opens, closes }) =>
-        `${formatTimeOfDay(opens)}–${formatTimeOfDay(closes)}`,
-    )
-    .join(' e ')
 }
 
 export function formatAreasServed(areas = practice.areasServed) {
