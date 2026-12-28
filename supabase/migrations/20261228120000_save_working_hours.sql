@@ -142,8 +142,14 @@ begin
 
   perform public.check_working_week(new_periods);
 
-  -- Read before any other table that reset_demo_data empties, because it locks this one first: the
-  -- two cannot deadlock.
+  -- A booking takes its view of the agenda in a statement of its own, after it has read
+  -- physiotherapists. Locking that table makes this wait for the bookings under way, so their
+  -- appointments are counted below, and makes later ones wait before they look, so they read the
+  -- new hours: a lock on working_hours alone would let them wait holding the old ones. It is taken
+  -- before anything is read, in the order bookings and reset_demo_data use, so none of them can
+  -- deadlock. It also makes two saves take turns.
+  lock table public.physiotherapists, public.working_hours in access exclusive mode;
+
   if not exists (
     select 1
     from public.physiotherapists
@@ -152,11 +158,6 @@ begin
   ) then
     raise exception 'physiotherapist_unavailable';
   end if;
-
-  -- Every booking reads this table and keeps its lock until it commits. This waits for the bookings
-  -- under way, so their appointments are counted below, and later ones read the new hours. It also
-  -- makes two saves take turns.
-  lock table public.working_hours in access exclusive mode;
 
   stored_week := array(
     select row(working_hours.weekday, working_hours.starts_at, working_hours.ends_at)::text

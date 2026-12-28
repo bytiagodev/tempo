@@ -11,6 +11,7 @@ import {
   collideHoursSaves,
   findPhysiotherapistId,
   saveWhileBookingIsUnderWay,
+  writeWhileHoursAreBeingSaved,
 } from './support/database.js'
 import { findBusyFreeDay } from './support/hoursSite.js'
 import { removePatientsNamed } from './support/patientData.js'
@@ -38,13 +39,25 @@ test.afterEach(() => {
   removePatientsNamed(namePrefix)
 })
 
-function save(client, newPeriods) {
+function save(client, newPeriods, confirmed = []) {
   return client.rpc('save_working_hours', {
     target_physiotherapist_id: joanaId,
     known_periods: originalHours,
     new_periods: newPeriods,
-    confirmed_appointment_ids: [],
+    confirmed_appointment_ids: confirmed,
   })
+}
+
+async function affectedIds(newPeriods) {
+  const { data } = await save(admin, newPeriods)
+  restoreHours(joanaId, originalHours)
+  return (data.affected ?? []).map(({ id }) => id)
+}
+
+function withoutWeekdayOf(lisbonDay) {
+  return originalHours.filter(
+    ({ weekday }) => weekday !== lisbonWeekday(lisbonDay),
+  )
 }
 
 function withSundayPeriod(start, end) {
@@ -83,9 +96,7 @@ test('a booking under way is counted by a save that would leave it outside', asy
 }) => {
   const { choices, times } = await findBusyFreeDay(page, joanaId)
   const patient = inventPatient(`${namePrefix} Simultaneo`)
-  const withoutThatDay = originalHours.filter(
-    ({ weekday }) => weekday !== lisbonWeekday(choices.lisbonDay),
-  )
+  const withoutThatDay = withoutWeekdayOf(choices.lisbonDay)
 
   const [reference, reply] = await saveWhileBookingIsUnderWay(
     () => bookThroughApi({ ...choices, time: times[0] }, patient),
@@ -98,4 +109,21 @@ test('a booking under way is counted by a save that would leave it outside', asy
     patient.fullName,
   )
   expect(readHours(joanaId)).toEqual(originalHours)
+})
+
+test('a booking that starts while hours are saved reads the new ones', async ({
+  page,
+}) => {
+  const { choices, times } = await findBusyFreeDay(page, joanaId)
+  const patient = inventPatient(`${namePrefix} Atrasado`)
+  const withoutThatDay = withoutWeekdayOf(choices.lisbonDay)
+  const confirmed = await affectedIds(withoutThatDay)
+
+  const [reply, booking] = await writeWhileHoursAreBeingSaved(
+    () => save(admin, withoutThatDay, confirmed).then((result) => result),
+    () => bookThroughApi({ ...choices, time: times[0] }, patient),
+  )
+
+  expect(outcomeOf(reply)).toBe('saved')
+  expect(booking).toBe('slot_unavailable')
 })
