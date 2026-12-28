@@ -40,7 +40,7 @@ function AffectedWarning({ result, physiotherapistId, today }) {
             Se guardar, continuam marcadas. Cada uma abre na agenda, noutro
             separador.
           </p>
-          <ul className="mt-2">
+          <ul className="mt-2 space-y-2">
             {result.appointments.map((appointment) => (
               <AffectedAppointment
                 key={appointment.id}
