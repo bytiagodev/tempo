@@ -1,37 +1,12 @@
 import { useId } from 'react'
 import { FieldError } from '@/components/FieldError'
-import { Select } from '@/components/Select'
-import { maximumPeriodsPerDay, timeChoices } from '@/lib/workingHours'
+import { textButtonClasses } from '@/lib/buttonClasses'
+import { maximumPeriodsPerDay } from '@/lib/workingHours'
+import { TimeSelect } from '@/pages/backoffice/TimeSelect'
 import {
   addPeriodId,
   periodStartId,
 } from '@/pages/backoffice/workingHours/periodIds'
-
-const textButtonClasses =
-  'min-h-10 cursor-pointer rounded-control px-1 text-body-ui text-action-ink underline underline-offset-4 hover:decoration-3'
-
-function TimeSelect({ value, onChange, ...selectProps }) {
-  const choices = timeChoices.includes(value)
-    ? timeChoices
-    : [value, ...timeChoices]
-
-  return (
-    <div className="w-24 sm:w-28">
-      <Select
-        density="backoffice"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        {...selectProps}
-      >
-        {choices.map((time) => (
-          <option key={time} value={time}>
-            {time}
-          </option>
-        ))}
-      </Select>
-    </div>
-  )
-}
 
 function PeriodRow({ day, number, period, error, onChange, onRemove }) {
   const errorId = useId()

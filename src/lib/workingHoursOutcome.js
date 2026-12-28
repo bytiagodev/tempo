@@ -1,7 +1,9 @@
-import { isAccessError } from '@/lib/accessErrors'
+import {
+  failedSaveText,
+  readWarnedSaveOutcome,
+  warningTitle,
+} from '@/lib/warnedSaveOutcome'
 
-const failedText =
-  'Não foi possível guardar. Tente de novo: se já ficou guardado, não fica repetido.'
 const invalidText = 'Confirme os períodos de cada dia. Nada foi guardado.'
 
 const refusalTexts = {
@@ -15,46 +17,21 @@ const refusalTexts = {
   too_many_periods: invalidText,
 }
 
-export function readWorkingHoursOutcome(
-  { data, error },
-  confirmedAppointmentIds,
-) {
-  if (error) {
-    if (isAccessError(error)) return { outcome: 'access_refused' }
+const warningSentences = {
+  noneLeft:
+    'Já nenhuma consulta fica fora do novo horário. Nada foi guardado: guarde de novo.',
+  one: '1 consulta marcada fica fora do novo horário.',
+  several: (count) => `${count} consultas marcadas ficam fora do novo horário.`,
+}
 
-    return {
-      outcome: Object.hasOwn(refusalTexts, error.message)
-        ? error.message
-        : 'failed',
-    }
-  }
-
-  if (data.saved) return { outcome: 'saved' }
-
-  return {
-    outcome: 'affected',
-    appointments: data.affected,
-    changedSinceWarning: confirmedAppointmentIds.length > 0,
-  }
+export function readWorkingHoursOutcome(reply, confirmedAppointmentIds) {
+  return readWarnedSaveOutcome(reply, confirmedAppointmentIds, refusalTexts)
 }
 
 export function workingHoursRefusalText(outcome) {
-  return refusalTexts[outcome] ?? failedText
+  return refusalTexts[outcome] ?? failedSaveText
 }
 
-export function affectedWarningTitle({ appointments, changedSinceWarning }) {
-  const count = appointments.length
-
-  if (count === 0) {
-    return 'Já nenhuma consulta fica fora do novo horário. Nada foi guardado: guarde de novo.'
-  }
-
-  const counted =
-    count === 1
-      ? '1 consulta marcada fica fora do novo horário.'
-      : `${count} consultas marcadas ficam fora do novo horário.`
-
-  return changedSinceWarning
-    ? `As consultas afetadas mudaram e nada foi guardado. ${counted}`
-    : `${counted} Ainda nada foi guardado.`
+export function affectedWarningTitle(result) {
+  return warningTitle(result, warningSentences)
 }
