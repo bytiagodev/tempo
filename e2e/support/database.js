@@ -203,6 +203,10 @@ export function writeWhileAbsenceIsBeingSaved(sendSave, sendWrite) {
   return sendOneAfterTheOther('time_off', sendSave, sendWrite)
 }
 
+export function collideServiceSaves(saveCount, sendSaves) {
+  return collide('services', saveCount, sendSaves)
+}
+
 export function collideTimeOffSaves(saveCount, sendSaves) {
   return collide('time_off', saveCount, sendSaves)
 }
