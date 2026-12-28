@@ -139,6 +139,55 @@ test('removing a day warns about its appointments and closes it online', async (
   await expect(linkToDay(page, choices.lisbonDay)).toHaveCount(0)
 })
 
+function hoursIn(area) {
+  return area.locator('dl > div')
+}
+
+async function expectPublicHours(page, lines) {
+  const inner = { useInnerText: true }
+
+  await expect(hoursIn(page.getByRole('contentinfo'))).toHaveText(lines, inner)
+  await expect(
+    hoursIn(page.getByRole('region', { name: 'Como chegar' })),
+  ).toHaveText(
+    lines.map((line) => line.replace(/^(\D+?) (?=\d|Encerrado)/, '$1: ')),
+    inner,
+  )
+}
+
+test('a change of hours shows in the footer and on prices and contacts', async ({
+  page,
+  context,
+}) => {
+  const site = await context.newPage()
+  await site.goto('/precos-e-contactos')
+  await expectPublicHours(site, [
+    'Segunda a sexta 09:00–13:00 e 14:30–19:30',
+    'Sábado 09:00–13:00',
+    'Domingo Encerrado',
+  ])
+  await site
+    .getByRole('contentinfo')
+    .getByRole('link', { name: 'Início' })
+    .click()
+  await expect(site).toHaveURL('/')
+
+  await openHours(page)
+  await press(page, 'Adicionar período de domingo')
+  await press(page, 'Guardar horário')
+  await expect(page.getByText('Horário guardado.')).toBeVisible()
+
+  await site
+    .getByRole('contentinfo')
+    .getByRole('link', { name: 'Preços e contactos' })
+    .click()
+
+  await expectPublicHours(site, [
+    'Segunda a sexta 09:00–13:00 e 14:30–19:30',
+    'Sábado e domingo 09:00–13:00',
+  ])
+})
+
 test('a new period opens a closed day online', async ({ page }) => {
   const day = firstSundayWithoutAbsence()
   const choices = {
