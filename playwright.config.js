@@ -10,6 +10,7 @@ const desktopOnlySpecs = [
   'deskBookingRules.spec.js',
   'moveAppointmentRules.spec.js',
   'patientRules.spec.js',
+  'timeOffRules.spec.js',
   'workingHoursRules.spec.js',
 ]
 
@@ -51,6 +52,7 @@ export default defineConfig({
         'patientRecord.spec.js',
         'patientEditing.spec.js',
         'workingHours.spec.js',
+        'timeOff.spec.js',
       ],
     },
   ],
