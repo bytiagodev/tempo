@@ -9,7 +9,7 @@ export const takenTimeMessage = 'Esta hora já não está livre. Escolha outra.'
 export function inventPatient(fullName = 'Teste Automático') {
   return {
     fullName,
-    phone: `96${String(randomInt(10_000_000)).padStart(7, '0')}`,
+    phone: `92${String(randomInt(10_000_000)).padStart(7, '0')}`,
   }
 }
 
