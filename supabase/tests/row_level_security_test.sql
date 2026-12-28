@@ -104,10 +104,7 @@ select results_eq(
       ('time_off', 'INSERT'),
       ('time_off', 'SELECT'),
       ('time_off', 'UPDATE'),
-      ('working_hours', 'DELETE'),
-      ('working_hours', 'INSERT'),
-      ('working_hours', 'SELECT'),
-      ('working_hours', 'UPDATE')
+      ('working_hours', 'SELECT')
   $$,
   'signed-in users hold only the privileges some staff role needs'
 );
@@ -318,15 +315,19 @@ select results_eq(
 select throws_ok(
   $$ insert into public.working_hours (weekday, starts_at, ends_at) values (2, '09:00', '13:00') $$,
   '42501',
-  'new row violates row-level security policy for table "working_hours"',
+  'permission denied for table working_hours',
   'rececao cannot add working hours'
 );
-select is_empty(
-  $$ update public.working_hours set ends_at = '12:00' returning id $$,
+select throws_ok(
+  $$ update public.working_hours set ends_at = '12:00' $$,
+  '42501',
+  'permission denied for table working_hours',
   'rececao cannot change working hours'
 );
-select is_empty(
-  $$ delete from public.working_hours returning id $$,
+select throws_ok(
+  $$ delete from public.working_hours $$,
+  '42501',
+  'permission denied for table working_hours',
   'rececao cannot delete working hours'
 );
 
@@ -513,29 +514,30 @@ select throws_ok(
   'admin cannot change staff through the API'
 );
 
-select results_eq(
+select throws_ok(
   $$
     insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
     values ('00000000-0000-0000-0000-000000000701', 6, '09:00', '13:00')
-    returning weekday
   $$,
-  $$ values (6::smallint) $$,
-  'admin adds working hours'
+  '42501',
+  'permission denied for table working_hours',
+  'admin cannot add working hours directly'
 );
-select results_eq(
+select throws_ok(
   $$
     update public.working_hours
     set ends_at = '12:30'
     where id = '00000000-0000-0000-0000-000000000301'
-    returning ends_at
   $$,
-  $$ values ('12:30'::time) $$,
-  'admin changes working hours'
+  '42501',
+  'permission denied for table working_hours',
+  'admin cannot change working hours directly'
 );
-select results_eq(
-  $$ delete from public.working_hours where weekday = 6 returning weekday $$,
-  $$ values (6::smallint) $$,
-  'admin deletes working hours'
+select throws_ok(
+  $$ delete from public.working_hours $$,
+  '42501',
+  'permission denied for table working_hours',
+  'admin cannot delete working hours directly'
 );
 
 select results_eq(

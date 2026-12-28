@@ -7,7 +7,7 @@ import {
 } from './support/backofficeApi.js'
 
 const noRowsAffected = []
-const rowLevelSecurityViolation = '42501'
+const insufficientPrivilege = '42501'
 
 function readTable(table) {
   return selectRows(`select * from public.${table} order by id`)
@@ -17,6 +17,24 @@ function readProtectedTables() {
   return {
     services: readTable('services'),
     working_hours: readTable('working_hours'),
+  }
+}
+
+async function expectNoDirectWritesToWorkingHours(client) {
+  const writes = [
+    client
+      .from('working_hours')
+      .update({ ends_at: '23:00' })
+      .not('id', 'is', null),
+    client.from('working_hours').delete().not('id', 'is', null),
+    client
+      .from('working_hours')
+      .insert({ weekday: 6, starts_at: '09:00', ends_at: '10:00' }),
+  ]
+
+  for (const write of writes) {
+    const { error } = await write
+    expect(error?.code).toBe(insufficientPrivilege)
   }
 }
 
@@ -32,26 +50,16 @@ test('reception cannot change the services or the working hours', async () => {
   expect(serviceError).toBeNull()
   expect(changedServices).toEqual(noRowsAffected)
 
-  const { data: changedHours, error: hoursError } = await reception
-    .from('working_hours')
-    .update({ ends_at: '23:00' })
-    .not('id', 'is', null)
-    .select('id')
-  expect(hoursError).toBeNull()
-  expect(changedHours).toEqual(noRowsAffected)
+  await expectNoDirectWritesToWorkingHours(reception)
 
-  const { data: deletedHours, error: deleteError } = await reception
-    .from('working_hours')
-    .delete()
-    .not('id', 'is', null)
-    .select('id')
-  expect(deleteError).toBeNull()
-  expect(deletedHours).toEqual(noRowsAffected)
+  expect(readProtectedTables()).toEqual(before)
+})
 
-  const { error: insertError } = await reception
-    .from('working_hours')
-    .insert({ weekday: 6, starts_at: '09:00', ends_at: '10:00' })
-  expect(insertError?.code).toBe(rowLevelSecurityViolation)
+test('not even the admin writes the working hours directly', async () => {
+  const before = readProtectedTables()
+  const admin = await signInThroughApi(demoAccounts.admin)
+
+  await expectNoDirectWritesToWorkingHours(admin)
 
   expect(readProtectedTables()).toEqual(before)
 })
