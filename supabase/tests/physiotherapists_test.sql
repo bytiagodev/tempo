@@ -245,23 +245,24 @@ select throws_ok(
   'permission denied for table physiotherapists',
   'admin cannot delete a physiotherapist through the API'
 );
-select results_eq(
+select throws_ok(
   $$
     insert into public.working_hours (physiotherapist_id, weekday, starts_at, ends_at)
     values ('00000000-0000-0000-0000-000000000702', 2, '10:00', '12:00')
-    returning physiotherapist_id
   $$,
-  $$ values ('00000000-0000-0000-0000-000000000702'::uuid) $$,
-  'admin adds working hours for one physiotherapist'
+  '42501',
+  'permission denied for table working_hours',
+  'admin cannot add working hours directly through the API'
 );
+
+reset role;
+
 select throws_ok(
   $$ insert into public.working_hours (weekday, starts_at, ends_at) values (2, '14:00', '16:00') $$,
   '23502',
   'null value in column "physiotherapist_id" of relation "working_hours" violates not-null constraint',
-  'admin cannot add working hours without a physiotherapist'
+  'working hours cannot be added without a physiotherapist'
 );
-
-reset role;
 
 select is(
   (select count(*)::int from public.physiotherapists where active),
