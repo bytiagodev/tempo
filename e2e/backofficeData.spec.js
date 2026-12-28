@@ -6,7 +6,6 @@ import {
   signInThroughApi,
 } from './support/backofficeApi.js'
 
-const noRowsAffected = []
 const insufficientPrivilege = '42501'
 
 function readTable(table) {
@@ -26,6 +25,17 @@ async function expectRefused(writes) {
     const { error } = await write
     expect(error?.code).toBe(insufficientPrivilege)
   }
+}
+
+async function expectNoDirectWritesToServices(client) {
+  await expectRefused([
+    client.from('services').update({ active: false }).not('id', 'is', null),
+    client.from('services').update({ name: 'Outro' }).not('id', 'is', null),
+    client.from('services').delete().not('id', 'is', null),
+    client
+      .from('services')
+      .insert({ name: 'Outro', duration_minutes: 45, price_cents: 3500 }),
+  ])
 }
 
 async function expectNoDirectWritesToTimeOff(client) {
@@ -56,24 +66,18 @@ test('reception cannot change the services, the working hours or time off', asyn
   const before = readProtectedTables()
   const reception = await signInThroughApi(demoAccounts.reception)
 
-  const { data: changedServices, error: serviceError } = await reception
-    .from('services')
-    .update({ active: false })
-    .not('id', 'is', null)
-    .select('id')
-  expect(serviceError).toBeNull()
-  expect(changedServices).toEqual(noRowsAffected)
-
+  await expectNoDirectWritesToServices(reception)
   await expectNoDirectWritesToWorkingHours(reception)
   await expectNoDirectWritesToTimeOff(reception)
 
   expect(readProtectedTables()).toEqual(before)
 })
 
-test('not even the admin writes the working hours or time off directly', async () => {
+test('not even the admin writes the services, the working hours or time off directly', async () => {
   const before = readProtectedTables()
   const admin = await signInThroughApi(demoAccounts.admin)
 
+  await expectNoDirectWritesToServices(admin)
   await expectNoDirectWritesToWorkingHours(admin)
   await expectNoDirectWritesToTimeOff(admin)
 

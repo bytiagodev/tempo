@@ -107,11 +107,12 @@ select results_eq(
       ('physiotherapist_busy_intervals'),
       ('physiotherapist_open_intervals'),
       ('remove_time_off'),
+      ('save_service'),
       ('save_working_hours'),
       ('search_patients'),
       ('update_patient')
   $$,
-  'signed-in users execute the functions anon has, the two their policies need, the four of the agenda, the three of the patient list, the two that save a patient, the one that saves working hours and the two of time off'
+  'signed-in users execute the functions anon has, the two their policies need, the four of the agenda, the three of the patient list, the two that save a patient, the one that saves a service, the one that saves working hours and the two of time off'
 );
 
 set local role anon;
