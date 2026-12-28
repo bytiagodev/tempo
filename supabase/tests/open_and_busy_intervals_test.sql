@@ -79,10 +79,11 @@ select results_eq(
   $$
     values
       ('book_with_physiotherapist'),
+      ('clinic_opening_hours'),
       ('physiotherapist_busy_intervals'),
       ('physiotherapist_open_intervals')
   $$,
-  'anon executes no function in public but the two interval functions and the one that books'
+  'anon executes no function in public but the two interval functions, the one that books and the one that reads the opening hours'
 );
 select results_eq(
   $$
@@ -97,6 +98,7 @@ select results_eq(
       ('book_from_desk'),
       ('book_with_physiotherapist'),
       ('change_appointment_status'),
+      ('clinic_opening_hours'),
       ('create_patient'),
       ('current_staff_role'),
       ('list_patients'),
