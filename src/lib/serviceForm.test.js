@@ -107,7 +107,7 @@ describe('isLastBookableService', () => {
 describe('turningOffWarning', () => {
   it('names booking and the desk for a service booked online', () => {
     expect(turningOffWarning({ bookable_online: true })).toBe(
-      'Ao guardar, deixa de aparecer na página de preços, no início, na marcação online e na receção. As consultas já marcadas mantêm-se.',
+      'Ao guardar, deixa de aparecer na página de preços, na página inicial, na marcação online e na receção. As consultas já marcadas mantêm-se.',
     )
   })
 

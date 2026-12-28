@@ -71,7 +71,7 @@ export function isLastBookableService(service, services) {
 
 export function turningOffWarning(service) {
   const places = service.bookable_online
-    ? 'na página de preços, no início, na marcação online e na receção'
+    ? 'na página de preços, na página inicial, na marcação online e na receção'
     : 'na página de preços'
 
   return `Ao guardar, deixa de aparecer ${places}. As consultas já marcadas mantêm-se.`
