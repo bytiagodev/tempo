@@ -10,6 +10,7 @@ import {
   createPatientDetailsLoader,
   createPatientRecordLoader,
 } from '@/lib/patientRecordLoader'
+import { createServicesLoader } from '@/lib/servicesLoader'
 import { createTimeOffLoader } from '@/lib/timeOffLoader'
 import { createWorkingHoursLoader } from '@/lib/workingHoursLoader'
 import { BackofficeFallback } from '@/pages/backoffice/BackofficeFallback'
@@ -135,6 +136,7 @@ export function createBackofficeRoutes(
     async () => [],
     async () => [],
   ),
+  loadServices = createServicesLoader(async () => []),
 ) {
   return {
     path: '/gestao',
@@ -179,7 +181,7 @@ export function createBackofficeRoutes(
         loadTimeOffPage,
         loadTimeOff,
       ),
-      adminOnlyRoute('servicos', 'servicos', loadServicesPage),
+      adminOnlyRoute('servicos', 'servicos', loadServicesPage, loadServices),
       pageRoute({ path: '*' }, loadNotFoundPage),
     ],
   }

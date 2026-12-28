@@ -6,6 +6,19 @@ const priceListColumns =
 const bookingChoiceColumns =
   'id, name, description, duration_minutes, price_cents'
 
+const editorColumns =
+  'id, name, description, duration_minutes, session_count, price_cents, bookable_online, active'
+
+export async function fetchEveryService() {
+  const { data, error } = await supabase
+    .from('services')
+    .select(editorColumns)
+    .order('sort_order')
+
+  if (error) throw error
+  return data
+}
+
 export async function fetchActiveServices() {
   const { data, error } = await supabase
     .from('services')
