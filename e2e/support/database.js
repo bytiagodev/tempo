@@ -195,6 +195,10 @@ export function saveWhileBookingIsUnderWay(sendBooking, sendSave) {
   return sendOneAfterTheOther('appointments', sendBooking, sendSave)
 }
 
+export function writeWhileHoursAreBeingSaved(sendSave, sendWrite) {
+  return sendOneAfterTheOther('working_hours', sendSave, sendWrite)
+}
+
 export function writeWhileAbsenceIsBeingSaved(sendSave, sendWrite) {
   return sendOneAfterTheOther('time_off', sendSave, sendWrite)
 }
