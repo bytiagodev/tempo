@@ -163,3 +163,30 @@ export function collideBookings(bookingCount, sendBookings) {
 export function collidePatientWrites(writerCount, sendWrites) {
   return collide('patients', writerCount, sendWrites)
 }
+
+export function collideHoursSaves(saveCount, sendSaves) {
+  return collide('working_hours', saveCount, sendSaves)
+}
+
+function expectBlockedSessions(sessionCount) {
+  return expect
+    .poll(countBlockedSessions, { intervals: [50] })
+    .toBe(sessionCount)
+}
+
+export async function saveWhileBookingIsUnderWay(sendBooking, sendSave) {
+  const unblock = await blockWritesTo('appointments')
+  let booking
+  let save
+
+  try {
+    booking = sendBooking()
+    await expectBlockedSessions(1)
+    save = sendSave()
+    await expectBlockedSessions(2)
+  } finally {
+    await unblock()
+  }
+
+  return Promise.all([booking, save])
+}
