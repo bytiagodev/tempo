@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { toOpeningHours } from '@/lib/openingHours'
+import { demoHours } from '@/lib/openingHours.fixture'
 import {
   buildOpeningHoursSpecifications,
   buildPhysiotherapyJsonLd,
@@ -14,7 +16,7 @@ const weekdaysFromMondayToFriday = [
 
 describe('buildOpeningHoursSpecifications', () => {
   it('writes one entry per open period, with padded times', () => {
-    const specifications = buildOpeningHoursSpecifications()
+    const specifications = buildOpeningHoursSpecifications(demoHours)
 
     expect(specifications).toEqual([
       {
@@ -39,9 +41,13 @@ describe('buildOpeningHoursSpecifications', () => {
   })
 
   it('leaves out days without periods', () => {
-    const specifications = buildOpeningHoursSpecifications()
+    const specifications = buildOpeningHoursSpecifications(demoHours)
 
     expect(JSON.stringify(specifications)).not.toContain('Sunday')
+  })
+
+  it('writes no entry for a clinic that is closed every day', () => {
+    expect(buildOpeningHoursSpecifications(toOpeningHours([]))).toEqual([])
   })
 })
 
@@ -97,8 +103,14 @@ describe('buildPhysiotherapyJsonLd', () => {
     )
   })
 
+  it('leaves the opening hours out when they are not known', () => {
+    expect(buildPhysiotherapyJsonLd()).not.toHaveProperty(
+      'openingHoursSpecification',
+    )
+  })
+
   it('has no person, image, rating, coordinates or insurer', () => {
-    const keys = Object.keys(buildPhysiotherapyJsonLd())
+    const keys = Object.keys(buildPhysiotherapyJsonLd(demoHours))
 
     expect(keys).toEqual([
       '@context',

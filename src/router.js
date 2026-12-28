@@ -26,7 +26,13 @@ import {
   searchPatients,
 } from '@/lib/deskBookingRequest'
 import { fetchHomeData } from '@/lib/homeData'
+import { OpeningHoursRoute } from '@/components/OpeningHoursRoute'
 import { giveCurrentHistoryEntryAKey } from '@/lib/historyEntryKey'
+import { fetchOpeningHourRows } from '@/lib/openingHoursData'
+import {
+  createOpeningHoursLoader,
+  openingHoursPath,
+} from '@/lib/openingHoursLoader'
 import { loadNeededRoutes } from '@/lib/loadNeededRoutes'
 import { patientListRequestPath } from '@/lib/patientList'
 import { createPatientListAction } from '@/lib/patientListAction'
@@ -145,31 +151,42 @@ export const router = createBrowserRouter(
       ErrorBoundary: ErrorPage,
       children: [
         {
-          Component: PublicLayout,
+          Component: OpeningHoursRoute,
           children: [
-            { index: true, Component: HomePage, loader: loadHome },
             {
-              path: 'lesoes-desportivas',
-              Component: SportsInjuriesPage,
-              loader: loadSportsInjuries,
+              Component: PublicLayout,
+              children: [
+                { index: true, Component: HomePage, loader: loadHome },
+                {
+                  path: 'lesoes-desportivas',
+                  Component: SportsInjuriesPage,
+                  loader: loadSportsInjuries,
+                },
+                { path: 'dor-cronica', Component: ChronicPainPage },
+                { path: 'a-clinica', Component: ClinicPage },
+                { path: 'a-joana', loader: redirectToClinicPage },
+                {
+                  path: 'precos-e-contactos',
+                  Component: PricesContactPage,
+                  HydrateFallback: PricesContactFallback,
+                  loader: loadPrices,
+                },
+                {
+                  path: 'marcar',
+                  HydrateFallback: BookingFallback,
+                  lazy: loadBookingRoute,
+                },
+                { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
+                { path: '*', Component: NotFoundPage },
+              ],
             },
-            { path: 'dor-cronica', Component: ChronicPainPage },
-            { path: 'a-clinica', Component: ClinicPage },
-            { path: 'a-joana', loader: redirectToClinicPage },
-            {
-              path: 'precos-e-contactos',
-              Component: PricesContactPage,
-              HydrateFallback: PricesContactFallback,
-              loader: loadPrices,
-            },
-            {
-              path: 'marcar',
-              HydrateFallback: BookingFallback,
-              lazy: loadBookingRoute,
-            },
-            { path: 'marcar/confirmada', lazy: loadConfirmationRoute },
-            { path: '*', Component: NotFoundPage },
+            { path: '/design-system', lazy: loadDesignSystemPage },
           ],
+        },
+        {
+          path: openingHoursPath,
+          loader: createOpeningHoursLoader(fetchOpeningHourRows),
+          shouldRevalidate: () => false,
         },
         createBackofficeRoutes(
           readStaffSession,
@@ -260,7 +277,6 @@ export const router = createBrowserRouter(
           loader: loadDeskBooking,
           shouldRevalidate: () => false,
         },
-        { path: '/design-system', lazy: loadDesignSystemPage },
       ],
     },
   ],
