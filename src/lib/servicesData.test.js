@@ -3,6 +3,7 @@ import {
   fetchActiveServices,
   fetchBookableServices,
   fetchDeskServices,
+  fetchEveryService,
 } from '@/lib/servicesData'
 import { supabase } from '@/lib/supabase'
 
@@ -48,6 +49,28 @@ describe('fetchActiveServices', () => {
     mockQuery({ data: null, error })
 
     await expect(fetchActiveServices()).rejects.toBe(error)
+  })
+})
+
+describe('fetchEveryService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('asks for every service, off ones too, in display order', async () => {
+    const services = [{ id: 'a' }]
+    const query = mockQuery({ data: services, error: null })
+
+    await expect(fetchEveryService()).resolves.toBe(services)
+    expect(query.eq).not.toHaveBeenCalled()
+    expect(query.order).toHaveBeenCalledWith('sort_order')
+  })
+
+  it('throws the Supabase error', async () => {
+    const error = new Error('relation does not exist')
+    mockQuery({ data: null, error })
+
+    await expect(fetchEveryService()).rejects.toBe(error)
   })
 })
 

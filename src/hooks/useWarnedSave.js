@@ -1,9 +1,6 @@
 import { useState } from 'react'
-import { useBlocker, useFetcher } from 'react-router'
-import { signInPath } from '@/lib/returnAddress'
-import { signOutPath } from '@/lib/signOutAction'
-
-const pathsNeverHeldBack = [signInPath, signOutPath]
+import { useFetcher } from 'react-router'
+import { useHeldNavigation } from '@/hooks/useHeldNavigation'
 
 function warnedAppointmentIds(result) {
   return result?.outcome === 'affected'
@@ -19,13 +16,7 @@ export function useWarnedSave(savePath) {
   const shownResult =
     isSending || result === dismissedResult ? undefined : result
 
-  useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isSending &&
-      (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search) &&
-      !pathsNeverHeldBack.includes(nextLocation.pathname),
-  )
+  useHeldNavigation(isSending)
 
   function send(details) {
     fetcher.submit(

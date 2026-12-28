@@ -71,7 +71,10 @@ import {
 } from '@/lib/timeOffData'
 import { createTimeOffLoader } from '@/lib/timeOffLoader'
 import { addTimeOff, removeTimeOff } from '@/lib/timeOffRequest'
-import { fetchActiveServices } from '@/lib/servicesData'
+import { createServiceSaveAction, serviceSavePath } from '@/lib/serviceAction'
+import { saveService } from '@/lib/serviceRequest'
+import { fetchActiveServices, fetchEveryService } from '@/lib/servicesData'
+import { createServicesLoader } from '@/lib/servicesLoader'
 import {
   PricesContactFallback,
   PricesContactPage,
@@ -185,6 +188,7 @@ export const router = createBrowserRouter(
             fetchEveryPhysiotherapist,
             fetchTimeOffEndingAfter,
           ),
+          createServicesLoader(fetchEveryService),
         ),
         {
           path: '/gestao/entrar',
@@ -225,6 +229,11 @@ export const router = createBrowserRouter(
           path: workingHoursSavePath,
           loader: goToAgenda,
           action: createWorkingHoursSaveAction(saveWorkingHours),
+        },
+        {
+          path: serviceSavePath,
+          loader: goToAgenda,
+          action: createServiceSaveAction(saveService),
         },
         {
           path: addTimeOffPath,
