@@ -48,7 +48,7 @@ function TimesFailure({ availability }) {
 }
 
 function Times({ availability, times, today, chosenSlot, onChoose }) {
-  if (availability.status === 'loading') return <p>A carregar as horas.</p>
+  if (availability.status === 'loading') return null
   if (availability.status === 'failed') {
     return <TimesFailure availability={availability} />
   }
@@ -94,6 +94,9 @@ export function TimeSection({
       <p role="status" className="font-bold text-danger empty:hidden">
         {lostSlot &&
           `A hora escolhida (${formatLisbonTime(lostSlot)}) não está livre. Escolha outra.`}
+      </p>
+      <p role="status" className="empty:sr-only">
+        {availability.status === 'loading' && 'A carregar as horas.'}
       </p>
       <div aria-busy={availability.isLoading}>
         <Times

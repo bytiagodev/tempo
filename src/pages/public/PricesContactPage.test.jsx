@@ -110,4 +110,14 @@ describe('PricesContactPage', () => {
     ).toBeVisible()
     expect(screen.getByRole('heading', { name: 'Como chegar' })).toBeVisible()
   })
+
+  it('explains why the price list is empty when there are no active services', async () => {
+    await renderPage({ services: [] })
+
+    expect(screen.getByText('Não há serviços ativos.')).toBeVisible()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Seguro de saúde' }),
+    ).toBeVisible()
+  })
 })

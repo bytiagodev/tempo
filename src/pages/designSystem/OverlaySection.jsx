@@ -9,8 +9,8 @@ export function OverlaySection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [toast, setToast] = useState(null)
 
-  function showToast(variant, message) {
-    setToast({ variant, message })
+  function showToast(event, variant, message) {
+    setToast({ variant, message, trigger: event.currentTarget })
   }
 
   return (
@@ -26,20 +26,28 @@ export function OverlaySection() {
         <ShowcaseGroup title="Aviso">
           <div className="flex flex-wrap gap-3">
             <Button
-              onClick={() => showToast('success', 'Alterações guardadas.')}
+              onClick={(event) =>
+                showToast(event, 'success', 'Alterações guardadas.')
+              }
             >
               Mostrar sucesso
             </Button>
             <Button
               variant="secondary"
-              onClick={() => showToast('info', 'Tem um lembrete para amanhã.')}
+              onClick={(event) =>
+                showToast(event, 'info', 'Tem um lembrete para amanhã.')
+              }
             >
               Mostrar informação
             </Button>
             <Button
               variant="secondary"
-              onClick={() =>
-                showToast('error', 'Não foi possível guardar. Tente novamente.')
+              onClick={(event) =>
+                showToast(
+                  event,
+                  'error',
+                  'Não foi possível guardar. Tente novamente.',
+                )
               }
             >
               Mostrar erro
@@ -65,6 +73,7 @@ export function OverlaySection() {
         message={toast?.message ?? null}
         variant={toast?.variant}
         onDismiss={() => setToast(null)}
+        returnFocusTo={toast?.trigger}
       />
     </Section>
   )
