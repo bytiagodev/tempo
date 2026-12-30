@@ -47,7 +47,7 @@ export function PricesContactPage() {
     <>
       <PageMetadata
         title={buildPageTitle(pricesContactPage.label)}
-        description="Preços da avaliação inicial, das sessões e do pack de 10 sessões, com as formas de pagamento, seguros, como chegar e horário."
+        description="Preços de fisioterapia nos Carvalhos, formas de pagamento, seguros, horário e como chegar à clínica."
         path={pricesContactPage.path}
       />
       <PricesOpening services={services} />

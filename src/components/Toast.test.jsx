@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -51,6 +51,39 @@ describe('Toast', () => {
     act(() => vi.advanceTimersByTime(5000))
 
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('keeps a timed message open while its close button has focus', () => {
+    vi.useFakeTimers()
+    render(<button type="button">Mostrar aviso</button>)
+    const trigger = screen.getByRole('button', { name: 'Mostrar aviso' })
+    render(
+      <DismissibleToast hideAfterMilliseconds={5000} returnFocusTo={trigger} />,
+    )
+
+    const close = screen.getByRole('button', { name: 'Fechar' })
+    act(() => close.focus())
+    act(() => vi.advanceTimersByTime(6000))
+    expect(close).toHaveFocus()
+    expect(screen.getByRole('status')).toHaveTextContent('Consulta marcada.')
+
+    fireEvent.click(close)
+    expect(trigger).toHaveFocus()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('restarts its dismissal timer when the pointer leaves', () => {
+    vi.useFakeTimers()
+    render(<DismissibleToast hideAfterMilliseconds={5000} />)
+    const close = screen.getByRole('button', { name: 'Fechar' })
+
+    fireEvent.mouseEnter(close)
+    act(() => vi.advanceTimersByTime(6000))
+    expect(close).toBeVisible()
+
+    fireEvent.mouseLeave(close)
+    act(() => vi.advanceTimersByTime(5000))
+    expect(close).not.toBeInTheDocument()
   })
 
   it('never hides an error by itself', () => {

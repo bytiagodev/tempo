@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Button } from '@/components/Button'
 import { classNames } from '@/lib/classNames'
 
@@ -14,9 +14,14 @@ export function Toast({
   onDismiss,
   hideAfterMilliseconds,
   density = 'public',
+  returnFocusTo,
 }) {
+  const [hasFocus, setHasFocus] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
   const isError = variant === 'error'
-  const hidesItself = Boolean(message && hideAfterMilliseconds && !isError)
+  const hidesItself = Boolean(
+    message && hideAfterMilliseconds && !isError && !hasFocus && !isHovered,
+  )
   const dismiss = useEffectEvent(() => onDismiss())
 
   useEffect(() => {
@@ -25,9 +30,23 @@ export function Toast({
     return () => clearTimeout(timer)
   }, [hidesItself, hideAfterMilliseconds, message])
 
+  function close() {
+    onDismiss()
+    if (hasFocus) returnFocusTo?.focus()
+    setHasFocus(false)
+    setIsHovered(false)
+  }
+
   return (
     <div className="fixed inset-x-4 bottom-4 z-50 sm:left-auto sm:w-96">
       <div
+        onFocus={() => setHasFocus(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setHasFocus(false)
+        }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         className={
           message
             ? classNames(
@@ -42,7 +61,7 @@ export function Toast({
           <p role="alert">{isError && message}</p>
         </div>
         {message && (
-          <Button variant="secondary" density={density} onClick={onDismiss}>
+          <Button variant="secondary" density={density} onClick={close}>
             Fechar
           </Button>
         )}

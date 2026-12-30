@@ -12,7 +12,11 @@ export function PricesOpening({ services }) {
           {pricesContactPage.label}
         </h1>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          {services ? <PriceList services={services} /> : <PricesUnavailable />}
+          {services === null && <PricesUnavailable />}
+          {services?.length === 0 && (
+            <p className="text-lead">Não há serviços ativos.</p>
+          )}
+          {services?.length > 0 && <PriceList services={services} />}
         </div>
         <div className="lg:col-start-1 lg:row-start-2 lg:self-end">
           <p className="mb-6 max-w-reading text-lead">

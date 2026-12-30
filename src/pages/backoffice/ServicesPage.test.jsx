@@ -100,6 +100,13 @@ async function typePrice(price, text) {
 }
 
 describe('the services page', () => {
+  it('shows an empty state when no services have been registered', async () => {
+    openPage({ services: [] })
+
+    expect(await screen.findByText('Não há serviços registados.')).toBeVisible()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
   it('lists every service with its texts locked, in the order given', async () => {
     openPage({ services: [assessment, session, { ...pack, active: false }] })
 
@@ -211,8 +218,10 @@ describe('the services page', () => {
     await typePrice(changed.price, '50')
     await userEvent.click(changed.save)
 
-    expect(await changed.item.findByRole('alert')).toHaveTextContent(
-      'Este serviço foi alterado entretanto por outra pessoa e nada foi guardado.',
+    await waitFor(() =>
+      expect(changed.item.getByRole('alert')).toHaveTextContent(
+        'Este serviço foi alterado entretanto por outra pessoa e nada foi guardado.',
+      ),
     )
     expect(changed.price).toHaveValue('50')
 
