@@ -59,17 +59,30 @@ describe('HomePage', () => {
   it('shows the next free time and links to that choice', async () => {
     await renderHomePage(Promise.resolve(availableHomeData))
 
-    expect(
-      await screen.findByRole('link', { name: 'Próxima vaga terça, 10:30' }),
-    ).toHaveAttribute('href', availableHomeData.firstVisit.freeTimes[0].path)
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: 'Fisioterapia nos Carvalhos',
+    })
+    const hero = within(heading.closest('section'))
+    const nextFreeTime = await hero.findByRole('link', {
+      name: 'Próxima vaga terça, 10:30',
+    })
+
+    expect(nextFreeTime).toHaveAttribute(
+      'href',
+      availableHomeData.firstVisit.freeTimes[0].path,
+    )
+    expect(hero.getByText('Avaliação inicial')).toBeVisible()
+    expect(hero.getByText(/60 min, 45\s€/)).toBeVisible()
   })
 
-  it('appears before the free times arrive, with a way to see them', async () => {
+  it('offers booking before the assessment price and free times arrive', async () => {
     await renderHomePage(new Promise(() => {}))
 
     expect(
-      screen.getByRole('link', { name: 'Marcação online Ver horários livres' }),
+      screen.getByRole('link', { name: 'Marcar consulta' }),
     ).toHaveAttribute('href', '/marcar')
+    expect(screen.queryByText('Avaliação inicial')).not.toBeInTheDocument()
     expect(screen.queryByText(/vaga/i)).not.toBeInTheDocument()
   })
 

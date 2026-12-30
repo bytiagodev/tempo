@@ -12,21 +12,19 @@ export function ComingWithFamily() {
       <div className="grid gap-x-16 gap-y-12 text-lead lg:grid-cols-[7fr_5fr]">
         <div className="flex flex-col gap-12">
           <MainAnswer title="Pode acompanhar a sessão">
-            Basta que a sua mãe ou o seu pai queira.
+            Se a sua mãe ou o seu pai quiser, pode ficar na sala.
           </MainAnswer>
           <MainAnswer title="Pode ser sempre a mesma pessoa">
             Ao marcar, escolha quem já acompanha a sua mãe ou o seu pai.
           </MainAnswer>
         </div>
         <div className="flex flex-col gap-8">
-          <PracticalAnswer title="Quantas vezes por semana">
-            Combina-se depois da avaliação, de acordo com os dias e as horas que
-            dão jeito, e pode mudar com o tempo.
+          <PracticalAnswer title="Frequência das sessões">
+            Combinamos a frequência na avaliação e ajustamo-la se for preciso.
           </PracticalAnswer>
           <PracticalAnswer title="Seguro">
-            A Tempo não tem acordos com seguradoras. Paga-se a sessão e
-            recebe-se uma fatura-recibo. Pergunte à seguradora se há reembolso e
-            o que é preciso entregar, de preferência antes da primeira sessão.
+            A Tempo não tem acordos com seguradoras. Paga a sessão e recebe uma
+            fatura-recibo. Confirme com a seguradora se há reembolso.
           </PracticalAnswer>
           <PracticalAnswer title="Como chegar">
             {practice.gettingThere}

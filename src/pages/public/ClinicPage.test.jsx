@@ -67,9 +67,7 @@ describe('ClinicPage', () => {
       }),
     ).toBeVisible()
     expect(
-      screen.getByText(
-        'Ao marcar, pode escolher quem fez a avaliação. As dúvidas que surgem pelo caminho vão para quem já conhece o caso.',
-      ),
+      screen.getByText('Ao marcar, pode escolher quem fez a avaliação.'),
     ).toBeVisible()
   })
 

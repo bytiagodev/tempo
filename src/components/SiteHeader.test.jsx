@@ -55,8 +55,16 @@ describe('SiteHeader', () => {
     ).toHaveLength(2)
   })
 
-  it('offers booking as a link', () => {
+  it('uses the homepage hero for the booking link', () => {
     renderHeader()
+
+    expect(
+      screen.queryByRole('link', { name: 'Marcar' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('offers booking as a link on other pages', () => {
+    renderHeader('/dor-cronica')
 
     expect(screen.getByRole('link', { name: 'Marcar' })).toHaveAttribute(
       'href',

@@ -37,9 +37,8 @@ function PriceListItem({ service, packComparison }) {
       </p>
       {packComparison && (
         <p className="max-w-reading">
-          Fica a {formatPrice(packComparison.sessionPriceCents)} por sessão:
-          menos {formatPrice(packComparison.savingCents)} do que pagar uma a
-          uma.
+          {formatPrice(packComparison.sessionPriceCents)} por sessão. Poupa{' '}
+          {formatPrice(packComparison.savingCents)}.
         </p>
       )}
     </li>

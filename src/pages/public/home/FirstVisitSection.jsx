@@ -4,19 +4,18 @@ import { homePhotos } from '@/lib/homePhotos'
 
 const firstVisitSteps = [
   {
-    title: 'Conversamos',
+    title: 'Ouvimos',
     description:
-      'O que se passa, desde quando, e o que gostava de voltar a fazer.',
+      'Perguntamos o que dói, há quanto tempo e o que gostava de voltar a fazer.',
   },
   {
     title: 'Medimos o movimento',
-    description:
-      'Com um goniómetro: dois braços num eixo, que mostram até onde a articulação abre.',
+    description: 'Vemos até onde consegue mover a zona que dói.',
   },
   {
     title: 'Combinamos o plano',
     description:
-      'Explicamos o que encontrámos, em palavras simples, e decidimos consigo os próximos passos.',
+      'Explicamos o que encontrámos e combinamos consigo os próximos passos.',
   },
 ]
 
@@ -39,7 +38,7 @@ export function FirstVisitSection() {
             id="primeira-consulta"
             className="mb-10 font-display text-heading-2"
           >
-            Como corre a primeira consulta
+            A primeira consulta
           </h2>
           <ol className="flex flex-col gap-8">
             {firstVisitSteps.map(({ title, description }) => (

@@ -1,4 +1,3 @@
-import { PhoneLink } from '@/components/PhoneLink'
 import { Section } from '@/components/Section'
 
 const everydayMoments = [
@@ -19,17 +18,13 @@ const everydayMoments = [
     moment: 'Na cadeira',
     description: 'Levantar-se, ou sair do carro, demora mais do que antes.',
   },
-  {
-    moment: 'Há meses',
-    description: 'As costas doem, uns dias mais, outros menos.',
-  },
 ]
 
 export function EverydayPain() {
   return (
     <Section aria-labelledby="dor-no-dia-a-dia">
       <h2 id="dor-no-dia-a-dia" className="mb-10 text-heading-3 md:mb-12">
-        Quando pode valer a pena vir
+        A dor no dia a dia
       </h2>
       <dl className="flex flex-col gap-7 md:gap-8">
         {everydayMoments.map(({ moment, description }) => (
@@ -42,9 +37,6 @@ export function EverydayPain() {
           </div>
         ))}
       </dl>
-      <p className="mt-12 text-lead">
-        O que se passa é diferente? <PhoneLink startsSentence /> e pergunte.
-      </p>
     </Section>
   )
 }
