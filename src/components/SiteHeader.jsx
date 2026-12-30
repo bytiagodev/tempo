@@ -1,4 +1,4 @@
-import { Link as RouterLink } from 'react-router'
+import { Link as RouterLink, useMatch } from 'react-router'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Container } from '@/components/Container'
 import { Logo } from '@/components/Logo'
@@ -7,6 +7,8 @@ import { PageNavLink } from '@/components/PageNavLink'
 import { bookingPage, homePage, mainPages } from '@/lib/publicPages'
 
 export function SiteHeader() {
+  const isHome = useMatch(homePage.path)
+
   return (
     <header className="bg-surface">
       <Container className="flex flex-wrap items-center justify-between gap-2 py-3 lg:py-4">
@@ -26,9 +28,11 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <ButtonLink to={bookingPage.path} density="compact">
-            {bookingPage.label}
-          </ButtonLink>
+          {!isHome && (
+            <ButtonLink to={bookingPage.path} density="compact">
+              {bookingPage.label}
+            </ButtonLink>
+          )}
           <MobileMenu />
         </div>
       </Container>

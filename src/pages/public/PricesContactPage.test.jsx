@@ -50,7 +50,7 @@ describe('PricesContactPage', () => {
     expect(assessment).toHaveTextContent(/Avaliação inicial.*45\s€.*60 min/)
     expect(session).toHaveTextContent(/Sessão de fisioterapia.*35\s€.*45 min/)
     expect(pack).toHaveTextContent(/320\s€.*10 sessões de 45 min/)
-    expect(pack).toHaveTextContent(/32\s€ por sessão: menos 30\s€/)
+    expect(pack).toHaveTextContent(/32\s€ por sessão\. Poupa 30\s€\./)
   })
 
   it('asks nothing about a pack that is turned off', async () => {

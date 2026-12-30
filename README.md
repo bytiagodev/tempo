@@ -4,7 +4,8 @@ Website, online booking and clinic backoffice for a small physiotherapy practice
 
 The practice is fictional. This is a portfolio project, built the way an agency would build it for a real client.
 
-**Status:** in development. The live demo will be at [tempo.bytiago.com](https://tempo.bytiago.com).
+- [Clinic website and online booking](https://tempo.bytiago.com/)
+- [Backoffice demo](https://tempo.bytiago.com/demo) with one-click sign-in as the receptionist or clinic administrator
 
 ## Stack
 

@@ -6,12 +6,11 @@ import { clinicPage } from '@/lib/publicPages'
 export function ClinicOpening() {
   return (
     <>
-      <section className="field-accent">
+      <section className="border-t border-border">
         <Container className="grid items-end gap-x-16 gap-y-6 pt-8 pb-10 lg:grid-cols-[7fr_5fr] lg:pt-14 lg:pb-14">
           <h1 className="font-display text-heading-1">{clinicPage.label}</h1>
           <p className="max-w-reading text-lead">
-            Fisioterapia nos Carvalhos, em Vila Nova de Gaia. Cada consulta
-            começa por ver como a pessoa se mexe.
+            Fisioterapia nos Carvalhos, em Vila Nova de Gaia.
           </p>
         </Container>
       </section>
