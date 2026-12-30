@@ -1,6 +1,6 @@
-# Tempo Fisioterapia
+![Tempo’s bent-leg mark alongside a physiotherapist assessing a patient’s knee](docs/tempo-banner.jpg)
 
-![Tempo Fisioterapia wordmark on tape pink and aubergine](docs/tempo-banner.png)
+# Tempo Fisioterapia
 
 A Portuguese clinic website with online booking and a staff backoffice. The clinic and demo data are fictional.
 
