@@ -70,21 +70,28 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: supabase/setup-cli@v3
-      - run: supabase start -x studio,imgproxy,mailpit,realtime,storage-api,postgres-meta,edge-runtime,logflare,vector,supavisor
+      - name: Start local Supabase
+        run: |
+          if ! supabase start -x studio,imgproxy,mailpit,realtime,storage-api,postgres-meta,edge-runtime,logflare,vector,supavisor > /dev/null 2>&1; then
+            echo "::error::Could not start local Supabase."
+            exit 1
+          fi
       - name: Create the demo users on the local stack
         run: |
+          umask 077
           supabase status -o env > "$RUNNER_TEMP/local.env"
           set -a
           . "$RUNNER_TEMP/local.env"
           set +a
           export SUPABASE_URL="$API_URL"
           export SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          printf '::add-mask::%s\n' "$SUPABASE_SECRET_KEY"
+          printf '::add-mask::%s\n' "${PUBLISHABLE_KEY:-$ANON_KEY}"
           npm run --silent demo-users
       - run: npx playwright install --with-deps chromium webkit
         timeout-minutes: 5
       - name: Run the end to end tests against the local stack
         run: |
-          supabase status -o env > "$RUNNER_TEMP/local.env"
           set -a
           . "$RUNNER_TEMP/local.env"
           set +a
@@ -109,16 +116,23 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: supabase/setup-cli@v3
-      - run: supabase start -x studio,imgproxy,realtime,storage-api,postgres-meta,edge-runtime,logflare,vector,supavisor
+      - name: Start local Supabase
+        run: |
+          if ! supabase start -x studio,imgproxy,realtime,storage-api,postgres-meta,edge-runtime,logflare,vector,supavisor > /dev/null 2>&1; then
+            echo "::error::Could not start local Supabase."
+            exit 1
+          fi
       - name: Create the demo users twice and check the staff rows
         run: |
+          umask 077
           supabase status -o env > "$RUNNER_TEMP/local.env"
-          cut -d= -f1 "$RUNNER_TEMP/local.env"
           set -a
           . "$RUNNER_TEMP/local.env"
           set +a
           export SUPABASE_URL="$API_URL"
           export SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          printf '::add-mask::%s\n' "$SUPABASE_SECRET_KEY"
+          printf '::add-mask::%s\n' "${PUBLISHABLE_KEY:-$ANON_KEY}"
           npm run --silent demo-users
           second_run="$(npm run --silent demo-users)"
           echo "$second_run"
