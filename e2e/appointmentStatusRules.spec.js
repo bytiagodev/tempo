@@ -3,6 +3,7 @@ import { demoAccounts } from '../src/lib/demoAccounts.js'
 import { addAppointment, removeAgendaData } from './support/agendaData.js'
 import { signInThroughApi } from './support/backofficeApi.js'
 import { bookThroughApi } from './support/bookingApi.js'
+import { inventPatient } from './support/bookingSite.js'
 import {
   collideBookings,
   countAppointmentsAt,
@@ -71,6 +72,7 @@ async function undoCancellation(client, patientName) {
 
 test('undoing a cancellation while the time is booked online ends with one of them', async () => {
   const freeTime = findFreeTime()
+  const onlinePatient = inventPatient(patients.online)
   addCancelled(patients.first, '910000001', freeTime)
   const reception = await signInThroughApi(demoAccounts.reception)
 
@@ -83,7 +85,7 @@ test('undoing a cancellation while the time is booked online ends with one of th
           physiotherapistChoice: findPhysiotherapistId(physiotherapistName),
           ...freeTime,
         },
-        { fullName: patients.online, phone: '910000002' },
+        onlinePatient,
       ),
     ]),
   )
