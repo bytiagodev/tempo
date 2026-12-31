@@ -16,7 +16,7 @@ export function TreatmentRoutes() {
         textClasses="md:pr-12 md:pl-[max(var(--spacing-gutter),calc(50vw-40rem+var(--spacing-gutter)))]"
       >
         Uma entorse no jogo, um joelho que dói a correr. Preparamos consigo o
-        regresso ao treino, no tempo certo.
+        regresso ao treino.
       </TreatmentRoute>
       <TreatmentRoute
         page={chronicPainPage}

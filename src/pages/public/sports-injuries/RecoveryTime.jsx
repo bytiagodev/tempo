@@ -12,9 +12,8 @@ export function RecoveryTime() {
             Quanto tempo até voltar?
           </h2>
           <p className="max-w-reading text-lead">
-            Depende da lesão e do desporto que faz, e sem avaliar qualquer
-            número seria um palpite. Com a avaliação feita, fica a saber o que
-            precisa de conseguir fazer antes de voltar.
+            O prazo depende da lesão e do desporto. Na avaliação, definimos o
+            que precisa de conseguir fazer antes de voltar.
           </p>
         </div>
         <div className="flex flex-col gap-8 md:pt-2">

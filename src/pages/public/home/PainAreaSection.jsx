@@ -15,7 +15,7 @@ export function PainAreaSection({ firstVisit }) {
   const area = bodyAreas.find(({ id }) => id === areaId)
 
   return (
-    <Section aria-labelledby="onde-doi">
+    <Section aria-labelledby="onde-doi" className="pt-12 md:pt-20">
       <h2 id="onde-doi" className="mb-8 font-display text-heading-1">
         Onde dói?
       </h2>

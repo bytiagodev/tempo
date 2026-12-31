@@ -19,6 +19,10 @@ function Content() {
     )
   }
 
+  if (loaded.services.length === 0) {
+    return <p className="text-ink-muted">Não há serviços registados.</p>
+  }
+
   return (
     <ul className="divide-y divide-border border-y border-border">
       {loaded.services.map((service) => (

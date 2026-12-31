@@ -15,7 +15,7 @@ export function GentleSessions() {
           id="como-sao-as-sessoes"
           className="mb-12 max-w-[18ch] font-display text-heading-1"
         >
-          Ninguém tem de fazer mais do que consegue
+          Como são as sessões
         </h2>
         <div className="grid gap-x-16 gap-y-10 text-lead md:grid-cols-[7fr_5fr]">
           <div>
@@ -23,13 +23,12 @@ export function GentleSessions() {
               Na primeira consulta
             </h3>
             <p className="mb-4 max-w-reading">
-              Falamos do que dói e do que gostava de voltar a fazer, como dar um
-              passeio ou tratar do jardim. Depois vemos a forma de andar, de se
-              sentar e de se levantar.
+              Falamos do que dói e do que gostava de voltar a fazer. Observamos
+              gestos como andar, sentar-se e levantar-se.
             </p>
             <p className="max-w-reading">
-              No fim, explicamos o que encontrámos em palavras simples. Se for
-              preciso consultar um médico, dizemos.
+              Explicamos o que encontrámos e dizemos-lhe se deve consultar um
+              médico.
             </p>
           </div>
           <div>
@@ -37,8 +36,8 @@ export function GentleSessions() {
               Nas sessões seguintes
             </h3>
             <p>
-              Há movimento e exercício, ligados aos gestos do dia a dia e
-              ajustados à forma como o corpo está nesse dia.
+              Praticamos exercícios ligados aos gestos do dia a dia. Ajustamos o
+              esforço ao que consegue fazer em cada sessão.
             </p>
           </div>
         </div>

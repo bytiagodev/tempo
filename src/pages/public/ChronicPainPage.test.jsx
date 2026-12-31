@@ -4,17 +4,18 @@ import { describe, expect, it } from 'vitest'
 import { ChronicPainPage } from '@/pages/public/ChronicPainPage'
 
 describe('ChronicPainPage', () => {
-  it('invites to call before booking, first and again at the end', () => {
+  it('offers online booking first and links to prices and contacts', () => {
     render(<ChronicPainPage />, { wrapper: MemoryRouter })
 
     const links = screen.getAllByRole('link')
     const firstPair = links.slice(0, 2)
     const lastPair = links.slice(-2)
 
-    for (const [call, booking] of [firstPair, lastPair]) {
-      expect(call).toHaveAccessibleName('Ligar para a clínica')
-      expect(call).toHaveAttribute('href', 'tel:000000000')
+    for (const [booking, contacts] of [firstPair, lastPair]) {
+      expect(booking).toHaveAccessibleName('Marcar consulta')
       expect(booking).toHaveAttribute('href', '/marcar')
+      expect(contacts).toHaveAccessibleName('Preços e contactos')
+      expect(contacts).toHaveAttribute('href', '/precos-e-contactos')
     }
   })
 

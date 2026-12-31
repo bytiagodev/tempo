@@ -1,56 +1,59 @@
+![Tempo’s bent-leg mark alongside a physiotherapist assessing a patient’s knee](docs/tempo-banner.jpg)
+
 # Tempo Fisioterapia
 
-Website, online booking and clinic backoffice for a small physiotherapy practice in Vila Nova de Gaia, Portugal.
+A Portuguese clinic website with online booking and a staff backoffice. The clinic and demo data are fictional.
 
-The practice is fictional. This is a portfolio project, built the way an agency would build it for a real client.
+- [Clinic website and booking](https://tempo.bytiago.com/)
+- [Staff demo](https://tempo.bytiago.com/demo) with one-click receptionist and administrator sign-in
 
-**Status:** in development. The live demo will be at [tempo.bytiago.com](https://tempo.bytiago.com).
+<details>
+<summary>Screenshots</summary>
 
-## Stack
+![Tempo homepage with assessment price and next available appointment](docs/homepage.jpg)
 
-React 19 and Vite, in plain JavaScript, with React Router (data mode) and Tailwind CSS. Supabase provides Postgres, Auth and Row Level Security. Hosting is Cloudflare Workers with static assets, configured in `wrangler.jsonc`.
+![Online booking with service durations and prices](docs/booking.jpg)
 
-## Running it locally
+</details>
 
-Requires Node 24 (pinned in `.nvmrc`).
+## What it does
 
-```bash
-npm install
+- Patients choose a service, a physiotherapist, and a time. Availability combines working hours, absences, service duration, and existing appointments.
+- Receptionists manage the agenda, appointments, and patient contact records. Administrators also manage working hours, services, and prices.
+- Public hours and prices come from the same database as the backoffice. A nightly reset restores the demo data.
+
+## Run locally
+
+Use Node 24 and Docker.
+
+```sh
+npm ci
+npx supabase start
+npx supabase status
+```
+
+Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the local API URL and publishable key from Supabase status.
+
+To enable the staff demo, set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in your shell from the local Supabase stack and run `npm run demo-users`. Keep the secret key out of the frontend environment file.
+
+```sh
 npm run dev
 ```
 
-| Script                 | What it does                                    |
-| ---------------------- | ----------------------------------------------- |
-| `npm run dev`          | Development server with hot reload              |
-| `npm run build`        | Production build into `dist/`                   |
-| `npm run preview`      | Serves the production build locally             |
-| `npm run lint`         | ESLint                                          |
-| `npm run format`       | Formats every file with Prettier                |
-| `npm run format:check` | Fails if any file is not formatted (used in CI) |
-| `npm test`             | Runs the test suite once (used in CI)           |
-| `npm run test:watch`   | Runs the tests in watch mode                    |
+## Architecture
 
-## Environment
+- `src/` contains the React, React Router and Tailwind app. Route loaders and actions handle data access. Booking, date and price rules live in `src/lib/`.
+- `supabase/` contains the Postgres schema, seed data, Row Level Security policies and database tests. The database enforces appointment conflicts even when two requests arrive together.
+- `worker/` serves the production Vite build on Cloudflare Workers.
 
-Copy `.env.example` to `.env.local` before running the app. It holds the Supabase project URL and publishable key, both of which are public.
+## Checks
 
-## Project structure
-
-```
-src/
-  pages/        one folder per area: public/, booking/, backoffice/
-  components/   shared UI
-  lib/          pure logic, no React, with tests
-  hooks/        shared React hooks
-supabase/
-  migrations/   every schema change, applied with the Supabase CLI
-  seed.sql      demo data
+```sh
+npm run lint
+npm run format:check
+npm test
+npm run build
+npx supabase test db
 ```
 
-Folders are created when their first file is.
-
-## Conventions
-
-- Imports use `@/` for `src/` (`import { router } from '@/router'`). The alias is defined twice, in `vite.config.js` for the build and in `jsconfig.json` for the editor. Change both together.
-- Line endings are LF everywhere, enforced by `.gitattributes`.
-- Code and comments in English, everything a user reads in Portuguese (PT-PT).
+GitHub Actions also runs the Playwright booking and backoffice suites against a disposable local Supabase stack.

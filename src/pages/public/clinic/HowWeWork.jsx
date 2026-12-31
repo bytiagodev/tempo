@@ -3,23 +3,21 @@ import { Section } from '@/components/Section'
 const workingPrinciples = [
   {
     title: 'Primeiro, avaliar',
-    description:
-      'Antes de decidir o que fazer, ouvimos o que se passa e vemos como a pessoa se mexe.',
+    description: 'Perguntamos o que dói e vemos como se mexe.',
   },
   {
     title: 'Um plano que se percebe',
     description:
-      'Dizemos o que encontrámos e o que propomos, em palavras do dia a dia. Os passos seguintes decidem-se em conjunto.',
+      'Explicamos o que encontrámos e decidimos consigo o que fazer a seguir.',
   },
   {
     title: 'A mesma pessoa do início ao fim',
-    description:
-      'Ao marcar, pode escolher quem fez a avaliação. As dúvidas que surgem pelo caminho vão para quem já conhece o caso.',
+    description: 'Ao marcar, pode escolher quem fez a avaliação.',
   },
   {
     title: 'Quando é caso para um médico',
     description:
-      'A fisioterapia não serve para tudo. Se o assunto for para um médico, dizemos isso com clareza.',
+      'Se precisar de consultar um médico, dizemos-lhe na avaliação.',
   },
 ]
 

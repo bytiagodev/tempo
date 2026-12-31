@@ -10,9 +10,7 @@ export function ClinicSection({ services, offersPack = true }) {
     <Section background="accent">
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[7fr_5fr]">
         <div>
-          <h2 className="mb-8 max-w-[14ch] font-display text-heading-1">
-            Escolha com quem marcar
-          </h2>
+          <h2 className="mb-8 font-display text-heading-1">A equipa</h2>
           <ul className="mb-6 flex flex-col gap-6">
             {team.map(({ name, role, background }) => (
               <li key={name} className="max-w-reading">

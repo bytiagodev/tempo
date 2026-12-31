@@ -187,59 +187,6 @@
   );
 }
 
-/* First screen: a plain angle as large as the page. Its flat side is the foot of
-   the stage, its rising side is the edge of the photo */
-
-@utility angle-stage {
-  --stage-height: 20rem;
-  --bar-size: 4.5rem;
-  --corner-x: calc(max(68%, 15.5rem) + 4rem);
-  --rise-width: calc(var(--bar-size) / sin(var(--cut-angle)));
-  --rise-run: calc(var(--stage-height) / tan(var(--cut-angle)));
-
-  position: relative;
-  overflow: hidden;
-  height: var(--stage-height);
-
-  @variant md {
-    --stage-height: 28rem;
-  }
-
-  @variant lg {
-    --stage-height: clamp(34rem, 100svh - 7.5rem, 46rem);
-    --bar-size: 5.5rem;
-    --corner-x: calc(71% + 4.75rem);
-  }
-}
-
-@utility angle-stage-photo {
-  position: absolute;
-  inset-block: 0 -1px;
-  right: 0;
-  left: calc(var(--corner-x) - var(--rise-run) - 1px);
-}
-
-@utility angle-stage-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: calc(var(--corner-x) - var(--rise-width) / 2);
-  height: var(--bar-size);
-}
-
-@utility angle-stage-rise {
-  position: absolute;
-  inset-block: 0 -1px;
-  left: calc(var(--corner-x) - var(--rise-run) - var(--rise-width));
-  width: calc(var(--rise-run) + var(--rise-width));
-  clip-path: polygon(
-    0 0,
-    var(--rise-width) 0,
-    100% 100%,
-    calc(100% - var(--rise-width)) 100%
-  );
-}
-
 /* Words that walk down the cut of a photo: each step starts where the edge has got
    to at its height. Below xl they are a plain list under the photo */
 
